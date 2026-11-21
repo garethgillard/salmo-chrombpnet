@@ -12,7 +12,43 @@ data:
 genome:
   url: https://salmobase.org/datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
   fasta: genome/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz  # under paths.results (bgzip, with .fai and .gzi)
+  prefix: chr  # ChromBPNet inputs name chromosomes chr1-chr29: its pandas reads would turn "1" into an integer
+  fasta_plain: genome/Ssal_v3.1.chr1-29.fa  # chromosomes 1-29 of that FASTA, renamed chr1-chr29, uncompressed
+  chrom_sizes: genome/chrom.sizes  # chr1-chr29 only (no unplaced scaffolds, no MT)
   nfcore_fasta: /mnt/project/Aqua-Faang/nfcore/AtlanticSalmon/genome/Salmo_salar-GCA_905237065.2-softmasked.fa  # what the BAMs were aligned to
+
+regions:
+  blacklist_url: https://salmobase.org/datafiles/datasets/Aqua-Faang/blacklist/AtlanticSalmon_blacklist.bed
+  blacklist: genome/AtlanticSalmon_blacklist.bed  # under paths.results, as published (chromosomes 1-29)
+  blacklist_chr: genome/AtlanticSalmon_blacklist.chr.bed  # the same with chr1-chr29, for ChromBPNet
+  flank: 1057  # ChromBPNet's default input length 2114 / 2: peaks this close to the blacklist are dropped
+
+salmosnp:
+  release_url: https://github.com/garethgillard/salmo-snp/releases/download/data-2026-11-20/salmo-snp-data-2026-11-20.tar
+  dir: salmo-snp/data-2026-11-20  # under paths.results: the release, plus TSV copies of the tables used here
+
+peaks:
+  nfcore_image: /cluster/software/nf-core/CACHE/nfcore-atacseq-1.2.1.img  # the container nf-core/atacseq 1.2.1 ran
+  macs2: /opt/conda/envs/nf-core-atacseq-1.2.1/bin/macs2  # MACS2 2.2.7.1 inside it
+  macs_gsize: 2756563003  # nf-core's --macs_gsize for these runs
+
+variants:  # step 2b: sites and raw allele counts, as salmo-snp's snpdata fetch + build make public_af
+  dir: variants  # under paths.results
+  panel_url: https://salmobase.org/datafiles/datasets/nf-rasqual-data/ALL_chrome_phased_filtered_HWE_1e6_biSNPs_MAF_0.01.vcf.gz
+  panel_info: AF,MAF,AC,AN,NS  # salmo-snp layers.yaml public_af sites_only
+  fish12_url: https://salmobase.org/datafiles/datasets/nf-rasqual-data/12_samples_genotype_filtered_on_504.vcf.gz
+  fish12_info: AF,DR2  # salmo-snp's aquafaang12_af and aquafaang12_dr2
+
+folds:
+  n: 5
+  valid_fraction: 0.10  # share of chromosome 1-29 bp for validation in each fold, taken from the next fold's test group
+
+slurm:
+  account: biovit_elixir  # G, 2026-11-21: this ELIXIR project's SLURM account (scripts/submit.sh adds it)
+
+tools:
+  duckdb_url: https://github.com/duckdb/duckdb/releases/download/v1.1.3/duckdb_cli-linux-amd64.zip
+  duckdb: tools/duckdb-1.1.3/duckdb  # under paths.results: reads the salmo-snp Parquet tables (zstd; G approved, 2026-11-21)
 
 modules:
   samtools: SAMtools/1.18-GCC-12.3.0

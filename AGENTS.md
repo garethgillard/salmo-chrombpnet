@@ -65,6 +65,8 @@ Not part of this work:
   - The three paths are defined once, in `config.yaml`, and every script reads them from there through
     `scripts/lib.sh`.
 - **Gill lab** (G, 2026-11-21): the 2026 gill ATAC libraries were made at CIGENE, NMBU.
+- **Weak replicates stay** (G, 2026-11-21): Gonad_Mature_Male R2, Muscle_Mature_Female R3 and Muscle_Mature_Male R2
+  (TSS enrichment 1.09 to 1.33) are kept, as the table says. Only the gill replicates are chosen by quality.
 - **Never copy AQUA-FAANG files into the ELIXIR project folder** (G, 2026-11-21), to save space there: link to them.
   Only files made here are stored in `<results>`.
   - `<results>/bams/<condition>.bam` (and `.bai`) is a symbolic link:
@@ -75,6 +77,29 @@ Not part of this work:
   - `<results>/bams/replicates/<condition>_R<n>.bam` links to each replicate BAM used.
   - The links need the AQUA-FAANG nf-core results to stay where they are. If they move, rerun
     `scripts/01_inventory.sbatch` and `scripts/01_condition_bams.sh`.
+- **Bias models** (question 2, G, 2026-11-21): one bias model per lab and protocol, each checked by its QC:
+  - BodyMap 2020 (NMBU);
+  - the re-made gill libraries of 2026 (CIGENE, NMBU, new protocol);
+  - DevMap (Roslin);
+  - ImmunoMap (Aberdeen).
+
+  If a group's own bias model fails QC, use the BodyMap one or a pretrained ENCODE ATAC bias model, and say so.
+- **Standard dataset for the bias "background"** (G, 2026-11-21): "AQUA-FAANG BodyMap and DevMap will be the standard
+  dataset for a background. If we can't take both, then only BodyMap."
+  - Asked G (2026-11-21) which it means:
+    - the standard (fallback) bias model, trained on BodyMap + DevMap pooled and used when a group's own fails QC,
+      instead of ENCODE's pretrained model; or
+    - the one bias model that every condition uses.
+  - Record the answer here.
+- **Pilot on fold 4** (question 7, G, 2026-11-21): fold 4 has the most test peaks in LORe regions whose partner is in
+  training (24.6%; fold 0 has 1.5%), so the pilot can measure Ss4R leakage.
+- **SLURM account `biovit_elixir`** (question 8, G, 2026-11-21) for all of this project's jobs (`slurm.account` in
+  `config.yaml`; `scripts/submit.sh` adds it).
+- **Parquet reader: DuckDB** (question 9, G, 2026-11-21): the simplest option for now. DuckDB's official
+  command-line binary, pinned, in `<results>/tools/`.
+- **Raw SNP counts from the source datasets** (G, 2026-11-21): add a step that gets the variant sites and their
+  allele counts from the public datasets the way salmo-snp's `snpdata fetch` does (see step 2b in the Plan), rather
+  than only reading the salmo-snp release tables.
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -92,14 +117,7 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 1. **Repository.** Recommended: `garethgillard/salmo-chrombpnet`, private until the results are checked. Later, the
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
-2. **Bias models.** Recommended: one bias model per lab and protocol, each checked by its QC, rather than one for all
-   data. The groups are:
-   - BodyMap 2020 (NMBU);
-   - the re-made gill libraries of 2026 (a new protocol);
-   - DevMap (Roslin);
-   - ImmunoMap (Aberdeen).
-
-   If a group's own bias model fails QC, use the BodyMap one or a pretrained ENCODE ATAC bias model, and say so.
+2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
 3. **Gill.** The 2026 gill libraries are weak: median TSS enrichment 1.3, against 1.8 to 3.8 in the other tissues.
    Recommended: train them, flag them, and drop a gill model that fails QC.
 4. **Which variants to score.** Recommended: the 7,572,808 public sites in salmo-snp release 2026-11-20
@@ -115,6 +133,9 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
    G decides which layers go into a release.
 6. **Weights.** The scores are shown but don't count towards tiers until G sets a weight from the benchmark
    (salmo-snp DECISIONS #33).
+7. **Pilot fold.** Answered (G, 2026-11-21): fold 4; see Decided.
+8. **SLURM account.** Answered (G, 2026-11-21): `biovit_elixir`; see Decided.
+9. **Parquet reader.** Answered (G, 2026-11-21): DuckDB for now, plus a step for the raw SNP counts; see Decided.
 
 ## Biology decisions belong to G
 
@@ -236,8 +257,9 @@ Notes on the table:
 - To get the release, download `salmo-snp-data-2026-11-20.tar` from the GitHub release `data-2026-11-20` of
   salmo-snp. salmo-snp's `tools/get_data.sh` does this through `gh api`. Or install salmo-snp and run
   `salmo-snp download`.
-- The release is about 400 MB of Parquet tables. Python reads them with duckdb (`duckdb.sql("select ... from
-  'public_af.parquet'")`) or pyarrow.
+- The release is about 400 MB of Parquet tables, zstd-compressed. Here they are read with DuckDB's command-line tool
+  (`<results>/tools/duckdb-1.1.3/duckdb`, set in `config.yaml`); Orion's R arrow can't read zstd. The release is
+  unpacked in `<results>/salmo-snp/data-2026-11-20/` (`scripts/02_salmosnp.sbatch`).
 
 ### Evaluation data
 
@@ -250,9 +272,9 @@ Notes on the table:
   - Lead SNPs only, from 12 fish: low power and a winner's curse, so expect wide confidence intervals.
 - **Genotypes of the 12 BodyMap fish**, for allelic imbalance:
   `https://salmobase.org/datafiles/datasets/nf-rasqual-data/12_samples_genotype_filtered_on_504.vcf.gz`.
-  - They are imputed against the 504-fish panel; the DR2 INFO field gives imputation quality. The chromosomes are
-    named ssa01 to ssa29, so rename them to 1 to 29.
-  - Check how the VCF's sample names match J8 ... A22.
+  - They are imputed against the 504-fish panel; the DR2 INFO field gives imputation quality.
+  - Checked 2026-11-21: the chromosomes are named 1 to 29 (not ssa01 to ssa29), and the samples are `<fish>_AF`
+    (`A14_AF` ... `J9_AF`), so the fish names J8 ... A22 can be read off directly. The FORMAT fields are GT, DS and GP.
   - The ImmunoMap fish have no public genotypes. They could be called from their own reads later, as nf-RASQUAL did.
 - **Known loci:** `catalog/known_loci.tsv` in the release (vgll3, six6 and others), as a sanity check, not a
   benchmark.
@@ -284,12 +306,23 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      chromosome's homeologous arm may be in training. Use `synteny.parquet` to measure it: compare test metrics in
      LORe blocks, AORe blocks and non-duplicated sequence. If LORe test regions score clearly better, keep the
      homeologous partners of a fold's test chromosomes out of its training set.
-3. **Bias models**, one per group (question 2 for G).
+2b. **Variant sites and raw allele counts** (G, 2026-11-21), the way salmo-snp's `snpdata fetch` and `build` make
+    `public_af` (its `snpdata/README.md` and `layers.yaml`):
+    - Stream each public VCF and keep only the sites and the INFO counts (AF, MAF, AC, AN, NS). Genotypes and sample
+      names never reach the disk.
+    - Where a VCF has no counts (`count_gt`, e.g. the Synchrosmolt parents), count AC, AN and NS from the genotypes
+      as it streams.
+    - Keep biallelic SNPs on chromosomes 1-29, with salmo-snp's `min_an` and `min_maf` where it sets them.
+    - Sources: the 504-fish panel, `ALL_chrome_phased_filtered_HWE_1e6_biSNPs_MAF_0.01.vcf.gz` on salmobase
+      (`nf-rasqual-data`, 975 MB), and the 12 AQUA-FAANG fish (AF and DR2, also for allelic imbalance).
+    - Check the result against `public_af.parquet`: same sites, alleles and counts.
+    - Which set is scored is still question 4.
+3. **Bias models**, one per group (question 2, answered: one per lab and protocol).
    - Use `chrombpnet bias pipeline` on background regions.
    - Check the QC report: the bias model should learn the Tn5 motif and no TF motifs. Look at `bw_shift_qc.png`: the
      pipeline assumes unshifted reads, which nf-core/atacseq 1.2.1 should give.
-4. **Pilot.** Fold 0 for four conditions: Liver_Immature_Female, HeadKidney_invivo_pbs, Gill_Immature_Male and
-   MidGastrulation.
+4. **Pilot.** Fold 4 (G, 2026-11-21: it has the most LORe exposure) for four conditions: Liver_Immature_Female,
+   HeadKidney_invivo_pbs, Gill_Immature_Male and MidGastrulation.
    - Check the counts Pearson r and profile JSD on test peaks, and the motifs and footprints.
    - Score the caQTL leads and matched controls, and the allelic-imbalance sites of liver.
    - Measure training time and variant-scoring speed, and estimate the full run in GPU-hours.
@@ -383,11 +416,32 @@ Details and job logs: `reports/step0_setup.md`.
   `config.yaml` (`cfg section.key`), sets `RESULTS`, `SCRATCH`, `SIF` and puts `TMPDIR` and Apptainer's cache on
   scratch.
 - **Partitions:** `orion` for CPU jobs (6 nodes); `GPU` for GPU jobs: 4 nodes `gn-[0-3]`, 3 × Quadro RTX 8000 (48 GB,
-  Turing sm_75) each. No time limits anywhere. The GPUs are shared and often all busy; jobs can wait for days.
+  Turing sm_75) each. No time limits anywhere, and no per-user GPU limit.
+- **GPU availability** (sacct, 2026-08-21 to 11-21):
+  - On average 1.7 of 12 GPUs were booked, and 9.5 were free on a node with free CPUs.
+  - Only 4% of hours had none free. The last month was busier: 5.8 free on average, 9% of hours with none.
+  - On 2026-11-21 all were taken: two jobs booked a whole node's 32 CPUs for 1 GPU each.
+  - Keep GPU jobs to a few CPUs, and run at most about 4-6 at once.
+- **Orion or Sigma2** (assessment for G, 2026-11-21; G decides after the pilot):
+  - Orion suits this work. An RTX 8000 is about a V100 for ChromBPNet's FP32; an A100 is about 2-3× faster (TF32).
+  - Estimate, on RTX 8000s:
+
+    | Work | GPU-hours |
+    |---|---|
+    | 135 models (27 conditions × 5 folds) | 550-1,350 |
+    | Scoring all 7.57 M variants with every model | 1,350-2,700 |
+    | Scoring only variants within 1 kb of a peak | 400-800 |
+
+    That is 1-5 weeks on 4-6 GPUs. The pilot measures the real numbers.
+  - Sigma2 fallback: Saga `a100` (8 nodes × 4 A100 80 GB) or Betzy `accel` (4 × 4 A100 40 GB). Both are x86, so the
+    same image runs.
+  - Olivia's GH200 nodes are ARM, where the x86 TensorFlow 2.8 image doesn't run.
+  - Move only if the pilot measures well over about 3,000 GPU-hours, or if Orion's GPUs stay full.
 - **Container:** `kundajelab/chrombpnet@sha256:6f41e0f5…` (`latest` on 2026-11-21) as a SIF in
-  `<results>/containers/`. Run it only through `in_image` from `scripts/lib.sh`: it adds `--cleanenv`,
-  `PYTHONNOUSERSITE=1` and `--nv` in GPU jobs. G's `~/.local/lib/python3.8` has numpy, torch and nvidia packages that
-  would otherwise load inside the image, whose Python is 3.8.
+  `<results>/containers/`: ChromBPNet 1.0.1, TensorFlow 2.8.0 (CUDA 11.2, cuDNN 8.1), samtools 1.23.1,
+  bedtools 2.31.1, MEME 4.11.2; no MACS2. Run it only through `in_image` from `scripts/lib.sh`: it adds `--cleanenv`,
+  `PYTHONNOUSERSITE=1` and `--nv` in GPU jobs. G's `~/.local/lib/python3.9` has numpy, pandas, pyfaidx, pyBigWig and more
+  that would otherwise load inside the image, whose Python is 3.9 (tested: a bare `apptainer exec` loads them).
 - **Modules:** `SAMtools/1.18-GCC-12.3.0` (`use_module samtools`); BEDTools up to 2.30.0; Apptainer 1.5.4 is a
   system program.
 - **Network:** login and compute nodes reach GitHub over HTTPS and ssh.github.com:443, Docker Hub, salmobase.org,
@@ -407,9 +461,42 @@ Details and job logs: `reports/step0_setup.md`.
   - All 27 conditions' BAMs are on Orion and on Ensembl Ssal_v3.1.
   - `samples.tsv` is written.
   - The condition BAMs in `<results>/bams/` are links to nf-core's BAMs, except the Gill_Immature_Female merge.
-  - Open for G: weak replicates kept as the table says (Gonad_Mature_Male R2, Muscle_Mature_Female R3,
-    Muscle_Mature_Male R2; TSS enrichment 1.09 to 1.33).
-- Next: step 2, after G has seen the step 1 report. Ask question 2 (bias models) before step 3.
+  - Weak replicates kept (G, 2026-11-21): Gonad_Mature_Male R2, Muscle_Mature_Female R3,
+    Muscle_Mature_Male R2; TSS enrichment 1.09 to 1.33.
+- 2026-11-21, step 2 (`reports/step2_inputs.md`): done.
+  - Made: reference files, training peaks, five folds with their Ss4R exposure, and background regions per condition
+    and fold.
+  - Step 2b: variant sites and allele counts from the source VCFs, identical to salmo-snp's `public_af`.
+- G answered questions 2 (one bias model per lab and protocol), 7 (pilot on fold 4), 8 (`biovit_elixir`) and 9
+  (DuckDB).
+- Next: step 3, bias models. Ask G first which condition's reads train each group's bias model.
+
+## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
+
+Technical choices, not biology. Details in `reports/step2_inputs.md`.
+
+- **Chromosome names:** `chr1` to `chr29` in every ChromBPNet input (`genome.prefix` in `config.yaml`): FASTA,
+  `chrom.sizes`, blacklist, peaks, folds and background regions.
+  - ChromBPNet reads BED and sizes files with pandas, which turns "1" into the integer 1. `prep splits` then fails,
+    fold filtering matches nothing, and pyfaidx looks sequences up by record index (the wrong chromosome, silently).
+  - The BAMs keep "1" to "29": bigwigs made from them must add the prefix.
+  - Scores go back to salmo-snp as "1" to "29".
+- **Genome for ChromBPNet:** `<results>/genome/Ssal_v3.1.chr1-29.fa`, chromosomes 1-29 only, uncompressed. The image
+  has no Biopython, so its pyfaidx can't read bgzip.
+- **Training peaks:** `<results>/peaks/<condition>.narrowPeak` (samples.tsv `peaks`).
+  - Source: the nf-core MACS2 peaks called on exactly the chosen replicates. Gill_Immature_Female was re-called from
+    R2 and R3 with nf-core's container and command (`scripts/02_call_peaks.sbatch`).
+  - Filters: chromosomes 1-29, and no peak within 1,057 bp of the blacklist (ChromBPNet's preprocessing).
+- **Folds:** `folds.tsv` and `<results>/folds/fold_<k>.json`.
+  - Five test groups of near-equal length; each chromosome is tested in exactly one fold, so each variant is scored
+    by the fold that holds it out.
+  - Validation is about 10%, taken from the next group.
+  - `<results>/folds/fold_<k>.test_classes.bed` labels the test sequence by Ss4R class, for the pilot.
+- **Background regions:** `chrombpnet prep nonpeaks` with its defaults (2:1 in training, 1:1 in test, seed 1234), per
+  condition and fold, in `<results>/nonpeaks/<condition>/`.
+- **ChromBPNet's quirks:**
+  - It ignores the exit codes of its own bedtools calls, so check its outputs.
+  - The image's pandas is 2.3.3, newer than ChromBPNet was written for.
 
 ## Links
 

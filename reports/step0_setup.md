@@ -8,7 +8,7 @@
 | GPU test job | queued (job 1533769): every GPU busy; see below |
 | Storage | project folder 2.83 of 5 TB used, scratch 3.95 of 10 TB used (group `elixir`); both writable |
 | Apptainer | 1.5.4 (`/usr/bin/apptainer`; `singularity` is the same program) |
-| ChromBPNet image | pinned by digest; pull job 1533770 still running (layers downloaded and unpacked on scratch, SIF being built) |
+| ChromBPNet image | pinned by digest and pulled: ChromBPNet 1.0.1, TensorFlow 2.8.0 (CUDA 11.2, cuDNN 8.1), Python 3.9 |
 | TensorFlow on the GPU | queued (job 1533771): waits for the pull and then a GPU |
 | Network | login and compute nodes reach GitHub (HTTPS and ssh.github.com:443), Docker Hub, salmobase.org, Ensembl and EBI FTP; port 22 to github.com is blocked |
 | Git | clone and push over SSH on port 443 with a deploy key (write access) |
@@ -71,10 +71,12 @@ from a GPU node) is still queued, so the driver and CUDA versions are not known 
 Apptainer binds `/mnt/project`, `/mnt/ScratchProjects`, `/mnt/users`, `/net` and others into every container
 (`/etc/apptainer/apptainer.conf`).
 
-**Watch out:** `~/.local/lib/python3.8/site-packages` holds 5 GB of Python 3.8 packages (numpy, torch, nvidia
-libraries). The image's Python is 3.8 and the home folder is bound into containers, so these would be imported
-ahead of the image's own. `scripts/lib.sh`'s `in_image` therefore runs the image with `--cleanenv` and
-`PYTHONNOUSERSITE=1`. Always use `in_image`, never a bare `apptainer exec`.
+**Watch out:** G's home has Python packages in `~/.local/lib/python3.9/site-packages` (881 MB: numpy, pandas,
+pyarrow, pyfaidx, pyBigWig, pysam, protobuf, scipy, …) and `~/.local/lib/python3.8` (5 GB: numpy, torch, nvidia
+libraries). The image's Python is 3.9 and the home folder is bound into containers, so the 3.9 ones are imported ahead
+of the image's own. Tested: a bare `apptainer exec` loads numpy 1.23.5 and pandas 1.5.2 from `~/.local`; through
+`in_image` (`--cleanenv`, `PYTHONNOUSERSITE=1`) the image's numpy 1.23.4 and pandas 2.3.3 load. Always use
+`in_image` from `scripts/lib.sh`, never a bare `apptainer exec`.
 
 ## ChromBPNet image
 
@@ -86,11 +88,24 @@ ahead of the image's own. `scripts/lib.sh`'s `in_image` therefore runs the image
   change the README, the same day the `latest` image was pushed. variant-scorer's master is at `0e1e341` (2025-07-29);
   pin it when step 5 starts.
 
-The pull (`scripts/00_pull_image.sbatch`, job 1533770) builds in scratch: Apptainer unpacks the layers onto NFS
-(slow: after 35 min it had read 10.7 GB and written 16.5 GB) and then packs the SIF. The image is an NVIDIA NGC base
-with Python 3.8. When it finishes, the job writes `<results>/containers/chrombpnet_6f41e0f59fc0.info.txt`: the SIF's
-sha256, its labels, and the versions inside (ChromBPNet, TensorFlow and the CUDA and cuDNN it was built for, samtools,
-bedtools, MACS2, MEME) plus a TensorFlow test on the CPU.
+The pull (`scripts/00_pull_image.sbatch`, job 1533770) took 48 min on cn-37. Most of it was Apptainer unpacking the
+layers onto NFS scratch (about 21 GB read and written). Result: `<results>/containers/chrombpnet_6f41e0f59fc0.sif`,
+4,880,375,808 bytes, sha256 `abd9fad4247dad27403f71c262ed0e50318c1389309d0bf45e54bc0ae2295366`. Record:
+`chrombpnet_6f41e0f59fc0.info.txt` next to it. Inside:
+
+| Software | Version |
+|---|---|
+| base | Ubuntu 20.04.4 (NVIDIA CUDA base), Python 3.9.23 (`/opt/conda`) |
+| chrombpnet | 1.0.1 |
+| tensorflow, keras | 2.8.0, built with CUDA 11.2 and cuDNN 8 (`libcudnn.so.8.1.0` in the image) |
+| numpy, pandas, h5py | 1.23.4, 2.3.3, 3.14.0 |
+| pyfaidx, pyBigWig | 0.6.1, 0.3.25 |
+| modisco-lite, MEME (tomtom) | 2.0.7, 4.11.2 |
+| samtools, bedtools, bedGraphToBigWig | 1.23.1, 2.31.1, present |
+| MACS2 | **not in the image** |
+
+TensorFlow imports and computes on the CPU. Whether it sees the GPU is job 1533771, still waiting for a GPU.
+pandas 2.3.3 is newer than ChromBPNet was written for; watch for pandas errors in the first runs.
 
 ## Network
 
@@ -124,5 +139,5 @@ The GPU test job also runs the network check from a GPU node; it is still queued
 |---|---|---|
 | 1533768 | `00_network_check.sh` (cn-37) | completed in 23 s |
 | 1533769 | `00_gpu_test.sbatch` | queued: no GPU free |
-| 1533770 | `00_pull_image.sbatch` (cn-37) | running |
+| 1533770 | `00_pull_image.sbatch` (cn-37) | completed in 48 min |
 | 1533771 | `00_tf_gpu_check.sbatch` (after 1533770) | queued |

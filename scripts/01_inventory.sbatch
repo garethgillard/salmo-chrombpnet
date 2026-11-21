@@ -12,6 +12,8 @@
 # groups, read count and @SQ list. samples.tsv's merged_bam_from says what <results>/bams/<condition>.bam is:
 #   the mRp BAM (a link) if it holds exactly the chosen replicates and their reads; the replicate BAM (a link) if
 #   only one is used; otherwise "samtools merge" (scripts/01_merge.sbatch). scripts/01_condition_bams.sh acts on it.
+# peaks_from is the narrowPeak called on the same replicates (nf-core's merged-replicate or replicate peaks, or
+# our own call, scripts/02_call_peaks.sbatch); peaks is the training peak file that scripts/02_peaks.sbatch makes.
 # Writes reports/step1_replicates.tsv (one row per replicate) and samples.tsv (one row per condition).
 # Needs <results>/genome from 01_genome.sbatch. Submit: scripts/submit.sh scripts/01_inventory.sbatch
 set -euo pipefail
@@ -87,7 +89,7 @@ done
 
 # samples.tsv: one row per condition, from conditions.tsv and the replicates used.
 samples=$REPO/samples.tsv
-awk -F'\t' -v OFS='\t' -v nf="$nf" -v bams="$RESULTS/bams" '
+awk -F'\t' -v OFS='\t' -v nf="$nf" -v bams="$RESULTS/bams" -v res="$RESULTS" '
   function median(list,   a, n, i, j, t) {
     n = split(list, a, ",")
     for (i = 1; i <= n; i++) for (j = i + 1; j <= n; j++) if (a[j] + 0 < a[i] + 0) { t = a[i]; a[i] = a[j]; a[j] = t }
@@ -110,16 +112,21 @@ awk -F'\t' -v OFS='\t' -v nf="$nf" -v bams="$RESULTS/bams" '
   }
   FNR == 2 { print "condition", "dataset", "lab", "replicates", "bams", "reads", "reads_per_replicate",
                    "tss_enrichment", "tss_median", "frip", "frip_median", "nfcore_peaks", "nfcore_peaks_file",
-                   "merged_bam", "merged_bam_from", "note" }
+                   "merged_bam", "merged_bam_from", "peaks_from", "peaks", "note" }
   {                                         # conditions.tsv
     c = $1
     pk = nf "/" $4 "/results/bwa/mergedReplicate/macs/narrowPeak/AtlanticSalmon_ATAC_" c ".mRp.clN_peaks.narrowPeak"
     n = "NA"; if ((getline line < pk) > 0) { n = 1; while ((getline line < pk) > 0) n++ }; close(pk)
-    if (nused[c] == 1) from = bam[c]                                     # one replicate: link to it
-    else if (c in mrp && mrp_reads[c] == rd[c]) from = mrp[c]            # nf-core merged exactly these
-    else from = "samtools merge"
+    # the condition BAM, and the peaks called on exactly the same replicates
+    if (nused[c] == 1) {                                                 # one replicate: its BAM and its peaks
+      from = bam[c]; pfrom = bam[c]
+      sub(/\/mergedLibrary\/[^\/]*$/, "/mergedLibrary/macs/narrowPeak/", pfrom)
+      rname = bam[c]; sub(/.*\//, "", rname); sub(/\.sorted\.bam$/, "", rname)
+      pfrom = pfrom rname "_peaks.narrowPeak"
+    } else if (c in mrp && mrp_reads[c] == rd[c]) { from = mrp[c]; pfrom = pk }   # nf-core merged exactly these
+    else { from = "samtools merge"; pfrom = res "/peaks/macs2/" c "/" c "_peaks.narrowPeak" }  # 02_call_peaks
     print c, $2, $3, $5, bam[c], rd[c], rdlist[c], tss[c], sprintf("%.2f", median(tss[c])), frip[c],
-          sprintf("%.3f", median(frip[c])), n, pk, bams "/" c ".bam", from, $6
+          sprintf("%.3f", median(frip[c])), n, pk, bams "/" c ".bam", from, pfrom, res "/peaks/" c ".narrowPeak", $6
   }' "$reps_tsv" "$mrp_tsv" "$REPO/conditions.tsv" > "$samples"
 
 cp "$mrp_tsv" "$REPO/reports/step1_merged_replicate_bams.tsv"

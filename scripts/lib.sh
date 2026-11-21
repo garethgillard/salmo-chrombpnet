@@ -28,6 +28,14 @@ cfg() {
 use_module() {
   type module >/dev/null 2>&1 || source /etc/profile.d/modules.sh
   module load "$(cfg "modules.$1")"
+  # Orion's R modules run R in a container that binds folders under TMPDIR. Their wrapper only creates those
+  # whose path contains "work", and ours is on scratch, so make them here.
+  if [ -n "${RSTUDIO_APPTAINER_BINDPATH:-}" ]; then
+    local d
+    for d in $(tr ',' '\n' <<< "$RSTUDIO_APPTAINER_BINDPATH" | cut -d: -f1 | grep "^$TMPDIR/" | sort -u); do
+      mkdir -p "$d"
+    done
+  fi
 }
 
 # in_image command...: run a command in the ChromBPNet image ($SIF), with the job's GPU if it has one.

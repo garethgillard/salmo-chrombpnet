@@ -1,0 +1,6 @@
+fold	test	valid	train	test_pct	valid_pct	train_pct
+0	chr1,chr20,chr4,chr22,chr24,chr8	chr12,chr5,chr23	chr2,chr3,chr6,chr7,chr9,chr10,chr11,chr13,chr14,chr15,chr16,chr17,chr18,chr19,chr21,chr25,chr26,chr27,chr28,chr29	20.2	9.9	70.0
+1	chr9,chr12,chr5,chr7,chr23	chr14,chr2,chr25	chr1,chr3,chr4,chr6,chr8,chr10,chr11,chr13,chr15,chr16,chr17,chr18,chr19,chr20,chr21,chr22,chr24,chr26,chr27,chr28,chr29	19.1	10.1	70.8
+2	chr10,chr14,chr2,chr18,chr25,chr27	chr13,chr16,chr28	chr1,chr3,chr4,chr5,chr6,chr7,chr8,chr9,chr11,chr12,chr15,chr17,chr19,chr20,chr21,chr22,chr23,chr24,chr26,chr29	20.3	10.1	69.6
+3	chr13,chr3,chr16,chr19,chr21,chr28	chr15,chr6,chr29	chr1,chr2,chr4,chr5,chr7,chr8,chr9,chr10,chr11,chr12,chr14,chr17,chr18,chr20,chr22,chr23,chr24,chr25,chr26,chr27	20.2	10.0	69.8
+4	chr11,chr15,chr6,chr17,chr26,chr29	chr20,chr4,chr22	chr1,chr2,chr3,chr5,chr7,chr8,chr9,chr10,chr12,chr13,chr14,chr16,chr18,chr19,chr21,chr23,chr24,chr25,chr27,chr28	20.2	10.1	69.7
