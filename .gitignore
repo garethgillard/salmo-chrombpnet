@@ -1,0 +1,75 @@
+# Data, BAMs, models and score tables stay out of git. They live under paths.results or
+# paths.scratch in config.yaml. Commit code, config, samples.tsv and small reports only.
+
+# work folders, in case a script is pointed at the repository
+/data/
+/results/
+/scratch/
+/work/
+/models/
+/scores/
+/logs/
+/tmp/
+
+# alignments and reads
+*.bam
+*.bai
+*.csi
+*.cram
+*.crai
+*.sam
+*.fastq
+*.fq
+*.fastq.gz
+*.fq.gz
+*.tagAlign*
+*.fragments*
+
+# genome, tracks and regions
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.fai
+*.gzi
+*.2bit
+*.bw
+*.bigwig
+*.bigWig
+*.bb
+*.bed
+*.bed.gz
+*.narrowPeak*
+*.tbi
+
+# genotypes
+*.vcf
+*.vcf.gz
+*.bcf
+
+# models and arrays
+*.h5
+*.hdf5
+*.keras
+*.pb
+*.ckpt*
+*.npy
+*.npz
+*.pkl
+
+# score tables and other large tables
+*.parquet
+*.tsv.gz
+*.csv.gz
+*.txt.gz
+
+# containers and archives
+*.sif
+*.tar
+*.tar.gz
+
+# job logs
+*.out
+*.err
+slurm-*.out
+.nextflow*

@@ -1,0 +1,24 @@
+# salmo-chrombpnet settings. Every script reads them through scripts/lib.sh: cfg <section>.<key>.
+# Format: two levels, one "key: value" per line; text after " #" is a comment.
+
+paths:
+  repo: /mnt/users/garethg/git/salmo-chrombpnet       # git: code, config, samples.tsv, small reports
+  results: /mnt/project/ELIXIR/salmo-chrombp          # kept: merged BAMs, peaks, folds, image, models, QC, scores, salmo-snp files
+  scratch: /mnt/ScratchProjects/ELIXIR/salmo-chrombp  # temporary: job work folders, caches, TMPDIR; may be cleaned
+
+data:
+  nfcore: /mnt/project/Aqua-Faang/nfcore/AtlanticSalmon  # AQUA-FAANG nf-core/atacseq 1.2.1 runs on Ssal_v3.1 (read only)
+
+genome:
+  url: https://salmobase.org/datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
+  fasta: genome/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz  # under paths.results (bgzip, with .fai and .gzi)
+  nfcore_fasta: /mnt/project/Aqua-Faang/nfcore/AtlanticSalmon/genome/Salmo_salar-GCA_905237065.2-softmasked.fa  # what the BAMs were aligned to
+
+modules:
+  samtools: SAMtools/1.18-GCC-12.3.0
+
+image:
+  repository: kundajelab/chrombpnet
+  tag: latest                # the tag when pulled (2026-11-21); the digest is what is pinned
+  digest: sha256:6f41e0f59fc025285645e2cbfd1bb6347431b4e0ab6088804d11843cd6aed169
+  sif: containers/chrombpnet_6f41e0f59fc0.sif  # under paths.results

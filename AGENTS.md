@@ -52,6 +52,38 @@ Not part of this work:
     and its profile output depend on both.
   - Its training commands accept only `-ibam`, `-ifrag` or `-itag`. A bigWig is only used as the observed data for its
     QC.
+- **Repository** (question 1, G, 2026-11-21): `garethgillard/salmo-chrombpnet`, private; G made it. The licence is
+  still open (see question 1).
+- **Where things live** (G, 2026-11-21):
+  - Git repository: `~/git/salmo-chrombpnet/` (`/mnt/users/garethg/git/salmo-chrombpnet`, remote
+    `git@github.com:garethgillard/salmo-chrombpnet.git`). Only code, config, `samples.tsv` and small reports go here.
+  - Results: `/mnt/project/ELIXIR/salmo-chrombp/`. Anything later steps reuse or that we keep goes here: merged BAMs,
+    peaks, folds, the ChromBPNet image, models, QC reports, variant scores and the files for salmo-snp.
+  - Temporary files while running: `/mnt/ScratchProjects/ELIXIR/salmo-chrombp/`. Job working files, caches
+    (`APPTAINER_CACHEDIR` and `TMPDIR` point there) and anything a job can recreate. Copy results to the project folder
+    when a job finishes; assume scratch can be cleaned.
+  - The three paths are defined once, in `config.yaml`, and every script reads them from there through
+    `scripts/lib.sh`.
+- **Gill lab** (G, 2026-11-21): the 2026 gill ATAC libraries were made at CIGENE, NMBU.
+- **Never copy AQUA-FAANG files into the ELIXIR project folder** (G, 2026-11-21), to save space there: link to them.
+  Only files made here are stored in `<results>`.
+  - `<results>/bams/<condition>.bam` (and `.bai`) is a symbolic link:
+    - to nf-core's merged-replicate BAM (`mergedReplicate/*.mRp.clN.sorted.bam`) where it holds exactly the chosen
+      replicates (25 conditions, checked by read group and read count);
+    - to the replicate BAM where only one is used (Gill_Mature_Male R3).
+  - Only Gill_Immature_Female (R2 and R3 of 3) is a real `samtools merge`, stored in `<results>/bams/`.
+  - `<results>/bams/replicates/<condition>_R<n>.bam` links to each replicate BAM used.
+  - The links need the AQUA-FAANG nf-core results to stay where they are. If they move, rerun
+    `scripts/01_inventory.sbatch` and `scripts/01_condition_bams.sh`.
+- **How to work** (G, 2026-11-21):
+  - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
+    `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
+  - Plain bash and sbatch scripts in `scripts/`, settings in `config.yaml`.
+  - Commit to main and push at the end of each step.
+  - Ask the questions for G when they come up, not all at once: the bias models before step 3, gill before step 4,
+    the variant set and layers before step 5.
+  - Never set a SLURM time limit (`--time`, `-t`): G's rule for all Orion work since 2026-11-20. The `orion` and `GPU`
+    partitions have no default or maximum time, so jobs run to the end.
 
 ## Questions for G
 
@@ -334,6 +366,50 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
 - **Pin versions:** the ChromBPNet image digest or package version, variant-scorer's commit, and the genome file's
   checksum.
 - **Record decisions:** put each of G's answers under Decided in this file, with the date.
+
+## Orion setup (step 0, 2026-11-21)
+
+Details and job logs: `reports/step0_setup.md`.
+
+- **Repository layout:**
+  - `config.yaml`: all settings, including the three paths;
+  - `conditions.tsv`: the 27 conditions and the replicates to use, from the table above;
+  - `samples.tsv`: made by step 1, one row per condition, with its BAMs, reads, QC and `merged_bam`;
+  - `scripts/`: one script per task, numbered by step;
+  - `reports/`: one report per step.
+- **Running jobs:** submit with `scripts/submit.sh [sbatch options] scripts/<script> [arguments]`. It submits from the
+  repository root, writes the log to `<results>/logs/<job name>-<job id>.out` and adds the job to
+  `<results>/logs/jobs.tsv`. Scripts start with `source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"`, which reads
+  `config.yaml` (`cfg section.key`), sets `RESULTS`, `SCRATCH`, `SIF` and puts `TMPDIR` and Apptainer's cache on
+  scratch.
+- **Partitions:** `orion` for CPU jobs (6 nodes); `GPU` for GPU jobs: 4 nodes `gn-[0-3]`, 3 × Quadro RTX 8000 (48 GB,
+  Turing sm_75) each. No time limits anywhere. The GPUs are shared and often all busy; jobs can wait for days.
+- **Container:** `kundajelab/chrombpnet@sha256:6f41e0f5…` (`latest` on 2026-11-21) as a SIF in
+  `<results>/containers/`. Run it only through `in_image` from `scripts/lib.sh`: it adds `--cleanenv`,
+  `PYTHONNOUSERSITE=1` and `--nv` in GPU jobs. G's `~/.local/lib/python3.8` has numpy, torch and nvidia packages that
+  would otherwise load inside the image, whose Python is 3.8.
+- **Modules:** `SAMtools/1.18-GCC-12.3.0` (`use_module samtools`); BEDTools up to 2.30.0; Apptainer 1.5.4 is a
+  system program.
+- **Network:** login and compute nodes reach GitHub over HTTPS and ssh.github.com:443, Docker Hub, salmobase.org,
+  Ensembl and EBI. Port 22 to github.com is blocked.
+- **Git:** SSH deploy key `~/.ssh/id_ed25519_salmo-chrombpnet` (write access, this repository only); `~/.ssh/config`
+  sends `github.com` to `ssh.github.com` port 443.
+- **Storage:** group `elixir` quotas: project 5 TB (2.83 TB used on 2026-11-21), scratch 10 TB (3.95 TB used).
+  Check with `/mnt/orion/scripts/myquota -g elixir`.
+
+## Status
+
+- 2026-11-21, step 0 (`reports/step0_setup.md`): done, except two things.
+  - The ChromBPNet image pull (job 1533770) was still running.
+  - The GPU tests (jobs 1533769 and 1533771) were queued: every GPU was busy.
+  - Fill in their results when they finish.
+- 2026-11-21, step 1 (`reports/step1_inventory.md`): done.
+  - All 27 conditions' BAMs are on Orion and on Ensembl Ssal_v3.1.
+  - `samples.tsv` is written.
+  - The condition BAMs in `<results>/bams/` are links to nf-core's BAMs, except the Gill_Immature_Female merge.
+  - Open for G: weak replicates kept as the table says (Gonad_Mature_Male R2, Muscle_Mature_Female R3,
+    Muscle_Mature_Male R2; TSS enrichment 1.09 to 1.33).
+- Next: step 2, after G has seen the step 1 report. Ask question 2 (bias models) before step 3.
 
 ## Links
 
