@@ -1,0 +1,11 @@
+group_a	group_b	pairs	r_mean	r_min
+BodyMap	BodyMap	120	0.992	0.9669
+BodyMap	BodyMap_gill_2026	48	0.9934	0.9648
+BodyMap	DevMap	80	0.9942	0.9639
+BodyMap	ImmunoMap	48	0.993	0.9642
+BodyMap_gill_2026	BodyMap_gill_2026	3	0.9993	0.9989
+BodyMap_gill_2026	DevMap	15	0.9974	0.9951
+BodyMap_gill_2026	ImmunoMap	9	0.9979	0.9972
+DevMap	DevMap	10	0.998	0.9961
+DevMap	ImmunoMap	15	0.9979	0.9953
+ImmunoMap	ImmunoMap	3	0.9997	0.9996

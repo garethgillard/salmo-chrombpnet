@@ -86,11 +86,17 @@ Not part of this work:
   If a group's own bias model fails QC, use the BodyMap one or a pretrained ENCODE ATAC bias model, and say so.
 - **Standard dataset for the bias "background"** (G, 2026-11-21): "AQUA-FAANG BodyMap and DevMap will be the standard
   dataset for a background. If we can't take both, then only BodyMap."
-  - Asked G (2026-11-21) which it means:
-    - the standard (fallback) bias model, trained on BodyMap + DevMap pooled and used when a group's own fails QC,
-      instead of ENCODE's pretrained model; or
-    - the one bias model that every condition uses.
-  - Record the answer here.
+  - G then asked what the expected thing to do is, given the data. Checked (`reports/step3_tn5_check.md`):
+    - The Tn5 cut-site preference is the same in all four groups: r 0.993 to 0.994 between BodyMap and each other
+      group, and 0.992 within BodyMap.
+    - ChromBPNet's documentation says to reuse one bias model across experiments done under similar settings.
+  - **Recommended, waiting for G's yes:**
+    - One standard bias model for all 27 conditions, trained per fold on BodyMap + DevMap pooled: 25 M reads from
+      each of the 21 conditions, with peaks and background regions made from the pool.
+    - BodyMap only if the pooled model fails its check.
+    - Each group is checked in the pilot. A group gets its own bias model only if its check fails; the answer to
+      question 2 above becomes this fallback.
+  - Record G's answer here.
 - **Pilot on fold 4** (question 7, G, 2026-11-21): fold 4 has the most test peaks in LORe regions whose partner is in
   training (24.6%; fold 0 has 1.5%), so the pilot can measure Ss4R leakage.
 - **SLURM account `biovit_elixir`** (question 8, G, 2026-11-21) for all of this project's jobs (`slurm.account` in
@@ -469,7 +475,8 @@ Details and job logs: `reports/step0_setup.md`.
   - Step 2b: variant sites and allele counts from the source VCFs, identical to salmo-snp's `public_af`.
 - G answered questions 2 (one bias model per lab and protocol), 7 (pilot on fold 4), 8 (`biovit_elixir`) and 9
   (DuckDB).
-- Next: step 3, bias models. Ask G first which condition's reads train each group's bias model.
+- 2026-11-21, before step 3 (`reports/step3_tn5_check.md`): the Tn5 bias is the same in all four groups.
+- Next: step 3, bias models, once G confirms the standard bias model (see Decided, "Standard dataset").
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
