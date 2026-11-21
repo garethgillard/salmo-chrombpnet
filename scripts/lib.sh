@@ -39,12 +39,34 @@ use_module() {
 }
 
 # in_image command...: run a command in the ChromBPNet image ($SIF), with the job's GPU if it has one.
-# --cleanenv and PYTHONNOUSERSITE=1 keep the host's conda and ~/.local Python packages (numpy, torch,
-# nvidia libraries for Python 3.8 in G's home) out of the container.
+# --cleanenv and PYTHONNOUSERSITE=1 keep the host's conda and ~/.local Python packages (numpy, pandas,
+# pyfaidx and more for Python 3.9 in G's home) out of the container.
+# Variables for the container: put NAME=value entries in the array IMAGE_ENV before the call.
 in_image() {
-  local gpu=()
+  local gpu=() extra=() v
   if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"); fi
-  apptainer exec --cleanenv "${gpu[@]}" --env PYTHONNOUSERSITE=1 --env "TMPDIR=$TMPDIR" "$SIF" "$@"
+  for v in "${IMAGE_ENV[@]:-}"; do if [ -n "$v" ]; then extra+=(--env "$v"); fi; done
+  apptainer exec --cleanenv "${gpu[@]}" "${extra[@]}" --env PYTHONNOUSERSITE=1 --env "TMPDIR=$TMPDIR" "$SIF" "$@"
+}
+
+# training_peaks <MACS2 narrowPeak with chromosomes named 1-29> <output>: ChromBPNet training peaks.
+# Keeps the chromosomes in chrom.sizes and names them with genome.prefix; drops peaks within regions.flank bp of
+# the blacklist (as ChromBPNet's preprocessing does); sorts. Prints: peaks in, on chromosomes, near blacklist, kept.
+training_peaks() {
+  local sizes bl tmp n_chr n_out
+  sizes=$RESULTS/$(cfg genome.chrom_sizes)
+  bl=$RESULTS/$(cfg regions.blacklist_chr)
+  tmp=$(mktemp -d "$TMPDIR/training_peaks.XXXXXX")
+  in_image bedtools slop -i "$bl" -g "$sizes" -b "$(cfg regions.flank)" > "$tmp/blacklist_slop.bed"
+  awk -F'\t' -v OFS='\t' -v p="$(cfg genome.prefix)" 'NR == FNR { keep[$1] = 1; next } (p $1) in keep { $1 = p $1; print }' \
+    "$sizes" "$1" > "$tmp/chr.narrowPeak"
+  in_image bedtools intersect -v -a "$tmp/chr.narrowPeak" -b "$tmp/blacklist_slop.bed" | sort -k1,1 -k2,2n > "$tmp/out.narrowPeak"
+  n_chr=$(wc -l < "$tmp/chr.narrowPeak")
+  n_out=$(wc -l < "$tmp/out.narrowPeak")
+  cp "$tmp/out.narrowPeak" "$2.part"
+  mv "$2.part" "$2"
+  printf '%s\t%s\t%s\t%s\n' "$(wc -l < "$1")" "$n_chr" "$((n_chr - n_out))" "$n_out"
+  rm -rf "$tmp"
 }
 
 RESULTS=$(cfg paths.results)

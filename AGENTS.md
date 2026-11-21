@@ -77,26 +77,31 @@ Not part of this work:
   - `<results>/bams/replicates/<condition>_R<n>.bam` links to each replicate BAM used.
   - The links need the AQUA-FAANG nf-core results to stay where they are. If they move, rerun
     `scripts/01_inventory.sbatch` and `scripts/01_condition_bams.sh`.
-- **Bias models** (question 2, G, 2026-11-21): one bias model per lab and protocol, each checked by its QC:
+- **Bias models** (question 2, G, 2026-11-21; replaced the same day by "One standard bias model" below, and now
+  the fallback): one bias model per lab and protocol, each checked by its QC:
   - BodyMap 2020 (NMBU);
   - the re-made gill libraries of 2026 (CIGENE, NMBU, new protocol);
   - DevMap (Roslin);
   - ImmunoMap (Aberdeen).
 
   If a group's own bias model fails QC, use the BodyMap one or a pretrained ENCODE ATAC bias model, and say so.
-- **Standard dataset for the bias "background"** (G, 2026-11-21): "AQUA-FAANG BodyMap and DevMap will be the standard
-  dataset for a background. If we can't take both, then only BodyMap."
-  - G then asked what the expected thing to do is, given the data. Checked (`reports/step3_tn5_check.md`):
-    - The Tn5 cut-site preference is the same in all four groups: r 0.993 to 0.994 between BodyMap and each other
-      group, and 0.992 within BodyMap.
-    - ChromBPNet's documentation says to reuse one bias model across experiments done under similar settings.
-  - **Recommended, waiting for G's yes:**
-    - One standard bias model for all 27 conditions, trained per fold on BodyMap + DevMap pooled: 25 M reads from
-      each of the 21 conditions, with peaks and background regions made from the pool.
-    - BodyMap only if the pooled model fails its check.
-    - Each group is checked in the pilot. A group gets its own bias model only if its check fails; the answer to
-      question 2 above becomes this fallback.
-  - Record G's answer here.
+- **One standard bias model, from all conditions** (G, 2026-11-21): "go ahead with one standard bias model from
+  all condition".
+  - Read as: one bias model, trained on reads pooled from all 27 conditions and used for all 27. If G meant
+    BodyMap + DevMap only as the source, change `bias.pool_datasets` in `config.yaml` and rerun the pool steps.
+  - How it got here:
+    - G first said "one bias model per lab and protocol is fine" (question 2).
+    - G then said "BodyMap and DevMap will be the standard dataset for a background. If we can't take both, then
+      only BodyMap", and asked what the expected thing to do is.
+    - The check (`reports/step3_tn5_check.md`) showed the Tn5 cut-site preference is the same in all four groups.
+      ChromBPNet's documentation says to reuse one bias model across experiments done under similar settings.
+  - The pool: 25 M reads from each condition (675 M in all), seed 42; peaks and background regions made from the
+    pool; one model per fold. Settings: `bias` in `config.yaml`.
+  - Fallbacks, in order:
+    - If the model fails its check (it must learn the Tn5 motif and no TF motif), lower the bias threshold factor
+      as ChromBPNet's FAQ says.
+    - Then pool only BodyMap + DevMap, then only BodyMap (G's earlier rule).
+    - A group gets its own bias model only if its pilot model still shows Tn5 bias.
 - **Pilot on fold 4** (question 7, G, 2026-11-21): fold 4 has the most test peaks in LORe regions whose partner is in
   training (24.6%; fold 0 has 1.5%), so the pilot can measure Ss4R leakage.
 - **SLURM account `biovit_elixir`** (question 8, G, 2026-11-21) for all of this project's jobs (`slurm.account` in
@@ -323,7 +328,7 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
       (`nf-rasqual-data`, 975 MB), and the 12 AQUA-FAANG fish (AF and DR2, also for allelic imbalance).
     - Check the result against `public_af.parquet`: same sites, alleles and counts.
     - Which set is scored is still question 4.
-3. **Bias models**, one per group (question 2, answered: one per lab and protocol).
+3. **Bias model:** one standard model from all conditions pooled, per fold (G, 2026-11-21; see Decided).
    - Use `chrombpnet bias pipeline` on background regions.
    - Check the QC report: the bias model should learn the Tn5 motif and no TF motifs. Look at `bw_shift_qc.png`: the
      pipeline assumes unshifted reads, which nf-core/atacseq 1.2.1 should give.
@@ -476,7 +481,19 @@ Details and job logs: `reports/step0_setup.md`.
 - G answered questions 2 (one bias model per lab and protocol), 7 (pilot on fold 4), 8 (`biovit_elixir`) and 9
   (DuckDB).
 - 2026-11-21, before step 3 (`reports/step3_tn5_check.md`): the Tn5 bias is the same in all four groups.
-- Next: step 3, bias models, once G confirms the standard bias model (see Decided, "Standard dataset").
+- 2026-11-21, step 3 started (`reports/step3_bias.md`): G chose one standard bias model from all conditions.
+  - Done: the pool (675 M reads), its peaks (502,086 training peaks), and a test bigwig.
+  - **Paused at 22:40 on G's request ("pause the work till it's in; I'll ask you later to check").** The jobs run on
+    by themselves. When G asks, check them (`squeue -u gagi`, `sacct -j <ids>`, logs in `<results>/logs/`):
+    - 1534282: the pool's bigwig. Its `pool.log` should say shift +0/+0; its total should be 675,050,384.
+    - 1534283 and 1534284: the pool's background regions (fold 4; folds 0-3). Check their GC match to the peaks.
+    - 1534355 and 1534415: small tests of the bias pipeline. Do motif discovery and the report work? Then delete
+      `<results>/bias/standard/test_*`.
+    - 1534419 (CPU, 1.5 to 2 days) and 1534545 (GPU, when one is free): the fold-4 bias model. Keep whichever
+      finishes first, cancel the other, and rename `fold_4_gpu` to `fold_4` if the GPU run is kept.
+    - 1533769 and 1533771: the GPU tests of step 0, still queued.
+  - Then: read fold 4's QC (`reports/step3_bias.md`, "Training"), report to G, train folds 0-3 on GPUs, and go on
+    to the pilot (step 4).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
@@ -501,6 +518,24 @@ Technical choices, not biology. Details in `reports/step2_inputs.md`.
   - `<results>/folds/fold_<k>.test_classes.bed` labels the test sequence by Ss4R class, for the pilot.
 - **Background regions:** `chrombpnet prep nonpeaks` with its defaults (2:1 in training, 1:1 in test, seed 1234), per
   condition and fold, in `<results>/nonpeaks/<condition>/`.
+- **Cut-site bigwigs** (step 3): one per dataset, `<results>/bigwigs/<name>_unstranded.bw`, made once by
+  `scripts/03_bigwig.sbatch` with ChromBPNet's own `reads_to_bigwig`.
+  - The reads on chromosomes 1-29 are first written as a tagAlign with `chr` names on scratch: ChromBPNet drops reads
+    whose chromosome is not in its FASTA, and the BAMs say "1".
+  - The tool detects the reads' shift (+0/+0 for nf-core's BAMs, so unshifted) and moves the 5' ends by +4/−4.
+  - ChromBPNet's pipelines would remake the bigwig in every job. Run them through
+    `scripts/chrombpnet_with_bigwig.py`, which replaces that first step with a link to the finished bigwig.
+- **Standard bias model** (step 3): everything is in `<results>/bias/standard/`:
+  - `pool.tsv`: the pooled conditions and reads;
+  - `macs2/` and `peaks.narrowPeak`: the pool's peaks;
+  - `nonpeaks/fold_<k>_negatives.bed`: its background regions;
+  - `fold_<k>/`: ChromBPNet's output, with `models/bias.h5` and `evaluation/overall_report.html`.
+
+  The pooled reads themselves are on scratch and can be remade from the seed (`scripts/03_pool.sbatch`).
+- **GPU or CPU:** `scripts/03_bias_train.sbatch` runs on a GPU, or on a CPU node with
+  `--partition=orion --gres=none --cpus-per-task=64`. On CPU it sets `TF_ENABLE_ONEDNN_OPTS=1` (twice as fast) and
+  takes about 0.8 s per training step; contribution scores run at about 200 sequences a minute. That is roughly a
+  day for one bias model, against a few hours on a GPU.
 - **ChromBPNet's quirks:**
   - It ignores the exit codes of its own bedtools calls, so check its outputs.
   - The image's pandas is 2.3.3, newer than ChromBPNet was written for.

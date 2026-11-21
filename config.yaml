@@ -43,6 +43,16 @@ folds:
   n: 5
   valid_fraction: 0.10  # share of chromosome 1-29 bp for validation in each fold, taken from the next fold's test group
 
+bias:  # step 3: the one standard bias model (G, 2026-11-21), trained on reads pooled from the conditions below
+  dir: bias/standard  # under paths.results
+  pool_datasets: BodyMap,BodyMap_gill_2026,DevMap,ImmunoMap  # samples.tsv datasets whose conditions are pooled: all 27
+  reads_per_condition: 25000000  # reads (both mates) on chromosomes 1-29 taken from each pooled condition
+  seed: 42  # for the read sampling
+  threshold_factor: 0.5  # ChromBPNet's recommended start for ATAC; its FAQ says when to lower it
+
+bigwigs:
+  dir: bigwigs  # under paths.results: one cut-site bigwig per dataset, made once by ChromBPNet's reads_to_bigwig
+
 slurm:
   account: biovit_elixir  # G, 2026-11-21: this ELIXIR project's SLURM account (scripts/submit.sh adds it)
 

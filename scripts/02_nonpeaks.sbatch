@@ -12,23 +12,32 @@
 # ChromBPNet ignores the exit codes of its bedtools calls, so this checks the outputs.
 # Output: <results>/nonpeaks/<condition>/fold_<k>_negatives.bed (+ a counts line in fold_<k>.txt).
 # Submit: scripts/submit.sh scripts/02_nonpeaks.sbatch   (all 27; or --array=<rows> for some)
+# For another peak set (the bias pool): scripts/submit.sh --array=0 scripts/02_nonpeaks.sbatch <name> <training peaks>
+#   <output folder> ["<folds>"]
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
 
-i=${SLURM_ARRAY_TASK_ID:?run as an array job}
-row=$(awk -F'\t' -v i="$i" 'NR == 1 { for (j = 1; j <= NF; j++) f[$j] = j; next }
-                            NR == i + 1 { print $f["condition"] "\t" $f["peaks"] }' "$REPO/samples.tsv")
-cond=${row%%$'\t'*}
-peaks=${row#*$'\t'}
+if [ $# -ge 3 ]; then          # a named peak set: <name> <training peaks> <output folder> [folds]
+  cond=$1; peaks=$2; out=$3; folds=${4:-}
+  i=named
+else                           # row i of samples.tsv
+  i=${SLURM_ARRAY_TASK_ID:?run as an array job, or give <name> <peaks> <output folder>}
+  row=$(awk -F'\t' -v i="$i" 'NR == 1 { for (j = 1; j <= NF; j++) f[$j] = j; next }
+                              NR == i + 1 { print $f["condition"] "\t" $f["peaks"] }' "$REPO/samples.tsv")
+  cond=${row%%$'\t'*}
+  peaks=${row#*$'\t'}
+  out=$RESULTS/nonpeaks/$cond
+  folds=
+fi
+[ -n "$folds" ] || folds=$(seq -s ' ' 0 $(($(cfg folds.n) - 1)))
 [ -n "$cond" ] && [ -s "$peaks" ] || { echo "no condition or peaks for row $i" >&2; exit 1; }
 fa=$RESULTS/$(cfg genome.fasta_plain)
 sizes=$RESULTS/$(cfg genome.chrom_sizes)
 bl=$RESULTS/$(cfg regions.blacklist_chr)
-out=$RESULTS/nonpeaks/$cond
 mkdir -p "$out"
-echo "condition $cond (row $i), peaks $peaks"
+echo "condition $cond (row $i), peaks $peaks, folds $folds"
 
-for ((k = 0; k < $(cfg folds.n); k++)); do
+for k in $folds; do
   if [ -s "$out/fold_${k}.txt" ]; then echo "fold $k: done already"; continue; fi
   work=$SCRATCH/work/nonpeaks/$cond
   rm -rf "$work/fold_${k}_auxiliary" "$work/fold_${k}_negatives.bed"
