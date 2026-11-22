@@ -16,7 +16,7 @@ echo
 nvidia-smi
 echo
 nvidia-smi --query-gpu=index,name,driver_version,memory.total,compute_cap --format=csv
-nvidia-smi | grep -o 'CUDA Version: [0-9.]*'
+nvidia-smi | grep -o -E 'CUDA( UMD)? Version: *[0-9.]+' || echo "no CUDA version line in nvidia-smi's output"
 echo
 echo "folders seen from the GPU node:"
 ls -ld "$RESULTS" "$SCRATCH" "$(cfg data.nfcore)"

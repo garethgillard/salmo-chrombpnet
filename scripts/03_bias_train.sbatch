@@ -5,8 +5,8 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=96G
 # Step 3: train and check the standard bias model for one fold: `chrombpnet bias pipeline` on the pooled dataset
-# (its bigwig, training peaks and background regions; ChromBPNet's defaults; bias threshold factor from
-# config.yaml). The pipeline trains on background regions with few reads, then writes its QC report: the model
+# (its bigwig, its foreground peaks and the background regions matched to them; ChromBPNet's defaults; bias
+# threshold factor from config.yaml). The pipeline trains on background regions with few reads, then writes its QC report: the model
 # must learn the Tn5 motif and no TF motif.
 # Works in scratch; copies the finished run to <results>/<bias.dir>/fold_<k>/ (models/bias.h5, logs/, evaluation/
 # with overall_report.html, auxiliary/).
@@ -22,7 +22,7 @@ fold=${1:?usage: 03_bias_train.sbatch <fold> [name of a test run] [extra chrombp
 run=${2:-fold_$fold}
 shift $(($# > 1 ? 2 : 1))
 bias=$RESULTS/$(cfg bias.dir)
-peaks=${BIAS_PEAKS:-$bias/peaks.narrowPeak}
+peaks=${BIAS_PEAKS:-$bias/peaks_foreground.narrowPeak}
 nonpeaks=${BIAS_NONPEAKS:-$bias/nonpeaks/fold_${fold}_negatives.bed}
 bigwig=${BIAS_BIGWIG:-$RESULTS/$(cfg bigwigs.dir)/pool_unstranded.bw}
 final=$bias/$run

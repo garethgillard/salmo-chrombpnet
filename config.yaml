@@ -49,6 +49,8 @@ bias:  # step 3: the one standard bias model (G, 2026-11-21), trained on reads p
   reads_per_condition: 25000000  # reads (both mates) on chromosomes 1-29 taken from each pooled condition
   seed: 42  # for the read sampling
   threshold_factor: 0.5  # ChromBPNet's recommended start for ATAC; its FAQ says when to lower it
+  foreground_peaks: 150000  # peaks sampled (bias.seed) from the pool's training peaks, for GC-matching and the cut-off:
+                            # matching background to all 502,086 needs more closed sequence than the genome has
 
 bigwigs:
   dir: bigwigs  # under paths.results: one cut-site bigwig per dataset, made once by ChromBPNet's reads_to_bigwig
