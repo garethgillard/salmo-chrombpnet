@@ -3,7 +3,7 @@
 #SBATCH --partition=GPU
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=96G
+#SBATCH --mem=48G
 # Step 3: train and check the standard bias model for one fold: `chrombpnet bias pipeline` on the pooled dataset
 # (its bigwig, its foreground peaks and the background regions matched to them; ChromBPNet's defaults; bias
 # threshold factor from config.yaml). The pipeline trains on background regions with few reads, then writes its QC report: the model

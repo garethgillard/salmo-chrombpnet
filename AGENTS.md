@@ -483,15 +483,14 @@ Details and job logs: `reports/step0_setup.md`.
 - 2026-11-21, before step 3 (`reports/step3_tn5_check.md`): the Tn5 bias is the same in all four groups.
 - 2026-11-21, step 3 started (`reports/step3_bias.md`): G chose one standard bias model from all conditions.
   - Done: the pool (675 M reads), its peaks (502,086 training peaks), and a test bigwig.
-  - **Paused at 22:40 on G's request ("pause the work till it's in; I'll ask you later to check").** The jobs run on
-    by themselves. When G asks, check them (`squeue -u gagi`, `sacct -j <ids>`, logs in `<results>/logs/`):
-    - 1534282: the pool's bigwig. Its `pool.log` should say shift +0/+0; its total should be 675,050,384.
-    - 1534283 and 1534284: the pool's background regions (fold 4; folds 0-3). Check their GC match to the peaks.
-    - 1534355 and 1534415: small tests of the bias pipeline. Do motif discovery and the report work? Then delete
-      `<results>/bias/standard/test_*`.
-    - 1534419 (CPU, 1.5 to 2 days) and 1534545 (GPU, when one is free): the fold-4 bias model. Keep whichever
-      finishes first, cancel the other, and rename `fold_4_gpu` to `fold_4` if the GPU run is kept.
-    - 1533769 and 1533771: the GPU tests of step 0, still queued.
+  - 2026-11-22/23: the pool's background regions first never finished (too many peaks to GC-match); fixed by
+    matching to 150,000 sampled peaks (`bias.foreground_peaks`) and excluding all pool peaks. GPUs were free, so
+    all five folds were submitted on GPUs (jobs 1537250 fold 4, 1537383-1537386 folds 0-3). Fold 4 trained in
+    17 min (52 s/epoch, best epoch 14); test metrics: counts r 0.34 in background, 0.09 in peaks. The slow part is
+    TF-MoDISco (CPU, ~1-3 h per set).
+  - **Left running overnight 2026-11-23 ~01:40 (G: "wait for the results in the morning").** Next: summarise each
+    fold with `in_image python scripts/bias_qc_table.py <results>/bias/standard/fold_*` (no motif flagged "TF?"),
+    look at `evaluation/overall_report.html`, report to G.
   - Then: read fold 4's QC (`reports/step3_bias.md`, "Training"), report to G, train folds 0-3 on GPUs, and go on
     to the pilot (step 4).
 
