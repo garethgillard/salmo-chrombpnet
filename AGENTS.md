@@ -129,8 +129,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
 2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
-3. **Gill.** The 2026 gill libraries are weak: median TSS enrichment 1.3, against 1.8 to 3.8 in the other tissues.
-   Recommended: train them, flag them, and drop a gill model that fails QC.
+3. **Gill.** Answered (G, 2026-11-23, "Start the pilot" on this recommendation): train the 2026 gill libraries,
+   flag them as weaker data, and drop a gill model that fails QC.
 4. **Which variants to score.** Recommended: the 7,572,808 public sites in salmo-snp release 2026-11-20
    (`public_af.parquet`: biallelic SNPs of the 504-fish panel, MAF at least 0.01). EVA rs IDs could be added later.
    If the scoring speed measured in the pilot makes this too slow, score only the sites within 1 kb of a unified peak.
@@ -490,8 +490,15 @@ Details and job logs: `reports/step0_setup.md`.
     motifs.
   - GPU: 15-17 min of training per fold, but 5.3 h per job because of the QC (contribution scores, then
     TF-MoDISco on one CPU core). Split training (GPU) from QC (CPU) for the main models.
-- Next: step 4, the pilot on fold 4 (Liver_Immature_Female, HeadKidney_invivo_pbs, Gill_Immature_Male,
-  MidGastrulation), with the standard bias model. Report to G before step 5.
+- 2026-11-23, step 4 started (`reports/step4_pilot.md`).
+  - G: start the pilot; gill is trained, flagged, and dropped if it fails QC (question 3).
+  - Four models train on fold 4 (jobs 1538221-1538224, GPUs gn-2 and gn-3, `<scratch>/work/models/pilot/`).
+  - Quick QC at 10:15 on 2-4-epoch checkpoints: ChromBPNet works. Tn5 bias is removed in all four; counts r in test
+    peaks is 0.45-0.51 (gill 0.28) against 0.09-0.24 for the bias model alone; tissue TF motifs are learnt (liver
+    HNF4A/FOXA/HNF1, head kidney ETS).
+- Next: when training converges, run the full QC (`chrombpnet qc`-like, 30,000 peaks; TF-MoDISco on CPU). Then the
+  Ss4R leakage comparison, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
+  G before step 5.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 

@@ -1,0 +1,70 @@
+# Pilot quick QC (scripts/model_qc_table.py, 2026-11-23 10:15): early checkpoints, 1,000 test peaks
+
+== models/pilot/Liver_Immature_Female/fold_4_quickqc/20261123_0956/
+  epochs trained 2, best 2 (val loss 403.1)
+  test peaks     counts pearson r 0.471  spearman 0.482   profile median JSD 0.552  (norm 0.238)
+  test nonpeaks  counts pearson r 0.142  spearman -0.009   profile median JSD 0.715  (norm 0.092)
+  bias model alone in peaks: counts r 0.203, profile median JSD 0.598
+  Tn5 footprint of the bias-free model: corrected_0.001_0.001/0.001/0.001/0.001/0.001  (4000 test background regions)
+  TF-MoDISco on 1000 test peaks: 14 motifs, 797 seqlets, 6% in motifs whose best match is Tn5
+    pos_patterns.pattern_0     187  CTCF_MA0139.1 (4e-14), CTCF_HUMAN.H11MO.0.A (7e-11), CTCF_MOUSE.H11MO.0.A (1e-09) 
+    pos_patterns.pattern_1      80  EGR1_MOUSE.H11MO.0.A (0.7), EGR3_C2H2_1 (0.7), EGR3_MA0732.1 (0.7) 
+    pos_patterns.pattern_2      73  RREB1_MA0073.1 (1), BRAC_MOUSE.H11MO.0.B (1), EGR2_HUMAN.H11MO.0.A (1) 
+    pos_patterns.pattern_3      72  HNF4A_MOUSE.H11MO.0.A (0.0004), HNF4A_nuclearreceptor_3 (0.0009), HNF4G_MA0484.1 (0.0009) 
+    pos_patterns.pattern_4      51  NFYA_HUMAN.H11MO.0.A (0.004), NFYA_MOUSE.H11MO.0.A (0.004), NFYC_HUMAN.H11MO.0.A (0.004) 
+    pos_patterns.pattern_5      51  HNF4G_HUMAN.H11MO.0.B (0.6), HNF4G_MOUSE.H11MO.0.C (0.6), NR1H3_MOUSE.H11MO.0.A (0.6) 
+    pos_patterns.pattern_6      47  TN5_8 (0.8), GFI1_HUMAN.H11MO.0.C (0.8), GFI1_MOUSE.H11MO.0.C (0.8) TN5!
+    pos_patterns.pattern_7      47  CTCFL_HUMAN.H11MO.0.A (0.007), CTCFL_MA1102.1 (0.007), CTCFL_MOUSE.H11MO.0.A (0.007) 
+    pos_patterns.pattern_8      44  THAP1_HUMAN.H11MO.0.C (1), TN5_8 (1), TN5_2 (1) 
+    pos_patterns.pattern_9      36  ZN281_HUMAN.H11MO.0.A (0.0003), ZN281_MOUSE.H11MO.0.A (0.0003), ZN341_HUMAN.H11MO.0.C (0.001) 
+    pos_patterns.pattern_10     31  FOXM1_HUMAN.H11MO.0.A (1e-05), FOXM1_MOUSE.H11MO.0.B (1e-05), FOXA2_HUMAN.H11MO.0.A (1e-05) 
+    pos_patterns.pattern_11     30  HNF1B_HUMAN.H11MO.0.A (2e-05), HNF1A_HUMAN.H11MO.0.C (2e-05), HNF1B_MOUSE.H11MO.0.A (2e-05) 
+    pos_patterns.pattern_12     26  NFIA_HUMAN.H11MO.0.C (0.3), NFIA_MOUSE.H11MO.0.C (0.3), NFIB_NFI_1 (0.3) 
+    pos_patterns.pattern_13     22  FOXA1_HUMAN.H11MO.0.A (0.0004), FOXP2_MA0593.1 (0.0004), FOXC2_MA0846.1 (0.0004) 
+== models/pilot/HeadKidney_invivo_pbs/fold_4_quickqc/20261123_0956/
+  epochs trained 2, best 2 (val loss 399.8)
+  test peaks     counts pearson r 0.446  spearman 0.372   profile median JSD 0.537  (norm 0.249)
+  test nonpeaks  counts pearson r 0.158  spearman -0.057   profile median JSD 0.622  (norm 0.172)
+  bias model alone in peaks: counts r 0.195, profile median JSD 0.550
+  Tn5 footprint of the bias-free model: corrected_0.002_0.002/0.001/0.002/0.001/0.002  (4000 test background regions)
+  TF-MoDISco on 1000 test peaks: 10 motifs, 996 seqlets, 0% in motifs whose best match is Tn5
+    pos_patterns.pattern_0     307  ETV4_MOUSE.H11MO.0.B (0.0007), ELF5_HUMAN.H11MO.0.A (0.001), EHF_HUMAN.H11MO.0.B (0.001) 
+    pos_patterns.pattern_1     140  CTCF_MA0139.1 (3e-06), CTCF_HUMAN.H11MO.0.A (3e-05), CTCF_C2H2_1 (6e-05) 
+    pos_patterns.pattern_2     120  NFYA_HUMAN.H11MO.0.A (0.0001), NFYA_MOUSE.H11MO.0.A (0.0001), NFYC_HUMAN.H11MO.0.A (0.0001) 
+    pos_patterns.pattern_3      95  SP1_C2H2_1 (6e-06), KLF9_HUMAN.H11MO.0.C (2e-05), KLF14_C2H2_1 (2e-05) 
+    pos_patterns.pattern_4      85  Egr1.mouse_C2H2_1 (0.001), SP1_C2H2_1 (0.003), EGR2_HUMAN.H11MO.0.A (0.003) 
+    pos_patterns.pattern_5      81  NRF1_HUMAN.H11MO.0.A (0.05), NRF1_MOUSE.H11MO.0.A (0.05), NRF1_NRF_1 (0.07) 
+    pos_patterns.pattern_6      53  CTCFL_HUMAN.H11MO.0.A (6e-05), CTCF_MOUSE.H11MO.0.A (6e-05), CTCFL_MOUSE.H11MO.0.A (0.0001) 
+    pos_patterns.pattern_7      51  SP8_C2H2_1 (0.001), SP8_MA0747.1 (0.001), SP1_C2H2_1 (0.005) 
+    pos_patterns.pattern_8      38  FOSB+JUN_MA1127.1 (0.003), FOSL2+JUN_MA1131.1 (0.003), FOSB+JUNB_MA1136.1 (0.003) 
+    pos_patterns.pattern_9      26  NRF1_HUMAN.H11MO.0.A (0.0007), NRF1_MOUSE.H11MO.0.A (0.001), NRF1_NRF_1 (0.02) 
+== models/pilot/Gill_Immature_Male/fold_4_quickqc/20261123_0942/
+  epochs trained None, best None (val loss nan)
+  test peaks     counts pearson r 0.279  spearman 0.253   profile median JSD 0.617  (norm 0.171)
+  test nonpeaks  counts pearson r 0.196  spearman 0.053   profile median JSD 0.685  (norm 0.117)
+  bias model alone in peaks: counts r 0.093, profile median JSD 0.623
+  Tn5 footprint of the bias-free model: corrected_0.001_0.001/0.001/0.001/0.001/0.001  (4000 test background regions)
+  TF-MoDISco on 1000 test peaks: 10 motifs, 701 seqlets, 0% in motifs whose best match is Tn5
+    pos_patterns.pattern_0     144  NFYA_HUMAN.H11MO.0.A (0.0003), NFYA_MOUSE.H11MO.0.A (0.0003), NFYC_HUMAN.H11MO.0.A (0.0005) 
+    pos_patterns.pattern_1     142  SP2_MA0516.1 (0.0003), E2F7_HUMAN.H11MO.0.B (0.0003), E2F7_MOUSE.H11MO.0.C (0.0003) 
+    pos_patterns.pattern_2      88  CTCF_MA0139.1 (8e-11), CTCF_HUMAN.H11MO.0.A (8e-09), CTCF_MOUSE.H11MO.0.A (4e-08) 
+    pos_patterns.pattern_3      74  FOS+JUN_MA1126.1 (0.08), Atf3_MA0605.1 (0.08), ATF1_MOUSE.H11MO.0.B (0.08) 
+    pos_patterns.pattern_4      66  ELF5_HUMAN.H11MO.0.A (0.2), ETS1_HUMAN.H11MO.0.A (0.2), FIGLA_MA0820.1 (0.2) 
+    pos_patterns.pattern_5      59  ELF5_HUMAN.H11MO.0.A (0.001), ELF5_MOUSE.H11MO.0.A (0.001), FLI1_HUMAN.H11MO.0.A (0.008) 
+    pos_patterns.pattern_6      38  IRF9_HUMAN.H11MO.0.C (0.5), IRF9_MOUSE.H11MO.0.C (0.5), HINFP1_C2H2_3 (0.5) 
+    pos_patterns.pattern_7      38  SPI1_MOUSE.H11MO.0.A (1), SPI1_HUMAN.H11MO.0.A (1), SPIB_HUMAN.H11MO.0.A (1) 
+    pos_patterns.pattern_8      29  ALX3_homeodomain_1 (0.4), NOTO_MA0710.1 (0.4), NOTO_homeodomain_1 (0.4) 
+    pos_patterns.pattern_9      23  E2F4_MOUSE.H11MO.0.A (0.04), TFDP1_HUMAN.H11MO.0.C (0.04), SPDEF_ETS_2 (0.2) 
+== models/pilot/MidGastrulation/fold_4_quickqc/20261123_0942/
+  epochs trained None, best None (val loss nan)
+  test peaks     counts pearson r 0.510  spearman 0.475   profile median JSD 0.568  (norm 0.229)
+  test nonpeaks  counts pearson r 0.109  spearman 0.073   profile median JSD 0.730  (norm 0.085)
+  bias model alone in peaks: counts r 0.244, profile median JSD 0.601
+  Tn5 footprint of the bias-free model: corrected_0.001_0.001/0.001/0.001/0.001/0.001  (4000 test background regions)
+  TF-MoDISco on 1000 test peaks: 6 motifs, 763 seqlets, 0% in motifs whose best match is Tn5
+    pos_patterns.pattern_0     257  SP1_MA0079.3 (2e-07), SP1_MOUSE.H11MO.0.A (5e-05), SP2_MA0516.1 (0.0001) 
+    pos_patterns.pattern_1     181  NFYC_HUMAN.H11MO.0.A (0.0002), NFYB_HUMAN.H11MO.0.A (0.0002), NFYB_MOUSE.H11MO.0.A (0.0002) 
+    pos_patterns.pattern_2     142  CTCF_MA0139.1 (9e-11), CTCF_HUMAN.H11MO.0.A (8e-09), CTCF_MOUSE.H11MO.0.A (2e-07) 
+    pos_patterns.pattern_3      84  NRF1_MA0506.1 (1), TN5_6 (1), NRF1_MOUSE.H11MO.0.A (1) 
+    pos_patterns.pattern_4      58  Atf1_MA0604.1 (0.3), GMEB2_SAND_3 (0.3), ATF1_MOUSE.H11MO.0.B (0.3) 
+    pos_patterns.pattern_5      41  CTCF_MA0139.1 (0.002), CTCFL_HUMAN.H11MO.0.A (0.002), CTCF_MOUSE.H11MO.0.A (0.003) 

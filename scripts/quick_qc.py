@@ -61,7 +61,9 @@ nb_layer = model.get_layer("model_wo_bias")
 nobias = Model(inputs=nb_layer.inputs, outputs=[nb_layer.output[0], nb_layer.output[1]])
 nb = os.path.join(out_dir, "chrombpnet_nobias_checkpoint.h5")
 nobias.save(nb)
-log = os.path.join(run_dir, "logs", "chrombpnet.log")
+log = os.path.join(run_dir, "logs", "chrombpnet.log")          # after training
+if not os.path.isfile(log):
+    log = os.path.join(run_dir, "models", "chrombpnet.log")    # while it trains
 if os.path.isfile(log):
     h = pd.read_csv(log)
     summary["epochs_done"] = int(len(h))
