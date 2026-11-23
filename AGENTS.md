@@ -502,8 +502,13 @@ Details and job logs: `reports/step0_setup.md`.
     in all test background regions, contribution scores on 30,000 peaks from all chromosomes, as `chrombpnet qc`)
     then `scripts/04_modisco.sbatch` (CPU, afterok). Output `<results>/models/pilot/<cond>/fold_4/qc/`; summarise
     with `scripts/model_qc_table.py`. Jobs 1539660-1539667.
-- Next: read the full QC. Then the
-  Ss4R leakage comparison, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
+  - Full QC of liver and head kidney (2026-11-23 22:00): counts r in test peaks 0.630 and 0.657 (bias alone 0.20),
+    profile JSD 0.532. Gill and MidGastrulation wait for a GPU.
+  - **Ss4R leakage: none seen** (`scripts/04_leakage.sbatch`, liver and head kidney). LORe test peaks with the partner
+    in training score no better than AORe peaks or peaks in no block (counts r +0.01-0.02, MSE no lower). The
+    whole-chromosome folds stay as they are. Details in `reports/step4_pilot.md`.
+  - Training cost of the full run: about 1,100 GPU-hours (700-1,350), about 5 days on Orion's free GPUs.
+- Next: finish the full QC (gill, MidGastrulation, TF-MoDISco). Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
