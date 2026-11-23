@@ -12,6 +12,12 @@ it finishes in well under an hour.
   4. What the bias-free model learnt: profile contribution scores on <n> random test-chromosome peaks, then
      TF-MoDISco (modisco motifs, modisco report against ChromBPNet's motif database).
 
+Full QC (scripts/04_full_qc.sbatch) sets two environment variables:
+  QC_PEAK_SET=all  contribution scores on <n> random peaks from all chromosomes, as `chrombpnet qc` does (30,000,
+                   random_state 1234); the default "test" samples test-chromosome peaks only.
+  QC_MODISCO=0     stop after the contribution scores; TF-MoDISco then runs on CPU (scripts/04_modisco.sbatch), so
+                   the GPU is not held for hours.
+
 Usage, inside the image (GPU or CPU):
   python quick_qc.py <training run dir> <output dir> <bigwig> <genome> <chrom sizes> <fold json> <nonpeaks>
                      [n peaks, default 500] [n footprint regions, default 4000]
@@ -31,10 +37,12 @@ import pandas as pd
 run_dir, out_dir, bigwig, genome, sizes, fold_json, nonpeaks = sys.argv[1:8]
 n_peaks = int(sys.argv[8]) if len(sys.argv) > 8 else 500
 n_footprint = int(sys.argv[9]) if len(sys.argv) > 9 else 4000
+peak_set = os.environ.get("QC_PEAK_SET", "test")
+run_modisco = os.environ.get("QC_MODISCO", "1") != "0"
 os.makedirs(os.path.join(out_dir, "evaluation"), exist_ok=True)
 os.makedirs(os.path.join(out_dir, "auxiliary"), exist_ok=True)
 t0 = time.time()
-summary = {"run": run_dir, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+summary = {"run": run_dir, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "peak_set": peak_set}
 
 import tensorflow as tf  # noqa: E402
 from tensorflow.keras.models import Model, load_model  # noqa: E402
@@ -122,7 +130,8 @@ print("footprints done", round(time.time() - t0), "s")
 import chrombpnet.evaluation.interpret.interpret as interpret  # noqa: E402
 test = set(json.load(open(fold_json))["test"])
 peaks = pd.read_csv(os.path.join(run_dir, "auxiliary", "filtered.peaks.bed"), sep="\t", header=None)
-peaks = peaks[peaks[0].isin(test)]
+if peak_set == "test":
+    peaks = peaks[peaks[0].isin(test)]
 sub = peaks.sample(min(n_peaks, len(peaks)), random_state=1234)
 sub_bed = os.path.join(out_dir, "auxiliary", "test_peaks_sample.bed")
 sub.to_csv(sub_bed, sep="\t", header=False, index=False)
@@ -137,6 +146,12 @@ a.debug_chr = None
 interpret.main(a)
 summary["contribution_peaks"] = int(len(sub))
 print("contribution scores done", round(time.time() - t0), "s")
+if not run_modisco:
+    summary["seconds"] = round(time.time() - t0)
+    summary["modisco"] = "pending (scripts/04_modisco.sbatch)"
+    json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w"), indent=1)
+    print("GPU part of the QC done", summary["seconds"], "s; TF-MoDISco runs separately")
+    raise SystemExit(0)
 meme = get_default_data_path(DefaultDataFile.motifs_meme)
 res = os.path.join(idir, "modisco_results_profile_scores.h5")
 subprocess.run(["modisco", "motifs", "-i", a.output_prefix + ".profile_scores.h5", "-n", "50000", "-o", res, "-w", "500"],

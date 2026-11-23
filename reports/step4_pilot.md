@@ -64,6 +64,8 @@ conditions:
 | 1538217-1538220 | `03_bigwig.sbatch` (liver, head kidney, gill, MidGastrulation) | completed in 14, 28, 14 and 10 min |
 | 1538226 | `04_train.sbatch LateSomitogenesis 4 test -e 1` (tiny test) | completed in 2.5 min |
 | 1538227 | `04_quick_qc.sbatch LateSomitogenesis 4 test 200 1000` (test) | completed in 5 min |
-| 1538221-1538224 | `04_train.sbatch <condition> 4 pilot` | running at 10:15: MidGastrulation and gill at epoch 7, liver and head kidney at 3; all still improving |
+| 1538221-1538224 | `04_train.sbatch <condition> 4 pilot` | completed (early stop, 5 epochs without improvement): gill 15 epochs, best 10, 2 h 39 min; MidGastrulation 24, best 19, 4 h 33 min; liver 26, best 21, 9 h 06 min; head kidney 30, best 25, 9 h 39 min |
 | 1538236, 1538237 | `04_quick_qc.sbatch` MidGastrulation, Gill_Immature_Male (1,000 peaks, 4,000 regions) | completed in 13 min |
 | 1538240, 1538241 | `04_quick_qc.sbatch` Liver_Immature_Female, HeadKidney_invivo_pbs | completed in 18 and 16 min |
+| 1539660, 1539662, 1539664, 1539666 | `04_full_qc.sbatch <condition> 4 pilot` (liver, head kidney, gill, MidGastrulation): test metrics, Tn5 footprints in all test background regions, contribution scores on 30,000 peaks | submitted 2026-11-23 21:50 |
+| 1539661, 1539663, 1539665, 1539667 | `04_modisco.sbatch <qc folder>` (CPU, after each full QC) | submitted, waiting on the full QC |

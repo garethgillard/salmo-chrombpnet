@@ -496,7 +496,13 @@ Details and job logs: `reports/step0_setup.md`.
   - Quick QC at 10:15 on 2-4-epoch checkpoints: ChromBPNet works. Tn5 bias is removed in all four; counts r in test
     peaks is 0.45-0.51 (gill 0.28) against 0.09-0.24 for the bias model alone; tissue TF motifs are learnt (liver
     HNF4A/FOXA/HNF1, head kidney ETS).
-- Next: when training converges, run the full QC (`chrombpnet qc`-like, 30,000 peaks; TF-MoDISco on CPU). Then the
+  - Training finished 2026-11-23 (early stop): gill 15 epochs (2.7 h), MidGastrulation 24 (4.6 h), liver 26 (9.1 h),
+    head kidney 30 (9.6 h). Models in `<results>/models/pilot/<cond>/fold_4/`.
+  - Full QC submitted 21:50 (G: wait for all four): `scripts/04_full_qc.sbatch` (GPU; test metrics, Tn5 footprints
+    in all test background regions, contribution scores on 30,000 peaks from all chromosomes, as `chrombpnet qc`)
+    then `scripts/04_modisco.sbatch` (CPU, afterok). Output `<results>/models/pilot/<cond>/fold_4/qc/`; summarise
+    with `scripts/model_qc_table.py`. Jobs 1539660-1539667.
+- Next: read the full QC. Then the
   Ss4R leakage comparison, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 
