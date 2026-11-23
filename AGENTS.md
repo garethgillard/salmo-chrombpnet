@@ -481,18 +481,17 @@ Details and job logs: `reports/step0_setup.md`.
 - G answered questions 2 (one bias model per lab and protocol), 7 (pilot on fold 4), 8 (`biovit_elixir`) and 9
   (DuckDB).
 - 2026-11-21, before step 3 (`reports/step3_tn5_check.md`): the Tn5 bias is the same in all four groups.
-- 2026-11-21, step 3 started (`reports/step3_bias.md`): G chose one standard bias model from all conditions.
-  - Done: the pool (675 M reads), its peaks (502,086 training peaks), and a test bigwig.
-  - 2026-11-22/23: the pool's background regions first never finished (too many peaks to GC-match); fixed by
-    matching to 150,000 sampled peaks (`bias.foreground_peaks`) and excluding all pool peaks. GPUs were free, so
-    all five folds were submitted on GPUs (jobs 1537250 fold 4, 1537383-1537386 folds 0-3). Fold 4 trained in
-    17 min (52 s/epoch, best epoch 14); test metrics: counts r 0.34 in background, 0.09 in peaks. The slow part is
-    TF-MoDISco (CPU, ~1-3 h per set).
-  - **Left running overnight 2026-11-23 ~01:40 (G: "wait for the results in the morning").** Next: summarise each
-    fold with `in_image python scripts/bias_qc_table.py <results>/bias/standard/fold_*` (no motif flagged "TF?"),
-    look at `evaluation/overall_report.html`, report to G.
-  - Then: read fold 4's QC (`reports/step3_bias.md`, "Training"), report to G, train folds 0-3 on GPUs, and go on
-    to the pilot (step 4).
+- 2026-11-23, step 3 done (`reports/step3_bias.md`): the standard bias model, one per fold, in
+  `<results>/bias/standard/fold_<k>/models/bias.h5`.
+  - The pool: 25 M reads from each of the 27 conditions, 502,086 training peaks, and background regions GC-matched
+    to a 150,000-peak sample (matching all of them is impossible).
+  - All five folds pass ChromBPNet's checks: counts r in background 0.22-0.34 and in peaks 0.04-0.09; Tn5 motifs
+    only in the profile scores. The counts scores show sequence composition (A/T tracts, G/C runs, repeats), not TF
+    motifs.
+  - GPU: 15-17 min of training per fold, but 5.3 h per job because of the QC (contribution scores, then
+    TF-MoDISco on one CPU core). Split training (GPU) from QC (CPU) for the main models.
+- Next: step 4, the pilot on fold 4 (Liver_Immature_Female, HeadKidney_invivo_pbs, Gill_Immature_Male,
+  MidGastrulation), with the standard bias model. Report to G before step 5.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
@@ -531,10 +530,14 @@ Technical choices, not biology. Details in `reports/step2_inputs.md`.
   - `fold_<k>/`: ChromBPNet's output, with `models/bias.h5` and `evaluation/overall_report.html`.
 
   The pooled reads themselves are on scratch and can be remade from the seed (`scripts/03_pool.sbatch`).
-- **GPU or CPU:** `scripts/03_bias_train.sbatch` runs on a GPU, or on a CPU node with
-  `--partition=orion --gres=none --cpus-per-task=64`. On CPU it sets `TF_ENABLE_ONEDNN_OPTS=1` (twice as fast) and
-  takes about 0.8 s per training step; contribution scores run at about 200 sequences a minute. That is roughly a
-  day for one bias model, against a few hours on a GPU.
+- **GPU or CPU:** `scripts/03_bias_train.sbatch` runs on a GPU (48 GB memory is enough; two fit per node), or on a
+  CPU node with `--partition=orion --gres=none --cpus-per-task=64` (oneDNN on).
+  - Measured: a training step takes 0.076 s on an RTX 8000 and 0.79 s on 64 CPUs. Contribution scores run at about
+    860 sequences a minute on the GPU and 200 on CPU.
+  - ChromBPNet's pipelines then run TF-MoDISco on one CPU core for hours while still holding the GPU.
+- **Checking a bias model:** `in_image python scripts/bias_qc_table.py <run folders>` (metrics, TOMTOM matches) and
+  `scripts/bias_motif_sequences.py` (each motif's consensus and composition). TOMTOM gives TF names to poly-A or
+  G/C runs; read the sequence before calling a motif a TF.
 - **ChromBPNet's quirks:**
   - It ignores the exit codes of its own bedtools calls, so check its outputs.
   - The image's pandas is 2.3.3, newer than ChromBPNet was written for.
