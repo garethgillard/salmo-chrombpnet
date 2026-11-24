@@ -722,8 +722,12 @@ Details and job logs: `reports/step0_setup.md`.
     `<results>/models/tissue/arrays.tsv`):
     - **gill**: array 1543176, Gill's 5 folds, started 15:50 on 5 GPUs;
     - **main**: array 1543178, the other 63 tasks (Liver, Brain, Testis, Ovary, Muscle, then head kidney, then
-      DevMap), at most 1 at once while gill trains, then 6 (job 1543201 raises it when gill ends). Muscle's tasks
-      (21-25) have 100 GB. HeadKidney_invivo_pbs and MidGastrulation fold 4 are the pilot's models, linked;
+      DevMap), at most 1 at once while gill trains, then 6 (job 1543201 raises it when gill ends). Since 23:36 it
+      also takes each GPU a gill fold frees once that fold's scoring is done (jobs 1544872-1544875,
+      `05_throttle.sbatch 1543178 6 1543176`); Liver fold 0 started 23:37. Tasks start in `models.tsv` order (Nice
+      1000 x (row - 1), set by `05_submit.sh`): at one Nice, SLURM's age factor and job-ID ties had put Brain, head
+      kidney, a DevMap task and Muscle ahead of Liver. HeadKidney_invivo_pbs and MidGastrulation fold 4 are the
+      pilot's models, linked;
   - TF-MoDISco of each model's fold 4: `<results>/models/tissue/modisco_jobs.tsv` (Gill 1543177, main 1543184-1543189
     and 1543194-1543198; 1543190-1543193 are gill's array tasks, so never cancel this as a range).
   - My mistake: cancelling the first array's TF-MoDISco jobs by a job-ID range also cancelled the Liver inputs task

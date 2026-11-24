@@ -197,7 +197,7 @@ models as we go in steps."
 | 1543863 | `05_model_inputs.sbatch` (array 2, 4, 5, 6: Liver, Testis, Ovary, Muscle), background matched to 150,000 peaks, GPU-node CPUs, 32 GB | Liver, Testis, Ovary completed 21:06-21:07; Muscle (_6) cancelled 21:12 after 3 folds (difference 0.14-0.16) |
 | 1543926 | `05_model_inputs.sbatch` (array 6: Muscle), background matched to 60,000 peaks | completed 21:16 (4 min); no background region overlaps a training peak |
 | 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50, about 28 min per epoch (fold 1 31 min). **Fold 2** (task 3, job 1543192) stopped early after 14 epochs: model at 22:23, QC done 22:56 (section below). At 23:02 folds 0, 1, 3 and 4 had 15, 13, 15 and 16 epochs, best at epochs 15, 12, 13 and 13: early stopping ends folds 1, 3 and 4 after 17-18 epochs at the earliest (about 00:00-00:40), fold 0 after 20 (about 01:05), each followed by about 35 min of QC |
-| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00 |
+| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37 |
 | 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | queued |
 | 1543177, 1543184-1543189, 1543194-1543198 | `04_modisco.sbatch` for each model's fold 4 (1543190-1543193 are not among them: they are gill's array tasks 1-4) | queued behind their tasks |
 
@@ -220,6 +220,33 @@ leakage check (no contribution scores; those are fold 4's). `<results>/models/ti
   partner in training (counts r 0.509 against 0.587, 7,238 and 16,934 peaks; difference -0.078, 95% CI -0.107 to
   -0.050). AORe peaks with their partner in training are a little higher (+0.036, 0.015 to 0.057), and peaks in no
   homeologous block the same (-0.001). `qc/leakage.tsv`.
+- Its held-out scoring finished at 23:30 (34 min, 45,217 SNPs, `<results>/benchmark/scores/Gill/fold_2/`).
 - Its benchmark jobs started at 22:56 on the GPU it freed: the agreement scoring (1543219) finished in 3 min
   (11,715 SNPs, `<results>/benchmark/scores_allfolds/Gill/fold_2/`); the held-out scoring (1543218, 45,217 SNPs) is
   running. With 4 gill folds, Brain fold 0 and this job, the project uses 6 GPUs.
+
+## Start order of the main wave, and GPUs handed over fold by fold (2026-11-24 23:30)
+
+- **Start order.** At one Nice, the main wave would have started Brain folds 1-4 and HeadKidney_invivo_pbs folds 0-1
+  first, then LateSomitogenesis fold 4 and Muscle, and only then Liver. SLURM starts pending tasks by priority, which
+  grows with the time a task has been able to start ("age"):
+  - those six tasks had been gaining age since 20:58 and the others had not;
+  - ties go to the lowest job ID: the array's own ID, 1543178, holds task 63, and Muscle's tasks were split off at
+    submission (their memory) as 1543179-1543183.
+
+  Now each model's tasks have Nice 1000 x (its row in `models.tsv` - 1), at least 1000: Liver 1000, Brain 2000, ...,
+  HeadKidney_invivo_pbs 6000, ..., LateSomitogenesis 13000 (set at 23:31). 1,000 priority points are about 17 hours of
+  age (Orion: PriorityWeightAge 10000 over 7 days), so the order holds. `scripts/05_submit.sh` now sets this at every
+  submission.
+- **GPUs handed over fold by fold.** The main wave no longer waits for all of gill to end (job 1543201) to get more
+  GPUs. It gets each GPU a gill fold frees, once that fold's held-out scoring has finished:
+  - `05_throttle.sbatch <array> 6 <gill array>` sets the limit to 6 minus gill's running tasks, never lower than now;
+  - jobs 1544872, 1544873, 1544874 and 1544875 run it after the scoring of gill folds 0, 1, 3 and 4 (1543214,
+    1543216, 1543220, 1543222);
+  - for fold 2 the limit was raised to 2 by hand at 23:36, and Liver fold 0 (task 1, job 1543864) started at 23:37
+    on gn-0. No other user had a GPU job waiting.
+- Training stays at 6 GPUs. When a fold ends, its scoring jobs use one more GPU for about 35 min.
+
+| Job | Script | Outcome |
+|---|---|---|
+| 1544872-1544875 | `05_throttle.sbatch 1543178 6 1543176`, after bench_Gill_0, _1, _3, _4 | queued |

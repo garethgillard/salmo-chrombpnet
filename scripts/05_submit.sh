@@ -5,6 +5,10 @@
 #   - The array runs at Nice 1000: other users' queued GPU jobs, and this project's short scoring jobs, take a freed
 #     GPU before its next task (G, 2026-11-24: "try not to hog all the gpus if there are queued jobs").
 #   - Models with train_mem_gb in models.tsv get that memory instead of the script's 64 GB (scontrol, per task).
+#   - Start order is models.tsv's: each model's tasks get Nice 1000 x (its row - 1), at least 1000 (scontrol, per
+#     task). SLURM starts pending tasks by priority, which grows with the time a task has been able to start ("age";
+#     1,000 points are about 17 hours on Orion: PriorityWeightAge 10000 over 7 days), and breaks ties by job ID. At one
+#     Nice, Brain, head kidney, a DevMap task and Muscle were ahead of Liver (2026-11-24).
 #   - The wave is recorded in <results>/models/<run>/arrays.tsv (wave, array id, tasks file), which
 #     scripts/06_bench_submit.sh reads.
 # Usage: scripts/05_submit.sh <wave> <throttle> [sbatch dependency for the array, e.g. afterok:<job id>]
@@ -29,6 +33,12 @@ awk -F'\t' 'NR == FNR { if (FNR > 1 && $5 != "") mem[$1] = $5; next } ($1 in mem
   scontrol update JobId="${array}_$i" MinMemoryNode=$((gb * 1024))
   echo "  task $i: ${gb} GB"
 done
+# start order (header)
+awk -F'\t' 'NR == FNR { if (FNR > 1) row[$1] = FNR - 1; next } ($1 in row) && row[$1] > 2 { print FNR "\t" 1000 * (row[$1] - 1) }' \
+  "$(cfg train.models)" "$tasks" | while IFS=$'\t' read -r i nice; do
+  scontrol update JobId="${array}_$i" Nice="$nice"
+done
+echo "  start order: models.tsv's (Nice 1000 x (row - 1), at least 1000)"
 awk -F'\t' -v f="$(cfg train.motif_fold)" '$2 == f { print NR "\t" $1 }' "$tasks" | while IFS=$'\t' read -r i m; do
   j=$(scripts/submit.sh --job-name="modisco_$m" --dependency="afterok:${array}_$i" scripts/04_modisco.sbatch \
       "$RESULTS/models/$run/$m/fold_$(cfg train.motif_fold)/qc")
