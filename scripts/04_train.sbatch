@@ -7,9 +7,11 @@
 # Steps 4 and 5: train one condition's ChromBPNet model for one fold with `chrombpnet train` (training only; the QC
 # is scripts/04_quick_qc.sbatch, 04_full_qc.sbatch and 04_modisco.sbatch, so the GPU is not held during the long CPU
 # motif discovery; the full run's array, scripts/05_train.sbatch, calls this script and then its QC).
-#   - Inputs: the condition's cut-site bigwig (<results>/bigwigs/<condition>_unstranded.bw, scripts/03_bigwig.sbatch),
-#     training peaks (samples.tsv peaks), background regions (<results>/nonpeaks/<condition>/fold_<k>_negatives.bed),
+#   - Inputs: the cut-site bigwig (<results>/bigwigs/<name>_unstranded.bw, scripts/03_bigwig.sbatch), training
+#     peaks (<results>/peaks/<name>.narrowPeak), background regions (<results>/nonpeaks/<name>/fold_<k>_negatives.bed),
 #     the fold, and the standard bias model of that fold (<results>/<bias.dir>/fold_<k>/models/bias.h5).
+#   - <name> is a condition, or a merged model of models.tsv (config.yaml train.models, G 2026-11-24), whose inputs
+#     scripts/05_model_inputs.sbatch makes under the same names.
 #   - ChromBPNet's defaults otherwise (512 filters, 8 dilated layers, input 2114 bp, output 1000 bp, jitter 500,
 #     10% background regions per epoch, up to 50 epochs, early stop after 5).
 #   - TF_FORCE_GPU_ALLOW_GROWTH: TensorFlow takes GPU memory as it needs it, so a QC step can share the GPU
@@ -24,14 +26,18 @@ cond=${1:?usage: 04_train.sbatch <condition> <fold> [run] [extra chrombpnet opti
 fold=${2:?usage: 04_train.sbatch <condition> <fold> [run] [extra chrombpnet options]}
 run=${3:-pilot}
 shift $(($# > 2 ? 3 : 2))
-peaks=$(awk -F'\t' -v c="$cond" 'NR == 1 { for (i = 1; i <= NF; i++) f[$i] = i; next } $1 == c { print $f["peaks"] }' "$REPO/samples.tsv")
+peaks=$RESULTS/peaks/$cond.narrowPeak   # samples.tsv peaks for a condition
 nonpeaks=$RESULTS/nonpeaks/$cond/fold_${fold}_negatives.bed
+# The BAM is not read (see below). A merged model has none, so its first condition's BAM fills the argument.
+bam=$RESULTS/bams/$cond.bam
+[ -s "$bam" ] || bam=$RESULTS/bams/$(awk -F'\t' -v m="$cond" 'NR > 1 && $1 == m { split($3, a, ","); print a[1] }' \
+  "$REPO/$(cfg train.models)").bam
 peaks=${TRAIN_PEAKS:-$peaks}; nonpeaks=${TRAIN_NONPEAKS:-$nonpeaks}   # overrides, for tests
 bigwig=$RESULTS/$(cfg bigwigs.dir)/${cond}_unstranded.bw
 bias=$RESULTS/$(cfg bias.dir)/fold_$fold/models/bias.h5
 work=$SCRATCH/work/models/$run/$cond/fold_$fold
 final=$RESULTS/models/$run/$cond/fold_$fold
-for f in "$peaks" "$nonpeaks" "$bigwig" "$bias" "$RESULTS/bams/$cond.bam"; do
+for f in "$peaks" "$nonpeaks" "$bigwig" "$bias" "$bam"; do
   [ -s "$f" ] || { echo "missing $f" >&2; exit 1; }
 done
 if [ -s "$final/done.txt" ]; then echo "done already: $final"; exit 0; fi
@@ -49,7 +55,7 @@ echo "  peaks $(wc -l < "$peaks"), background regions $(wc -l < "$nonpeaks"), bi
 
 # -ibam is required by the command line but not read: the wrapper links the bigwig made from it instead
 in_image python "$REPO/scripts/chrombpnet_with_bigwig.py" train \
-  -ibam "$RESULTS/bams/$cond.bam" -d ATAC \
+  -ibam "$bam" -d ATAC \
   -g "$RESULTS/$(cfg genome.fasta_plain)" -c "$RESULTS/$(cfg genome.chrom_sizes)" \
   -p "$peaks" -n "$nonpeaks" -fl "$RESULTS/folds/fold_$fold.json" -b "$bias" -o "$work" "$@"
 

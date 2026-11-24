@@ -56,8 +56,8 @@ bigwigs:
   dir: bigwigs  # under paths.results: one cut-site bigwig per dataset, made once by ChromBPNet's reads_to_bigwig
 
 train:  # step 5, the full run: scripts/05_tasks.sh and scripts/05_train.sbatch (G, 2026-11-24: start it alongside the variant tests)
-  run: main  # <results>/models/<run>/<condition>/fold_<k>
-  first: Liver  # conditions trained first (the liver variant tests need all their folds); then the rest, largest first
+  run: tissue  # <results>/models/<run>/<model>/fold_<k>. The per-condition run "main" was stopped on 2026-11-24 for models per tissue (G); its finished models stay in <results>/models/main
+  models: models.tsv  # in the repository: the models in training order (BodyMap and gill, then ImmunoMap, DevMap last) and their member conditions (G, 2026-11-24)
   motif_fold: 4  # contribution scores (30,000 peaks) and TF-MoDISco for this fold of each condition; every fold gets test metrics, Tn5 footprints and the leakage check
   max_running: 8  # array tasks on GPUs at once, leaving GPUs to other users (change: scontrol update JobId=<array> ArrayTaskThrottle=<n>)
   reuse_pilot: pilot  # fold 4 models of this run are used as they are (same inputs, settings and image), linked, not retrained

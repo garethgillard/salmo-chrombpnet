@@ -134,7 +134,19 @@ Not part of this work:
   - It serves the models, the test data, the validation metrics and reports, the scored SNP dataset, the track data,
     and a function for salmo-snp to run the models (hand-back items 6-11).
   - New ATAC data must be addable as it arrives, without redoing the existing models (hand-back item 10).
-  - It needs a good benchmarking dataset and test (Evaluation, "Benchmark v1").
+  - It needs a good benchmarking dataset and test (Evaluation, "Benchmark and QC plan").
+- **Models per tissue** (G, 2026-11-24): one model per tissue with its conditions' reads merged, except where merging
+  loses biology G wants: the gonads split into Ovary and Testis, the three head kidney in vivo treatments apart, and
+  the five DevMap stages apart. 14 models x 5 folds (`models.tsv`, config.yaml `train.models`), run `tissue`.
+  - Order for training and testing: BodyMap and gill first, then ImmunoMap, DevMap last.
+  - G first asked whether the four liver condition models were within about an hour of finishing, to compare them.
+    They were not (at least 17 hours until one fold had all four), so the per-condition run was stopped as G said
+    (2026-11-24 14:26). Its finished models stay in `<results>/models/main`.
+  - Merged inputs without merged BAMs (no copies of AQUA-FAANG BAMs): the bigwig is the sum of the conditions'
+    bigwigs, and MACS2 calls the peaks on all their BAMs at once with nf-core's command
+    (`scripts/05_model_inputs.sbatch`).
+- **No DeepFARM retraining** (G, 2026-11-24): DeepFARM is compared only as published, on the chromosomes it held out.
+- **Stop before scoring the public SNPs** (G, 2026-11-24): G will add to the SNP set first.
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -170,11 +182,14 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
      4 days, and every score is out of sample, as the tests are.
    - Then measure how well the five liver folds agree on the same SNPs. If they agree closely, averaging adds
      little; if not, add the 5-fold average for SNPs in peaks (about 470 GPU-h more).
-5. **Turning 27 conditions into salmo-snp layers.** salmo-snp's score format holds one score per variant per layer.
+   - G (2026-11-24): stop before the scoring; G will add to the SNP set first. With 14 models instead of 27 the
+     figures above scale by about 14/27: all public sites with each SNP's held-out fold about 420 GPU-h, with all 5
+     folds about 2,000.
+5. **Turning the 14 models into salmo-snp layers.** salmo-snp's score format holds one score per variant per layer.
    Recommended:
-   - Hand back the full table (every condition's logFC, JSD and active-allele quantile).
-   - Add one layer `chrombpnet` whose score is the largest |logFC| across the 27 conditions, averaged over folds.
-   - Optionally add one layer per tissue.
+   - Hand back the full table (every model's logFC, JSD and active-allele quantile).
+   - Add one layer `chrombpnet` whose score is the largest |logFC| across the 14 models.
+   - Optionally add one layer per model: with models per tissue (Decided) they match salmo-snp's tissue presets.
 
    G decides which layers go into a release.
 6. **Weights.** The scores are shown but don't count towards tiers until G sets a weight from the benchmark
@@ -184,10 +199,11 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 9. **Parquet reader.** Answered (G, 2026-11-21): DuckDB for now, plus a step for the raw SNP counts; see Decided.
 10. **salmo-snp integration details** (the plan in Decided, 2026-11-24). Ask before Plan step 7. Recommended:
     - **Server:** G names the server for single-SNP scoring (salmo-snp's public demo or salmobase) and its CPUs. Time
-      the scorer there before promising response times (8 cores of an EPYC 9684X: about 6 s for all 27 conditions).
+      the scorer there before promising response times (8 cores of an EPYC 9684X: about 3.5 s for all 14 models).
     - **Privacy on the server:** don't keep the SNPs users score there, in line with salmo-snp's promise that
       confidential lists stay on the user's computer.
-    - **Track:** all 27 conditions (about 430 GPU-h), unless G names a subset.
+    - **Track:** all 14 models (roughly 300 GPU-h; recompute once the merged models' peak counts are known), unless G
+      names a subset.
     - **Hosting:** the large files in a versioned release folder on salmobase (with sha256), optionally archived on
       Zenodo for a DOI (hand-back item 11).
 
@@ -392,10 +408,12 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
    - Measure training time and variant-scoring speed, and estimate the full run in GPU-hours.
    - Report to G before step 5.
 5. **Full run.**
-   - Train 27 conditions × 5 folds.
-   - Score the variant set with variant-scorer for each fold (`variant_scoring.per_chrom.py`, `--no_hdf5`), then
-     average over folds (`variant_summary_across_folds.py`).
-   - Make every step resumable: one SLURM job per condition and fold, outputs kept when done.
+   - Train the 14 models of `models.tsv` × 5 folds (G, 2026-11-24: one model per tissue, with ovary and testis, the
+     head kidney treatments and the DevMap stages apart; BodyMap and gill first, then ImmunoMap, DevMap last). It
+     replaced the first plan of 27 conditions × 5 folds.
+   - Score the variant set with variant-scorer for each fold (`variant_scoring.per_chrom.py`, `--no_hdf5`), each SNP
+     by its held-out fold or averaged over folds (question 4). Not before G has added to the SNP set (G, 2026-11-24).
+   - Make every step resumable: one SLURM job per model and fold, outputs kept when done.
 6. **Benchmark** (see below) and **hand back to salmo-snp**.
 7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-11, and question
    10), after the full scoring:
@@ -421,20 +439,44 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
   - Test whether the sign of the predicted logFC agrees with the observed allelic ratio at significant sites, and how
     the two correlate.
   - Keep the test chromosomes held out: score with the fold whose test set holds the site.
-- **Benchmark v1** (G, 2026-11-24: "We should have a good benchmarking dataset and test"). Recommended:
-  - Freeze the sets, so every model version and every scorer is judged the same way: site lists, matched controls,
-    allele counts, seeds, and each model's held-out chromosomes.
-  - Allelic imbalance in all 19 conditions with genotyped fish: the 16 BodyMap conditions and the 3 gill conditions
-    (all their fish are among the 12 in the VCF).
-    - Head kidney has no genotypes; they could be called from its reads, as nf-RASQUAL did.
-    - DevMap's embryo pools can't be tested this way.
-  - caQTL leads in brain, gonad, liver and muscle (1,057), with salmo-snp's matched controls, genome-wide and within
-    peaks.
-  - Baselines on the same sites: salmo-snp's layers and tiers, the motif rule, and DeepFARM (only on chromosomes that
-    both models held out).
-  - Test SNPs with expected scores, so salmo-snp's scorer can check that it reproduces this repository's numbers.
-  - One script runs it all on a model version and writes the same tables. Later scorers (a retrained DeepFARM, a
-    CADD-like score) run through it too, ideally trained on the same 5 chromosome folds.
+- **Benchmark and QC plan** (G, 2026-11-24: "plan out what's the most useful benchmarking and QCing to do with the
+  available data, just plan for what is worth it"; it replaces the "benchmark v1" list of the same day). Run in the
+  training order: BodyMap and gill first, then ImmunoMap, DevMap last. Recommended, most useful first:
+  1. **Model QC of every model and fold** (inside the training array): test-chromosome counts r and profile JSD against
+     the bias model alone, Tn5 footprints, the Ss4R leakage check; for fold 4 also contribution scores and TF-MoDISco,
+     checked for the tissue's expected motifs and for no Tn5 motif. One table for all 70 models
+     (`scripts/model_qc_table.py`). It decides whether a model is used.
+  2. **Merged against per-condition, in liver** (checks the per-tissue decision): the merged Liver model against
+     Liver_Mature_Female's per-condition models (folds 0, 1, 2 and 4 exist) on the held-out liver allelic-imbalance
+     sites and in test-chromosome accuracy.
+  3. **Allelic imbalance in the 12 genotyped fish, for every BodyMap and gill model** (the primary test): Liver, Brain,
+     Muscle, Ovary, Testis and Gill. Each fish's reads in its own tissue's library, each site scored by the fold that
+     held it out, with the liver settings (Decided).
+  4. **Fold agreement:** the five folds' logFC on the same SNPs. It settles question 4's choice between each SNP's
+     held-out fold and the 5-fold average.
+  5. **Synchrosmolt gill eQTLs** (github.com/celiand/eQTL_WGD_salmo, the data of "Large-scale eQTL analyses in
+     Atlantic salmon reveals persistent dosage compensation 100 million years after genome duplication"; 2,732 fish;
+     cis fine-mapping of 1,726 genes, 996 with a SNP at posterior probability >= 0.9), with the Gill model:
+     - likely-causal SNPs against unlikely ones in the same genes, so the region cancels out; also within gill peaks;
+     - lead-SNP direction against the eQTL slope, once the allele the slope refers to is confirmed;
+     - alleles from the Synchrosmolt parents' VCF (ENA PRJEB114348); only 366,437 imputed SNPs were tested, so the
+       fine-mapped SNP is often a marker rather than the causal variant;
+     - the repository has no licence: an internal test until the authors (Sandve lab) agree to its use.
+  6. **caQTL leads** (brain, gonad, liver, muscle; 1,057): only within peaks and against the region-only controls,
+     since genome-wide they mostly measure the region (`reports/step4_deepfarm.md`).
+  7. **Baselines on the same sites:** salmo-snp's chromatin and motif layers, the region-only controls (predicted
+     openness without the allele), and DeepFARM as published, on chromosomes 21 and 25 where it is held out (it has
+     ATAC for gill, gonad, liver and muscle, none for brain or head kidney).
+  - **Freeze** the sets as benchmark v1 (site lists, matched controls, allele counts, seeds, folds), with one script
+    that runs it all on a model version, and test SNPs with expected scores for salmo-snp's scorer.
+  - **Not worth it now:**
+    - ChIP allelic imbalance in the BodyMap fish: a second assay, but less direct than ATAC, and the ChIP fish would
+      first have to be matched to the genotyped ones;
+    - allele-specific expression in the 12 fish: weaker than the Synchrosmolt eQTLs;
+    - calling head kidney genotypes from its reads: much work, and the same reads would then be tested;
+    - DevMap beyond model QC: its embryo pools have no individual genotypes;
+    - the known-loci catalogue beyond a sanity check.
+  - **Cost:** about 20-30 GPU-h to score the benchmark SNPs with every model; the rest is CPU.
 - **Rules:** never tune on the caQTL or allelic-imbalance sets; they are tests. State every choice in the report.
 
 ## What to hand back to salmo-snp
@@ -483,41 +525,43 @@ Items 6-11 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
      fold that held its chromosome out;
    - as bigWigs for salmobase's trackhub, so salmo-snp's locus browser can show them like the AQUA-FAANG signal
      tracks;
-   - about 430 GPU-h at the rate measured in the pilot's QC (4.34 M training peaks, 3 GPU-h per 30,000);
+   - at the rate measured in the pilot's QC (3 GPU-h per 30,000 peaks): about 430 GPU-h for the 27 conditions; for
+     the 14 models, recompute once the merged models' peak counts are known (roughly 300 GPU-h);
    - optionally, motif sites called from them with the TF-MoDISco motifs, as a BED track;
    - they show which reference bases matter, not what a given allele does: an allele that creates a motif doesn't
      show.
 8. **On-demand scoring** of SNPs missing from the public table, with the same scores as the tables:
    - **Server:** one SNP at a time on the server's CPU, as a user action, with a queue. On 8 cores of an EPYC 9684X a
-     SNP takes about 0.24 s per model (job 1541747), so about 6 s for all 27 conditions, with the models kept loaded
-     (3.5 GB). The page says that the SNP is sent to the server.
-   - **Local package:** an snpscore option that uses the user's GPU, or the CPU without one. 1,000 SNPs in all 27
-     conditions take about 6 min on a GPU and about 2 h on 8 CPU cores. The models download as a checked bundle:
-     3.5 GB for all 135, 130 MB per condition.
+     SNP takes about 0.24 s per model (job 1541747), so about 3.5 s for all 14 models, with the models kept loaded
+     (1.8 GB). The page says that the SNP is sent to the server.
+   - **Local package:** an snpscore option that uses the user's GPU, or the CPU without one. 1,000 SNPs in all 14
+     models take about 3 min on a GPU and about 1 h on 8 CPU cores. The models download as a checked bundle:
+     1.8 GB for all 70, 130 MB per model.
    - **One scorer for both:** TensorFlow 2.8 runs on Python 3.10 at most, and salmo-snp needs 3.11 or newer.
      - Export the bias-free models to ONNX and score with onnxruntime (CPU or GPU), once its scores equal
        variant-scorer's.
      - It scores as variant-scorer does: 2,114-bp windows centred on the SNP, both strands averaged; logFC and JSD;
        active-allele quantiles from each model's peak predictions, shipped with the models.
-   - **Folds:** with each SNP's held-out fold (question 4's recommendation), a SNP needs one model per condition. A
+   - **Folds:** with each SNP's held-out fold (question 4's recommendation), a SNP needs one fold model per model. A
      5-fold average needs five, so on-demand scoring would take 5 times as long.
    - The models read sequence, not coordinates, so they carry over to a new assembly (such as fSalSal1) without
      retraining; the tables and tracks would be redone.
 9. **Who does what:** this repository provides the ONNX models, a reference scorer with test SNPs and their expected
    scores, the score tables and the tracks. salmo-snp adds the server page and the snpscore option.
 10. **Adding new ATAC data** (G, 2026-11-24). Recommended:
-    - Keep the 5 chromosome folds and the standard bias models fixed. Each condition is its own model, so a new
-      condition adds 5 fold models and leaves the others unchanged; more replicates of a condition retrain only it.
+    - Keep the 5 chromosome folds and the standard bias models fixed. Each model is trained on its own, so a new
+      tissue (a new row of `models.tsv`) adds 5 fold models and leaves the others unchanged. New conditions or
+      replicates of an existing tissue retrain only that tissue's model.
     - New data from another lab or protocol first gets step 3's Tn5 check against the standard bias model. It gets a
       new bias model only if it fails.
-    - Per new condition: about 40 GPU-h of training, 30 GPU-h to score the public SNPs (held-out folds) and 16 GPU-h
-      for its track, about a day on 4 GPUs.
-    - Every addition makes a new model-set version. Existing conditions' scores don't change, but layers that combine
-      conditions (the largest |logFC|) and their percentiles do.
-    - A new condition joins the benchmark if its individuals are genotyped.
+    - Per new or retrained model: about 40-75 GPU-h of training (more peaks take longer), 30 GPU-h to score the public
+      SNPs (held-out folds) and 15-30 GPU-h for its track, one or two days on 4 GPUs.
+    - Every addition makes a new model-set version. Other models' scores don't change, but layers that combine models
+      (the largest |logFC|) and their percentiles do.
+    - A new model joins the benchmark if its individuals are genotyped.
 11. **Where the files live.** Recommended:
     - Code, reports, metrics, the benchmark sets and the test SNPs in this repository.
-    - The large files (models 3.5 GB, score tables, tracks) in a versioned release folder on salmobase with sha256
+    - The large files (models 1.8 GB, score tables, tracks) in a versioned release folder on salmobase with sha256
       checksums, as salmo-snp's releases are, and optionally archived on Zenodo for a DOI. Question 10.
 
 ## Rules for this repository
@@ -639,6 +683,14 @@ Details and job logs: `reports/step0_setup.md`.
     `scripts/05_train.sbatch` trains, runs the per-fold QC and the leakage check). The pilot's four fold-4 models are
     linked into `<results>/models/main/`, not retrained.
   - TF-MoDISco of each condition's fold 4 (`train.motif_fold`) on CPU after its task: jobs 1539943-1539965.
+  - **Stopped 2026-11-24 14:26** for models per tissue (G; see Decided): array 1539942 and the TF-MoDISco jobs
+    1539943-1539965 cancelled. Finished: Liver_Mature_Female folds 0, 1, 2 and 4 (in `<results>/models/main`).
+- **Step 5, models per tissue, started 2026-11-24 14:34** (run `tissue`, `reports/step5_tissue_models.md`):
+  - inputs of the six merged models (bigwig sum, MACS2 on the conditions' BAMs, training peaks, background regions):
+    array 1542670 (`scripts/05_model_inputs.sbatch`);
+  - training array 1542671, 68 tasks after 1542670, at most 8 at once (`scripts/05_tasks.sh` from `models.tsv`;
+    HeadKidney_invivo_pbs and MidGastrulation fold 4 are the pilot's models, linked);
+  - TF-MoDISco of each model's fold 4: jobs 1542672-1542684.
   - Resume after a failure: `scripts/05_tasks.sh` (lists only unfinished models) then `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
   - Tools: variant-scorer at 0e1e341 (`<results>/tools/variant-scorer`; the image lacks pybedtools, so
@@ -678,14 +730,16 @@ Details and job logs: `reports/step0_setup.md`.
     - On fold 4's six chromosomes, where DeepFARM was trained: 69% against 61% (542 fish-sites, p = 0.008).
     - DeepFARM separates caQTL leads better (AUC 0.69 against 0.51 for |logFC|), but its predicted openness alone,
       with no allele, gives 0.66: region evidence, as in salmo-snp's chromatin layer.
-    - The full five-fold comparison (adds chromosome 21 and the active-allele quantile) is queued: job 1542267,
-      after the GPU scoring jobs 1542225-1542229.
-- Training array 1539942 runs at Nice 1000 (lower priority than other jobs of this project), so short GPU jobs go
-  first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
-- Next: G answers question 4 (asked 2026-11-24 with the GPU-hours: which variants, and all 5 folds or each SNP's
-  held-out fold). When all liver folds are trained, redo both variant tests genome-wide with held-out scoring, and
-  measure how well the folds agree. Report to G before the full scoring. After the full scoring, the salmo-snp
-  integration (Plan step 7; ask question 10 first).
+    - The five-fold Liver_Mature_Female comparison was cancelled with the per-condition run (folds 0-2 were scored).
+      It is redone with the tissue models in the benchmark (Evaluation, "Benchmark and QC plan", item 7).
+- Next:
+  - when the merged models' inputs are done (array 1542670), check their peak counts and bigwig totals; training
+    then starts by itself;
+  - as models finish, in the training order: the model QC table, then the benchmark and QC plan (Evaluation), after
+    G's OK on it;
+  - write up the pilot's 30,000-peak TF-MoDISco results (jobs 1539661-1539667 finished) in `reports/step4_pilot.md`;
+  - stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
+    integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
