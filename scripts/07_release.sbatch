@@ -1,0 +1,47 @@
+#!/bin/bash
+#SBATCH --job-name=release
+#SBATCH --partition=orion
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=8G
+# Step 7, release (G, 2026-11-24: "publish the models as we go in steps"): one model's release folder,
+# <results>/release/<release.version>/<model>/, once its five folds are trained:
+#   - folds/fold_<k>/chrombpnet_nobias.h5 and chrombpnet.h5 (copies; the pilot's linked folds are copied too);
+#   - training_peaks.narrowPeak.gz; qc.tsv (per fold); motifs_fold4.txt (TF-MoDISco summary, scripts/model_qc_table.py);
+#   - benchmark/ (the model's scripts/bench_model.py results, when it has them);
+#   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
+# Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead and the licence (question 1).
+# Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>] scripts/07_release.sbatch <model>
+set -euo pipefail
+source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
+model=${1:?usage: 07_release.sbatch <model>}
+run=$(cfg train.run)
+version=$(cfg release.version)
+src=$RESULTS/models/$run/$model
+rel=$RESULTS/release/$version/$model
+for k in 0 1 2 3 4; do [ -s "$src/fold_$k/done.txt" ] || { echo "fold $k of $model is not finished" >&2; exit 1; }; done
+rm -rf "$rel.part" && mkdir -p "$rel.part/folds"
+for k in 0 1 2 3 4; do
+  mkdir -p "$rel.part/folds/fold_$k"
+  cp -L "$src/fold_$k/models/chrombpnet_nobias.h5" "$src/fold_$k/models/chrombpnet.h5" "$rel.part/folds/fold_$k/"
+done
+gzip -c "$RESULTS/peaks/$model.narrowPeak" > "$rel.part/training_peaks.narrowPeak.gz"
+bench=$RESULTS/$(cfg benchmark.dir)/results/$model
+if [ -s "$bench/summary.tsv" ]; then
+  mkdir -p "$rel.part/benchmark"
+  cp "$bench"/{summary,ai,caqtl,eqtl,folds,qc}.tsv "$rel.part/benchmark/" 2>/dev/null || true
+else
+  bench=-
+fi
+in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" > "$rel.part/motifs_fold4.txt" 2>&1 || true
+# the repository commit, without git (none on compute nodes)
+head=$(cat "$REPO/.git/HEAD")
+case $head in
+  ref:*) ref=${head#ref: }; commit=$(cat "$REPO/.git/$ref" 2>/dev/null || awk -v r="$ref" '$2 == r { print $1 }' "$REPO/.git/packed-refs") ;;
+  *) commit=$head ;;
+esac
+in_image python "$REPO/scripts/release_card.py" "$REPO" "$RESULTS" "$run" "$model" "$rel.part" "$version" "${commit:0:7}" \
+  "$(cfg image.repository)@$(cfg image.digest)" "$bench" > "$rel.part/MODEL_CARD.md"
+(cd "$rel.part" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
+rm -rf "$rel" && mv "$rel.part" "$rel"
+echo "release $version/$model: $(du -sh "$rel" | cut -f1), $(wc -l < "$rel/SHA256SUMS") files"
+head -n 40 "$rel/MODEL_CARD.md"

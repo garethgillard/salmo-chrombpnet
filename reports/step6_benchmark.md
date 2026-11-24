@@ -85,5 +85,45 @@ for the comparison.
 | 1542826 | `04_vt_score.sbatch Liver_Mature_Female 4 main` (liver test SNPs on fold 4's test chromosomes) | completed in 25 min: 24,177 SNPs |
 | 1542827 | `04_vt_sets.sbatch Liver,Brain,Gonad,Muscle 4 100000 <results>/benchmark/caqtl` | completed: the caQTL table above |
 | 1542848 | `04_eqtl_sets.sbatch` | completed in 1 min: the eQTL sets above |
-| 1542971 | `04_deepfarm.sbatch score` (the benchmark list, 241,881 SNPs) | submitted |
-| 1542973-1543002 | `04_vt_score.sbatch <model> <fold> tissue` (via `06_bench_submit.sh`), each after its training task | waiting for training |
+| 1542971 | `04_deepfarm.sbatch score` (the benchmark list, 241,881 SNPs) | moved to the GPU partition's spare CPUs (the CPU nodes were out of memory for others' queued jobs); running |
+| 1542973-1543002 | `04_vt_score.sbatch <model> <fold> tissue`, each after its training task | cancelled with the first training array (re-ordered); queued again below |
+
+## The benchmark and release pipeline (2026-11-24, G: "go ahead and write the benchmark tests")
+
+Everything is queued behind each model's training, so each model is scored, tested and packaged as soon as its five
+folds finish (`scripts/06_bench_submit.sh <agreement-list job> <DeepFARM job>`; job IDs in
+`<results>/benchmark/chain_jobs.tsv`).
+
+| Step | Script | What it does |
+|---|---|---|
+| held-out scoring | `04_vt_score.sbatch` | each fold scores the benchmark SNPs on its test chromosomes (with active-allele quantiles), after that fold's training task |
+| agreement scoring | `04_vt_score.sbatch` with `VT_PEAKS=0` | every fold scores the 11,715 agreement SNPs (`06_bench_agreement_list.sbatch`: allelic-imbalance sites with binomial p < 0.01 in a fish, caQTL leads, likely-causal eQTL SNPs) |
+| tests | `06_bench_model.sbatch` (`bench_model.py`) | allelic imbalance in the model's own fish (Ovary and Testis by sex), with DeepFARM on the same fish-sites (all chromosomes and 21+25); caQTL leads against matched controls, everywhere and in peaks, with region-only controls, DeepFARM and salmo-snp's chromatin layer, motif rule and tier <= 1; Synchrosmolt eQTLs (likely against unlikely SNPs within genes; cis-lead direction); fold agreement; per-fold QC |
+| cross-model | `06_bench_cross.sbatch` (`bench_cross.py`) | one row per model; tissue specificity (each tissue's significant fish-sites scored by every model); merged Liver against per-condition Liver_Mature_Female; QC of all 70 fold models |
+| release | `07_release.sbatch` (`release_card.py`) | `<results>/release/v1/<model>/`: the five fold models, training peaks, QC, TF-MoDISco summary, benchmark tables, MODEL_CARD.md, SHA256SUMS; after the tests and the fold-4 TF-MoDISco job |
+
+Head kidney and DevMap models get the release only (QC and motifs): their fish have no genotypes, and DevMap's
+samples are embryo pools.
+
+**Test on existing scores** (job 1543306): `bench_model.py` on the per-condition Liver_Mature_Female model's held-out
+scores (folds 0, 1, 2 and 4), with the Liver model's fish (`--as-model Liver`), in
+`<results>/benchmark/results/Liver_Mature_Female_as_Liver/`. These are also the per-condition side of the
+merged-against-per-condition check.
+- Allelic imbalance: 12 fish, 55,149 fish-sites, 2,949 significant, as in step 4. Direction agreement 66.9%
+  (64.9-68.8%) at the 2,240 fish-sites with a score, from 49% in the smallest quarter of |logFC| to 89% in the
+  largest; Pearson r 0.35. On chromosome 25 (21 has no fold-3 model): 78.6% of 56.
+- caQTL leads (217 with scores): |logFC| AUC 0.54 (0.50-0.59), top 10% 1.5x; |logFC| x JSD x quantile AUC 0.61;
+  the region-only control (predicted openness) AUC 0.66, 3.2x; salmo-snp's chromatin layer 3.7x and liver tier <= 1
+  22x. Within peaks (62 leads): |logFC| AUC 0.56 (0.46-0.65).
+- The eQTL and fold-agreement parts ran too but had little data here (these old score lists hold few eQTL SNPs, and
+  this model has no all-fold scores).
+- One fix found by the test: the image has no parquet reader (an earlier check had picked up a user-site package), so
+  `04_vt_sets.sbatch` now writes TSV copies of the caQTL sets and background, which the tests read.
+
+| Job | Script | Outcome |
+|---|---|---|
+| 1543203 | `06_bench_agreement_list.sbatch` | failed on the parquet read; fixed |
+| 1543305 | `06_bench_agreement_list.sbatch` (GPU-node CPUs) | completed in 18 s: 11,715 SNPs |
+| 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
+| 1543308 | `06_bench_cross.sbatch` (test) | completed |
+| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training |

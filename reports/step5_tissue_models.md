@@ -110,3 +110,37 @@ Outcome (array 1542670, 2026-11-24): every summed bigwig's total equals its cond
 | 1542670 | `05_model_inputs.sbatch` (array 1-6: Liver, Brain, Muscle, Ovary, Testis, Gill) | Gill and Testis completed in 21 and 30 min; peaks and bigwigs of all six done (table above); the background regions of Liver, Brain, Muscle and Ovary still running at 15:35 |
 | 1542671 | `05_train.sbatch` (run `tissue`, 68 tasks, after 1542670) | pending |
 | 1542672-1542684 | `04_modisco.sbatch` for each model's fold 4 | pending |
+
+## Gill first, at most 6 GPUs (G, 2026-11-24 ~15:45)
+
+G: "try not to hog all the gpus if there are queued jobs. Be efficient and respectful. I'm hoping to have the training
+done soon though, at least for some tissues (bodymap and gill, gill especially). Let's aim so that we can publish the
+models as we go in steps."
+
+- The array 1542671 had not started (it waited for the inputs). It was cancelled at 15:48 with its TF-MoDISco and
+  benchmark jobs, and resubmitted in two waves, in `models.tsv`'s new order (Gill, Liver, Brain, Testis, Ovary, Muscle,
+  then head kidney, then DevMap):
+  - **gill** (array 1543176): Gill's five folds, started 15:50 on 5 GPUs (gn-0, gn-3). About 11 hours per fold, so done
+    around 03:00-04:00 on 2026-11-25;
+  - **main** (array 1543178): the other 63 tasks, at most 1 at once while gill trains, then 6: job 1543201 raises the
+    limit when the gill array ends.
+- Both run at Nice 1000, so other users' queued GPU jobs, and this project's short scoring jobs, take a freed GPU before
+  the next training task. `train.max_running` is now 6 (about half of Orion's 12 GPUs). At 6 GPUs the run takes about
+  5-6 days.
+- Muscle's five tasks (main 21-25) get 100 GB (`models.tsv` column `train_mem_gb`, applied by `05_submit.sh`).
+- `05_tasks.sh` and `05_submit.sh` now take a wave (`tasks_<wave>.tsv`, `arrays.tsv`, `modisco_jobs.tsv` in
+  `<results>/models/tissue/`), and `05_train.sbatch` reads its wave's task list from `TRAIN_TASKS`.
+- **My mistake:** the cancellation listed a job-ID range for the TF-MoDISco jobs (1542672-1542684). It included
+  1542683, the job ID of array task 1542670_1, the Liver inputs. That task had finished its bigwig, peaks and fold 0
+  background regions; the rest reran as 1543312_2 (resumable, on a GPU node's spare CPUs, since the CPU nodes were out
+  of memory for other users' queued jobs). The main wave's dependency was moved to it. Lesson: cancel by explicit IDs.
+
+| Job | Script | Outcome |
+|---|---|---|
+| 1542671, 1542672-1542682, 1542684, 1542973-1543002 | the first training array, its TF-MoDISco and benchmark-scoring jobs | cancelled 15:48 before starting (re-ordered) |
+| 1542683 (= 1542670_1) | Liver inputs | cancelled by mistake at 1 h 13 min (see above) |
+| 1543312_2 | `05_model_inputs.sbatch` (Liver, row 2 of the new `models.tsv`), on GPU-node CPUs, 32 GB | running: background regions of folds 1-4 |
+| 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50 |
+| 1543178 | `05_train.sbatch`, wave main (63 tasks), after the inputs | waiting for 1543312_2, 1542670_3 (Muscle), 1542670_4 (Ovary) |
+| 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | queued |
+| 1543177, 1543184-1543198 | `04_modisco.sbatch` for each model's fold 4 | queued behind their tasks |

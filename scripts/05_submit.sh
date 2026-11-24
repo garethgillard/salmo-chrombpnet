@@ -1,21 +1,37 @@
 #!/bin/bash
-# Step 5: submit the full run: the training array (scripts/05_train.sbatch, one task per line of
-# <results>/models/<run>/tasks.tsv from scripts/05_tasks.sh, at most train.max_running at once), and for each task of
+# Step 5: submit one wave of the full run: the training array (scripts/05_train.sbatch, one task per line of
+# <results>/models/<run>/tasks_<wave>.tsv from scripts/05_tasks.sh, at most <throttle> at once), and for each task of
 # fold train.motif_fold a CPU TF-MoDISco job (scripts/04_modisco.sbatch) that starts when that task succeeds.
-# Usage: scripts/05_submit.sh [sbatch dependency for the array, e.g. afterany:<bigwig job ids>]
+#   - The array runs at Nice 1000: other users' queued GPU jobs, and this project's short scoring jobs, take a freed
+#     GPU before its next task (G, 2026-11-24: "try not to hog all the gpus if there are queued jobs").
+#   - Models with train_mem_gb in models.tsv get that memory instead of the script's 64 GB (scontrol, per task).
+#   - The wave is recorded in <results>/models/<run>/arrays.tsv (wave, array id, tasks file), which
+#     scripts/06_bench_submit.sh reads.
+# Usage: scripts/05_submit.sh <wave> <throttle> [sbatch dependency for the array, e.g. afterok:<job id>]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/lib.sh
+wave=${1:?usage: 05_submit.sh <wave> <throttle> [dependency]}
+throttle=${2:?usage}
 run=$(cfg train.run)
-tasks=$RESULTS/models/$run/tasks.tsv
+tasks=$RESULTS/models/$run/tasks_$wave.tsv
 n=$(wc -l < "$tasks")
 [ "$n" -gt 0 ] || { echo "no tasks in $tasks" >&2; exit 1; }
 dep=()
-[ -n "${1:-}" ] && dep=(--dependency="$1")
-array=$(scripts/submit.sh --job-name="$run" "${dep[@]}" --array="1-$n%$(cfg train.max_running)" scripts/05_train.sbatch)
-echo "training array $array: $n tasks, at most $(cfg train.max_running) at once"
-awk -F'\t' -v f="$(cfg train.motif_fold)" '$2 == f { print NR "\t" $1 }' "$tasks" | while IFS=$'\t' read -r i cond; do
-  m=$(scripts/submit.sh --job-name="modisco_$cond" --dependency="afterok:${array}_$i" scripts/04_modisco.sbatch \
-      "$RESULTS/models/$run/$cond/fold_$(cfg train.motif_fold)/qc")
-  echo "  TF-MoDISco $cond: job $m after task $i"
+[ -n "${3:-}" ] && dep=(--dependency="$3")
+array=$(scripts/submit.sh --job-name="${run}_$wave" --nice=1000 --export="ALL,TRAIN_TASKS=$tasks" "${dep[@]}" \
+        --array="1-$n%$throttle" scripts/05_train.sbatch)
+printf '%s\t%s\t%s\n' "$wave" "$array" "$tasks" >> "$RESULTS/models/$run/arrays.tsv"
+echo "training array $array ($wave): $n tasks, at most $throttle at once"
+# per-model memory
+awk -F'\t' 'NR == FNR { if (FNR > 1 && $5 != "") mem[$1] = $5; next } ($1 in mem) { print FNR "\t" mem[$1] }' \
+  "$(cfg train.models)" "$tasks" | while IFS=$'\t' read -r i gb; do
+  scontrol update JobId="${array}_$i" MinMemoryNode=$((gb * 1024))
+  echo "  task $i: ${gb} GB"
+done
+awk -F'\t' -v f="$(cfg train.motif_fold)" '$2 == f { print NR "\t" $1 }' "$tasks" | while IFS=$'\t' read -r i m; do
+  j=$(scripts/submit.sh --job-name="modisco_$m" --dependency="afterok:${array}_$i" scripts/04_modisco.sbatch \
+      "$RESULTS/models/$run/$m/fold_$(cfg train.motif_fold)/qc")
+  printf '%s\t%s\n' "$m" "$j" >> "$RESULTS/models/$run/modisco_jobs.tsv"
+  echo "  TF-MoDISco $m: job $j after task $i"
 done

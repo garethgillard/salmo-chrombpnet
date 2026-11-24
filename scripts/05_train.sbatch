@@ -19,8 +19,9 @@ source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
 
 run=$(cfg train.run)
 task=${SLURM_ARRAY_TASK_ID:?run as an array job}
-read -r cond fold < <(awk -F'\t' -v i="$task" 'NR == i { print $1, $2 }' "$RESULTS/models/$run/tasks.tsv") || true
-[ -n "${fold:-}" ] || { echo "no task $task in $RESULTS/models/$run/tasks.tsv" >&2; exit 1; }
+tasks=${TRAIN_TASKS:-$RESULTS/models/$run/tasks.tsv}   # scripts/05_submit.sh passes the wave's list
+read -r cond fold < <(awk -F'\t' -v i="$task" 'NR == i { print $1, $2 }' "$tasks") || true
+[ -n "${fold:-}" ] || { echo "no task $task in $tasks" >&2; exit 1; }
 echo "task $task: $cond fold $fold"
 
 # 1. training

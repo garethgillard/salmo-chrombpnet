@@ -152,6 +152,13 @@ Not part of this work:
     is v3.1's alt.
   - An fSalSal1-trained model only if a later one-model check shows a gain.
 - **Stop before scoring the public SNPs** (G, 2026-11-24): G will add to the SNP set first.
+- **GPU use, order and releases** (G, 2026-11-24: "try not to hog all the gpus if there are queued jobs. Be efficient
+  and respectful"; "gill especially"; "publish the models as we go in steps"):
+  - training uses at most 6 GPUs at once (`train.max_running`, about half of Orion's), at Nice 1000, so other users'
+    queued jobs and this project's short jobs take freed GPUs first;
+  - Gill trains first (its own wave), then the rest of BodyMap, then ImmunoMap, DevMap last;
+  - each model is scored, tested and packaged as soon as its five folds finish (`scripts/06_bench_submit.sh`,
+    `07_release.sbatch`). Publishing outside Orion waits for G's go-ahead and the licence (question 1).
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -420,6 +427,10 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      by its held-out fold or averaged over folds (question 4). Not before G has added to the SNP set (G, 2026-11-24).
    - Make every step resumable: one SLURM job per model and fold, outputs kept when done.
 6. **Benchmark** (see below) and **hand back to salmo-snp**.
+   - Each model is benchmarked and packaged as soon as its five folds finish (G, 2026-11-24: "publish the models as
+     we go in steps"): `scripts/07_release.sbatch` writes `<results>/release/<release.version>/<model>/` (the five
+     fold models, training peaks, per-fold QC, TF-MoDISco summary, benchmark tables, MODEL_CARD.md, SHA256SUMS).
+     Publishing it outside Orion waits for G's go-ahead and the licence (question 1).
 7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-11, and question
    10), after the full scoring:
    - export the bias-free models to ONNX and check that their scores equal variant-scorer's;
@@ -693,10 +704,19 @@ Details and job logs: `reports/step0_setup.md`.
 - **Step 5, models per tissue, started 2026-11-24 14:34** (run `tissue`, `reports/step5_tissue_models.md`):
   - inputs of the six merged models (bigwig sum, MACS2 on the conditions' BAMs, training peaks, background regions):
     array 1542670 (`scripts/05_model_inputs.sbatch`);
-  - training array 1542671, 68 tasks after 1542670, at most 8 at once (`scripts/05_tasks.sh` from `models.tsv`;
-    HeadKidney_invivo_pbs and MidGastrulation fold 4 are the pilot's models, linked);
-  - TF-MoDISco of each model's fold 4: jobs 1542672-1542684.
-  - Resume after a failure: `scripts/05_tasks.sh` (lists only unfinished models) then `scripts/05_submit.sh`.
+  - the first training array 1542671 (68 tasks) never started: it was cancelled at 15:48 to put gill first and keep
+    to 6 GPUs (G). Now two waves (`scripts/05_tasks.sh <wave> [models]`, `05_submit.sh <wave> <throttle> [dependency]`;
+    `<results>/models/tissue/arrays.tsv`):
+    - **gill**: array 1543176, Gill's 5 folds, started 15:50 on 5 GPUs;
+    - **main**: array 1543178, the other 63 tasks (Liver, Brain, Testis, Ovary, Muscle, then head kidney, then
+      DevMap), at most 1 at once while gill trains, then 6 (job 1543201 raises it when gill ends). Muscle's tasks
+      (21-25) have 100 GB. HeadKidney_invivo_pbs and MidGastrulation fold 4 are the pilot's models, linked;
+  - TF-MoDISco of each model's fold 4: `<results>/models/tissue/modisco_jobs.tsv` (Gill 1543177, main 1543184-1543198).
+  - My mistake: cancelling the first array's TF-MoDISco jobs by a job-ID range also cancelled the Liver inputs task
+    (array task 1542670_1 had job ID 1542683). Its bigwig, peaks and fold 0 background were done; the rest reran as
+    1543312_2, and the main wave's dependency was moved to it.
+  - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
+    `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
   - Tools: variant-scorer at 0e1e341 (`<results>/tools/variant-scorer`; the image lacks pybedtools, so
     `scripts/pyshim` stands in: scoring never uses it); salmo-snp's public code at 58267fe (`<results>/tools/salmo-snp`)
@@ -756,19 +776,24 @@ Details and job logs: `reports/step0_setup.md`.
     - `scripts/06_bench_submit.sh 1542671` queued its scoring for every model and fold, each after its training task
       (jobs 1542973-1543002).
   - The merged models' training peaks: Liver 392,222, Brain 275,643, Muscle 624,196, Ovary 441,527, Testis 263,642,
-    Gill 212,433. Muscle needs about 70 GB, so its training tasks 1542671_11-15 were raised to 100 GB. Training is
-    about 800 GPU-hours, 4-5 days (`reports/step5_tissue_models.md`).
-- Next, in this order (the training order):
-  1. when the merged models' inputs are done (array 1542670: the background regions of Liver, Brain, Muscle and Ovary
-     were still running at 15:35), training starts by itself;
-  2. write the benchmark runner's tests, which run on the scored folds: allelic imbalance with each fish's tissue model
-     (Ovary and Testis by the fish's sex), caQTL within peaks, eQTL for gill, DeepFARM on chromosomes 21 and 25, the
-     region-only controls, tissue-matched against other models, fold agreement (needs some SNPs scored by every
-     fold), and each model's row of the QC table;
-  3. as each model's five folds are scored, run them: Liver first (also merged against per-condition), then Brain,
-     Muscle, Ovary, Testis, Gill; head kidney and DevMap get model QC only;
-  4. a QC table of all 70 models as they finish;
-  5. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
+    Gill 212,433. Muscle needs about 70 GB, so its training tasks were raised to 100 GB. Training is about 800
+    GPU-hours, about 5-6 days at 6 GPUs (`reports/step5_tissue_models.md`).
+- **Benchmark and release pipeline set up 2026-11-24 ~16:30** (G: "go ahead and write the benchmark tests";
+  `reports/step6_benchmark.md`). Everything is queued behind each model's training, so models are tested and packaged
+  one by one as they finish:
+  - `scripts/06_bench_submit.sh 1543203 1542971` queued, per BodyMap and gill model, 10 scoring jobs (held-out
+    benchmark SNPs; agreement SNPs by every fold), the tests (`06_bench_model.sbatch`), the cross-model tables
+    (`06_bench_cross.sbatch`) and the release (`07_release.sbatch`); head kidney and DevMap get the release only. Job
+    IDs: `<results>/benchmark/chain_jobs.tsv`. The agreement scoring now waits for list job 1543305 (1543203 failed:
+    the image has no parquet reader, so the caQTL sets are now read from TSV copies).
+  - Tested on the per-condition Liver_Mature_Female scores (results/Liver_Mature_Female_as_Liver): step 4's
+    allelic-imbalance counts are reproduced exactly; direction agreement 66.9% over its four folds.
+- Next:
+  1. Gill's five folds finish around 03:00-04:00 on 2026-11-25; its scoring, tests and release follow by
+     themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained model is ready");
+  2. then each model as it finishes; the cross-model tables update after each;
+  3. publishing outside Orion waits for G's go-ahead and the licence (question 1);
+  4. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)

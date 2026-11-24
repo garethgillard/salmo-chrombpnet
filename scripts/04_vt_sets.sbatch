@@ -17,9 +17,16 @@ tissues=${1:?usage: 04_vt_sets.sbatch <tissue[,tissue...]> <fold> [background n]
 fold=${2:?usage}
 n=${3:-100000}
 out=${4:-$RESULTS/variant_tests/fold_$fold}
+duckdb=$RESULTS/$(cfg tools.duckdb)
 for tissue in ${tissues//,/ }; do
   echo "== $tissue"
   "$RESULTS/$(cfg tools.snpscore_venv)/bin/python" "$REPO/scripts/caqtl_sets.py" "$RESULTS/$(cfg tools.salmosnp_release)" \
     "$out" "$tissue" "$RESULTS/folds/fold_$fold.json" "$n" 10 1 "$(cfg genome.prefix)"
+  # TSV copies of the columns the benchmark uses: the ChromBPNet image has no parquet reader
+  "$duckdb" -c "COPY (SELECT set_role, chrom, pos, ref, alt, chromatin, motif, motif_changed, tier__liver, tier__brain,
+    tier__muscle, tier__gonad, tier__gill FROM read_parquet('$out/caqtl_${tissue}_all.parquet'))
+    TO '$out/caqtl_${tissue}_all.tsv.gz' (DELIMITER '\t', HEADER true, COMPRESSION gzip)"
 done
+"$duckdb" -c "COPY (SELECT chrom, pos, ref, alt FROM read_parquet('$out/background.parquet'))
+  TO '$out/background.tsv.gz' (DELIMITER '\t', HEADER true, COMPRESSION gzip)"
 ls -la "$out"
