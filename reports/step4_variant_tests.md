@@ -21,6 +21,9 @@ G (2026-11-24): "Run both in parallel": the full training (step 5) started while
 - **Scoring cost** at the measured speed (13.7 ms per SNP per model; the GPU is the limit, a larger batch does not
   help): every public SNP with all 5 folds is about 3,900 GPU-h, about 20 days; with each SNP's held-out fold only,
   about 815 GPU-h, about 4 days (see "Scoring speed and cost"). Question 4 for G.
+- **On CPU** one SNP takes about 0.24 s per model on 8 cores, 17 times the GPU's time, with identical scores. That is
+  about 6 s for all 27 conditions, so scoring single SNPs on a server is practical; large sets need a GPU (see "On
+  CPU").
 
 The model is the pilot's Liver_Immature_Female fold 4 bias-free model (`<results>/models/pilot/Liver_Immature_Female/fold_4`).
 Its test chromosomes 6, 11, 15, 17, 26 and 29 were held out of training, so results on them are the fair ones. Results
@@ -226,6 +229,33 @@ model per condition, so 1/5 of the work, and every score is out of sample.
 Each figure includes about 40 GPU-h of peak predictions (0.3 h for each of the 135 models). Training is a further
 about 1,100 GPU-h (`reports/step4_pilot.md`).
 
+**On CPU** (G, 2026-11-24: "Do a small speed test on a CPU"; job 1541747, `scripts/04_vt_speed_cpu.sbatch`,
+`<results>/variant_tests/fold_4/speed_cpu/`). This is for scoring users' own SNPs on demand: salmo-snp runs on the
+user's own computer, which usually has no GPU.
+- **Setup:**
+  - 207 SNPs (every 100th of the GPU test's list, on all chromosomes), with the same model and variant-scorer
+    settings and no GPU.
+  - One thread per physical core of an AMD EPYC 9684X (Zen 4, AVX-512), on a node shared with other jobs.
+  - TensorFlow's oneDNN kernels off (TF 2.8's default) and on (`TF_ENABLE_ONEDNN_OPTS=1`).
+- **The scores equal the GPU's** (largest logFC difference 4.5e-6). The job used 1.6 GB of memory.
+
+| Cores | ms per SNP, oneDNN off | ms per SNP, oneDNN on | Times the GPU's 13.65 ms (faster setting) |
+|---|---|---|---|
+| 4 | 425 | 348 | 25 |
+| 8 | 242 | 237 | 17 |
+| 16 | 179 | 184 | 13 |
+
+- **One SNP:** about 0.24 s per condition on 8 cores.
+  - With each SNP's held-out fold (one model per condition), all 27 conditions take about 6 s; averaged over 5
+    folds, about 30 s.
+  - Start-up is a few seconds per model, and none if a server keeps the models loaded.
+- **Many SNPs:** 1,000 SNPs in all 27 conditions take about 1.8 h on 8 cores, against 6 min on one RTX 8000.
+  100,000 SNPs need a GPU: about 10 GPU-h, against about 7 days on 8 cores.
+- **Scaling is weak beyond 8 cores:** 16 cores are only 1.3 times faster than 8. Here each call held only about 7 SNPs
+  (one chromosome's), and the node was shared.
+- **A laptop was not measured.** Its cores may be slower or faster than these, but the order of magnitude should
+  hold.
+
 ## Jobs
 
 | Job | Script | Outcome |
@@ -242,6 +272,7 @@ about 1,100 GPU-h (`reports/step4_pilot.md`).
 | 1539999 | `04_ai_test.sbatch Liver Liver_Immature_Female 4 pilot` | completed in 25 s |
 | 1540014, 1540015 | `04_ai_motif_baseline.sbatch` | completed; rerun with the paired McNemar test |
 | 1540016 | `04_vt_speed.sbatch Liver_Immature_Female 4 pilot` (batch 512, 2048, 8192) | completed in 14 min 38 s on gn-2: 13.5-13.7 ms per SNP whatever the batch; scores identical |
+| 1541747 | `04_vt_speed_cpu.sbatch Liver_Immature_Female 4 pilot` (4, 8 and 16 cores; oneDNN off and on) | completed in 6 min 9 s on cn-37 (1.6 GB): 179-425 ms per SNP, 13-31 times the GPU; scores equal the GPU's |
 
 To get the GPUs for these jobs, the training array 1539942 was given a lower priority (`scontrol update Nice=1000`)
 and its task 4 (Liver_Mature_Female fold 3, 3 min in) was requeued.

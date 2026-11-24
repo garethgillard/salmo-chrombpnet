@@ -562,13 +562,17 @@ Details and job logs: `reports/step0_setup.md`.
       `reports/step4_variant_tests.md`.
   - **Scoring speed:** 13.7 ms per SNP on one RTX 8000 (4 CPUs, both strands), plus 0.3 h of peak predictions per
     model. Batch size does not change it (512, 2,048, 8,192: 13.5-13.7 ms; `scripts/04_vt_speed.sbatch`, job
-    1540016). The GPU is compute-bound in FP32 (about 20 GFLOP per prediction). All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
-    Details and the other candidate sets: `reports/step4_variant_tests.md`.
+    1540016). The GPU is compute-bound in FP32 (about 20 GFLOP per prediction). All 7.6 M public SNPs x 135 models
+    is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h. Details and the other candidate sets:
+    `reports/step4_variant_tests.md`.
+  - **On CPU** (job 1541747, `scripts/04_vt_speed_cpu.sbatch`, AMD EPYC 9684X): 348, 237 and 179 ms per SNP on 4, 8
+    and 16 cores (25, 17 and 13 times the GPU); the scores equal the GPU's. One SNP in all 27 conditions takes about
+    6 s on 8 cores, and 1,000 SNPs about 1.8 h. For G's question on scoring users' own SNPs on demand.
 - Training array 1539942 runs at Nice 1000 (lower priority than other jobs of this project), so short GPU jobs go
   first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
 - Next: G answers question 4 (asked 2026-11-24 with the GPU-hours: which variants, and all 5 folds or each SNP's
-  held-out fold). When all liver folds are trained, redo both variant tests genome-wide with held-out scoring. Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
-  G before step 5.
+  held-out fold). When all liver folds are trained, redo both variant tests genome-wide with held-out scoring, and
+  measure how well the folds agree. Report to G before the full scoring.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
