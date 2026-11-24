@@ -17,6 +17,8 @@ Full QC (scripts/04_full_qc.sbatch) sets two environment variables:
                    random_state 1234); the default "test" samples test-chromosome peaks only.
   QC_MODISCO=0     stop after the contribution scores; TF-MoDISco then runs on CPU (scripts/04_modisco.sbatch), so
                    the GPU is not held for hours.
+  QC_CONTRIB=0     stop after the Tn5 footprints (no contribution scores, no TF-MoDISco): the per-fold QC of the
+                   full run (scripts/05_train.sbatch), which computes motifs for one fold per condition only.
 
 Usage, inside the image (GPU or CPU):
   python quick_qc.py <training run dir> <output dir> <bigwig> <genome> <chrom sizes> <fold json> <nonpeaks>
@@ -39,6 +41,7 @@ n_peaks = int(sys.argv[8]) if len(sys.argv) > 8 else 500
 n_footprint = int(sys.argv[9]) if len(sys.argv) > 9 else 4000
 peak_set = os.environ.get("QC_PEAK_SET", "test")
 run_modisco = os.environ.get("QC_MODISCO", "1") != "0"
+run_contrib = os.environ.get("QC_CONTRIB", "1") != "0"
 os.makedirs(os.path.join(out_dir, "evaluation"), exist_ok=True)
 os.makedirs(os.path.join(out_dir, "auxiliary"), exist_ok=True)
 t0 = time.time()
@@ -125,6 +128,12 @@ marginal_footprinting.main(a)
 resp = a.output_prefix + "_max_bias_response.txt"
 summary["tn5_max_response"] = open(resp).read().strip() if os.path.isfile(resp) else None
 print("footprints done", round(time.time() - t0), "s")
+if not run_contrib:
+    summary["seconds"] = round(time.time() - t0)
+    summary["contribution_scores"] = "not run (QC_CONTRIB=0)"
+    json.dump(summary, open(os.path.join(out_dir, "summary.json"), "w"), indent=1)
+    print("QC done without contribution scores", summary["seconds"], "s")
+    raise SystemExit(0)
 
 # 4. contribution scores on a sample of test-chromosome peaks, then TF-MoDISco
 import chrombpnet.evaluation.interpret.interpret as interpret  # noqa: E402

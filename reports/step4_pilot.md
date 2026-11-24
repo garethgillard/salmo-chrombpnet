@@ -69,15 +69,19 @@ All four stopped early (5 epochs without improvement in validation loss), on one
 | HeadKidney_invivo_pbs | 144,326 | 30 (25) | 9 h 39 min |
 
 **Test metrics of the final models** (full QC, `scripts/04_full_qc.sbatch`; `<results>/models/pilot/<cond>/fold_4/qc/`;
-test chromosomes 6, 11, 15, 17, 26, 29). Gill and MidGastrulation are still queued for a GPU.
+test chromosomes 6, 11, 15, 17, 26, 29; Tn5 footprints in all of their background regions).
 
-| Condition | Counts r in test peaks (Spearman) | Profile median JSD in test peaks | Counts r in test background | Bias model alone in peaks: r / JSD | Early checkpoint (quick QC): r |
-|---|---|---|---|---|---|
-| Liver_Immature_Female | **0.630** (0.612) | 0.532 | 0.367 | 0.203 / 0.598 | 0.47 |
-| HeadKidney_invivo_pbs | **0.657** (0.611) | 0.532 | 0.332 | 0.195 / 0.550 | 0.45 |
+| Condition | Counts r in test peaks (Spearman) | Profile median JSD in test peaks | Counts r in test background | Bias model alone in peaks: r / JSD | Tn5 response of the bias-free model | Early checkpoint (quick QC): r |
+|---|---|---|---|---|---|---|
+| Liver_Immature_Female | **0.630** (0.612) | 0.532 | 0.367 | 0.203 / 0.598 | 0.001-0.002, corrected | 0.47 |
+| HeadKidney_invivo_pbs | **0.657** (0.611) | 0.532 | 0.332 | 0.195 / 0.550 | 0.002, corrected | 0.45 |
+| MidGastrulation | **0.653** (0.621) | 0.559 | 0.314 | 0.244 / 0.601 | 0.001, corrected | 0.51 |
+| Gill_Immature_Male | **0.490** (0.500) | 0.616 | 0.305 | 0.093 / 0.623 | 0.001, corrected | 0.28 |
 
-The final models predict held-out accessibility about three times better than the bias model alone (counts r 0.63 and
-0.66 against 0.20), and much better than the early checkpoints of the 2-hour report.
+- The final models predict held-out accessibility 2.7 to 5 times better than the bias model alone, and much better
+  than the early checkpoints of the 2-hour report.
+- **Gill** passes: counts r 0.49 against 0.09 for the bias model alone, Tn5 corrected. Its profile barely beats the
+  bias model's (JSD 0.616 against 0.623): its libraries are the weakest, as expected (question 3 keeps it, flagged).
 
 ## Ss4R leakage (fold 4)
 
@@ -94,15 +98,26 @@ ChromBPNet's own metrics exactly. `qc/leakage.tsv` has every row, also for backg
 | Partner not in training | 13,621 | 0.621 (reference) | 0.454 | 12,317 | 0.638 (reference) | 0.268 |
 | No homeologous block | 1,946 | 0.627 (+0.005, -0.027 to 0.036) | 0.489 | 2,008 | 0.671 (+0.029, -0.010 to 0.062) | 0.225 |
 
-**No sign of Ss4R leakage:**
-- LORe regions with their partner in training score only 0.01-0.02 higher in counts r. That is no more than AORe
-  regions (older, more diverged duplicates, where leakage should be weaker), and no more than regions in no
-  homeologous block (where leakage is impossible).
-- Their error is no lower (MSE 0.459 against 0.459 in liver, 0.270 against 0.262 in head kidney).
-- In background regions LORe scores no better (head kidney: 0.040 lower).
-- The differences are the ordinary spread between groups of regions, not leakage.
-- So the whole-chromosome folds stay as they are; the homeologous partners need not be held out of training.
-- Gill and MidGastrulation follow when their QC has run (jobs 1539844 and 1539845).
+| Test peaks | Gill: n | Gill: counts r (difference, 95% CI) | Gill: MSE | MidGastrulation: n | MidGastrulation: counts r (difference, 95% CI) | MidGastrulation: MSE |
+|---|---|---|---|---|---|---|
+| LORe, partner in training | 3,832 | 0.481 (+0.016, -0.024 to 0.052) | 0.108 | 4,661 | 0.678 (**+0.035, 0.011 to 0.057**) | **0.328** |
+| AORe, partner in training | 4,310 | 0.560 (+0.095, 0.059 to 0.130) | 0.102 | 4,423 | 0.648 (+0.004, -0.019 to 0.027) | 0.407 |
+| Partner not in training | 6,628 | 0.449 (reference) | 0.110 | 8,014 | 0.642 (reference) | 0.372 |
+| No homeologous block | 1,295 | 0.542 (+0.078, 0.030 to 0.129) | 0.092 | 1,085 | 0.654 (+0.011, -0.032 to 0.051) | 0.395 |
+
+**Ss4R leakage: none in three of the four models, small in MidGastrulation.**
+- Liver, head kidney and gill: LORe regions with their partner in training score no better than AORe regions (older,
+  more diverged duplicates, where leakage should be weaker) or regions in no homeologous block (where leakage is
+  impossible), and their error is no lower. The differences there are the ordinary spread between groups of regions.
+- MidGastrulation shows the pattern leakage would give, though small:
+  - LORe peaks with the partner in training: counts r +0.035 (95% CI 0.011 to 0.057); MSE 0.328 against 0.375.
+  - LORe background regions: +0.056 (0.020 to 0.090).
+  - Neither AORe nor no-block regions show it, and the profile (JSD) does not improve.
+  - Embryonic regulatory sequence may stay more alike between LORe homeologs. This inflates that model's held-out
+    counts accuracy by about 5% on LORe regions. It does not change its variant scores.
+- Recommendation: keep the whole-chromosome folds (the full run uses them). The full run's leakage check on every
+  condition and fold (`qc/leakage.tsv`) shows whether the DevMap models share it. If they do, their held-out metrics
+  get a note, or their LORe partners are held out in a rerun (G to decide).
 
 ## Cost of the full run (training)
 

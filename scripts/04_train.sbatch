@@ -4,8 +4,9 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=64G
-# Steps 4 and 5: train one condition's ChromBPNet model for one fold with `chrombpnet train` (training only; the
-# QC is scripts/04_qc.sbatch, so the GPU is not held during the long CPU motif discovery).
+# Steps 4 and 5: train one condition's ChromBPNet model for one fold with `chrombpnet train` (training only; the QC
+# is scripts/04_quick_qc.sbatch, 04_full_qc.sbatch and 04_modisco.sbatch, so the GPU is not held during the long CPU
+# motif discovery; the full run's array, scripts/05_train.sbatch, calls this script and then its QC).
 #   - Inputs: the condition's cut-site bigwig (<results>/bigwigs/<condition>_unstranded.bw, scripts/03_bigwig.sbatch),
 #     training peaks (samples.tsv peaks), background regions (<results>/nonpeaks/<condition>/fold_<k>_negatives.bed),
 #     the fold, and the standard bias model of that fold (<results>/<bias.dir>/fold_<k>/models/bias.h5).

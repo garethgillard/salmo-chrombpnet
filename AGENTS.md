@@ -111,6 +111,15 @@ Not part of this work:
 - **Raw SNP counts from the source datasets** (G, 2026-11-21): add a step that gets the variant sites and their
   allele counts from the public datasets the way salmo-snp's `snpdata fetch` does (see step 2b in the Plan), rather
   than only reading the salmo-snp release tables.
+- **Full run alongside the variant tests** (G, 2026-11-24, "Run both in parallel"): after the pilot's QC and
+  leakage check, the full training (27 conditions x 5 folds) started at once, while the pilot's variant tests (caQTL
+  leads, allelic imbalance, scoring speed) run. Scoring the full variant set waits for those tests and question 4.
+- **Allelic-imbalance settings** (G, 2026-11-24, the recommended options; `allelic_imbalance` in `config.yaml`):
+  - het sites: DR2 >= 0.8 in the 12-fish VCF, and GP(0/1) >= 0.9 in that fish;
+  - at least 10 reads of the two alleles in that fish; binomial test against 50:50 per fish and site,
+    Benjamini-Hochberg FDR 10%;
+  - reference mapping bias: the in-silico allele check (reads carrying each allele, mapped with nf-core's bwa; keep
+    only sites where both alleles map back equally), not WASP remapping.
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -504,10 +513,29 @@ Details and job logs: `reports/step0_setup.md`.
     with `scripts/model_qc_table.py`. Jobs 1539660-1539667.
   - Full QC of liver and head kidney (2026-11-23 22:00): counts r in test peaks 0.630 and 0.657 (bias alone 0.20),
     profile JSD 0.532. Gill and MidGastrulation wait for a GPU.
-  - **Ss4R leakage: none seen** (`scripts/04_leakage.sbatch`, liver and head kidney). LORe test peaks with the partner
-    in training score no better than AORe peaks or peaks in no block (counts r +0.01-0.02, MSE no lower). The
-    whole-chromosome folds stay as they are. Details in `reports/step4_pilot.md`.
+  - **Ss4R leakage** (`scripts/04_leakage.sbatch`): none in liver, head kidney and gill (LORe peaks with the partner
+    in training score no better than AORe peaks or peaks in no block). Small in MidGastrulation: counts r +0.035
+    (0.011-0.057) and lower MSE in LORe only. The whole-chromosome folds stay; the full run's per-fold leakage check
+    shows whether the DevMap models share it. Details in `reports/step4_pilot.md`.
+  - Final gill and MidGastrulation: counts r in test peaks 0.490 and 0.653 (bias alone 0.09, 0.24); all four
+    models Tn5-corrected on every test background region.
   - Training cost of the full run: about 1,100 GPU-hours (700-1,350), about 5 days on Orion's free GPUs.
+- **Step 5 started 2026-11-24 01:12** (G: "Run both in parallel"):
+  - 22 missing bigwigs (jobs 1539919-1539940); then the training array 1539942 (131 tasks: `scripts/05_tasks.sh`
+    lists them, liver first, then the others largest first; at most `train.max_running` = 8 on GPUs at once;
+    `scripts/05_train.sbatch` trains, runs the per-fold QC and the leakage check). The pilot's four fold-4 models are
+    linked into `<results>/models/main/`, not retrained.
+  - TF-MoDISco of each condition's fold 4 (`train.motif_fold`) on CPU after its task: jobs 1539943-1539965.
+  - Resume after a failure: `scripts/05_tasks.sh` (lists only unfinished models) then `scripts/05_submit.sh`.
+- **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
+  - Tools: variant-scorer at 0e1e341 (`<results>/tools/variant-scorer`; the image lacks pybedtools, so
+    `scripts/pyshim` stands in: scoring never uses it); salmo-snp's public code at 58267fe (`<results>/tools/salmo-snp`)
+    with snpscore in a Python 3.13 venv (`<results>/tools/snpscore-venv`), for its pool and benchmark matching.
+  - caQTL: `scripts/04_vt_pool.sbatch` (salmo-snp's pool, 3,436,671 common public sites), `04_vt_sets.sbatch`
+    (`caqtl_sets.py`: 291 liver caQTL leads + 2,910 matched controls; held out on fold 4's test chromosomes: 62 + 620;
+    100,000 background sites), `04_vt_score.sbatch` (variant-scorer), `04_caqtl_test.sbatch` (`caqtl_test.py`).
+  - Allelic imbalance: `scripts/ai_fish.sh` (fish = replicate), `04_ai_counts.sbatch` (per fish), 
+    `04_ai_mappability.sbatch` (in-silico check), `04_vt_score.sbatch`, `04_ai_test.sbatch` (`ai_test.py`).
 - Next: finish the full QC (gill, MidGastrulation, TF-MoDISco). Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 
