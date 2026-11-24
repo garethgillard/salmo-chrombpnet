@@ -120,6 +120,15 @@ Not part of this work:
     Benjamini-Hochberg FDR 10%;
   - reference mapping bias: the in-silico allele check (reads carrying each allele, mapped with nf-core's bwa; keep
     only sites where both alleles map back equally), not WASP remapping.
+- **salmo-snp integration** (G, 2026-11-24: G's plan, recorded with Claude's notes on G's "Yes, add it"; details in
+  "What to hand back to salmo-snp", items 6-9, Plan step 7 and question 10):
+  - Precompute the public SNPs in each salmo-snp build, and score SNPs added in later builds with the same models.
+  - Add a genome-wide track of what is affordable: contribution scores over the peaks (ChromBPNet has no attention
+    scores; contribution scores are its equivalent). Scoring every possible base change is not affordable: 2.5 Gb x
+    3 changes x 27 models at 13.65 ms is about 770,000 GPU-h.
+  - On the server: a user can score one SNP at a time on the server's CPU, for SNPs missing from the public table.
+  - In the local package: an snpscore option scores the user's own SNPs with our models on the user's GPUs (for
+    companies, or a small set from an experiment).
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -137,6 +146,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 1. **Repository.** Recommended: `garethgillard/salmo-chrombpnet`, private until the results are checked. Later, the
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
+   - The salmo-snp integration (Decided, 2026-11-24) gives users the trained models, so the licence must cover them
+     too. Under PolyForm Noncommercial, companies would need a separate licence for commercial use, as for salmo-snp.
 2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
 3. **Gill.** Answered (G, 2026-11-23, "Start the pilot" on this recommendation): train the 2026 gill libraries,
    flag them as weaker data, and drop a gill model that fails QC.
@@ -165,6 +176,12 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 7. **Pilot fold.** Answered (G, 2026-11-21): fold 4; see Decided.
 8. **SLURM account.** Answered (G, 2026-11-21): `biovit_elixir`; see Decided.
 9. **Parquet reader.** Answered (G, 2026-11-21): DuckDB for now, plus a step for the raw SNP counts; see Decided.
+10. **salmo-snp integration details** (the plan in Decided, 2026-11-24). Ask before Plan step 7. Recommended:
+    - **Server:** G names the server for single-SNP scoring (salmo-snp's public demo or salmobase) and its CPUs. Time
+      the scorer there before promising response times (8 cores of an EPYC 9684X: about 6 s for all 27 conditions).
+    - **Privacy on the server:** don't keep the SNPs users score there, in line with salmo-snp's promise that
+      confidential lists stay on the user's computer.
+    - **Track:** all 27 conditions (about 430 GPU-h), unless G names a subset.
 
 ## Biology decisions belong to G
 
@@ -362,6 +379,12 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      average over folds (`variant_summary_across_folds.py`).
    - Make every step resumable: one SLURM job per condition and fold, outputs kept when done.
 6. **Benchmark** (see below) and **hand back to salmo-snp**.
+7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-9, and question
+   10), after the full scoring:
+   - export the bias-free models to ONNX and check that their scores equal variant-scorer's;
+   - write the reference scorer and its test SNPs with expected scores;
+   - compute the contribution-score tracks;
+   - hand all of it to salmo-snp.
 
 ## Evaluation
 
@@ -415,6 +438,41 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
 5. **Where the files go:** G puts them where salmo-snp's `snpdata build` reads raw data, and they go into the next
    salmo-snp release. In salmo-snp, scores are shown and never counted until G sets a weight (`weights.yaml`
    `variant_scores: {}`, DECISIONS #33).
+
+Items 6-9 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
+
+6. **One model version** for everything handed back (training run, image digest, repository commit), stated in every
+   file:
+   - SNPs added in later salmo-snp builds are scored with the same models; a retrain means rescoring everything.
+   - A quantile table of each layer's public scores goes with it, so SNPs scored later or on demand get percentiles
+     comparable with the public ones, and the published percentiles don't shift.
+7. **Contribution-score tracks** (the genome-wide track):
+   - per-base contribution scores of the counts head over each condition's training peaks, each peak scored by the
+     fold that held its chromosome out;
+   - as bigWigs for salmobase's trackhub, so salmo-snp's locus browser can show them like the AQUA-FAANG signal
+     tracks;
+   - about 430 GPU-h at the rate measured in the pilot's QC (4.34 M training peaks, 3 GPU-h per 30,000);
+   - optionally, motif sites called from them with the TF-MoDISco motifs, as a BED track;
+   - they show which reference bases matter, not what a given allele does: an allele that creates a motif doesn't
+     show.
+8. **On-demand scoring** of SNPs missing from the public table, with the same scores as the tables:
+   - **Server:** one SNP at a time on the server's CPU, as a user action, with a queue. On 8 cores of an EPYC 9684X a
+     SNP takes about 0.24 s per model (job 1541747), so about 6 s for all 27 conditions, with the models kept loaded
+     (3.5 GB). The page says that the SNP is sent to the server.
+   - **Local package:** an snpscore option that uses the user's GPU, or the CPU without one. 1,000 SNPs in all 27
+     conditions take about 6 min on a GPU and about 2 h on 8 CPU cores. The models download as a checked bundle:
+     3.5 GB for all 135, 130 MB per condition.
+   - **One scorer for both:** TensorFlow 2.8 runs on Python 3.10 at most, and salmo-snp needs 3.11 or newer.
+     - Export the bias-free models to ONNX and score with onnxruntime (CPU or GPU), once its scores equal
+       variant-scorer's.
+     - It scores as variant-scorer does: 2,114-bp windows centred on the SNP, both strands averaged; logFC and JSD;
+       active-allele quantiles from each model's peak predictions, shipped with the models.
+   - **Folds:** with each SNP's held-out fold (question 4's recommendation), a SNP needs one model per condition. A
+     5-fold average needs five, so on-demand scoring would take 5 times as long.
+   - The models read sequence, not coordinates, so they carry over to a new assembly (such as fSalSal1) without
+     retraining; the tables and tracks would be redone.
+9. **Who does what:** this repository provides the ONNX models, a reference scorer with test SNPs and their expected
+   scores, the score tables and the tracks. salmo-snp adds the server page and the snpscore option.
 
 ## Rules for this repository
 
@@ -572,7 +630,8 @@ Details and job logs: `reports/step0_setup.md`.
   first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
 - Next: G answers question 4 (asked 2026-11-24 with the GPU-hours: which variants, and all 5 folds or each SNP's
   held-out fold). When all liver folds are trained, redo both variant tests genome-wide with held-out scoring, and
-  measure how well the folds agree. Report to G before the full scoring.
+  measure how well the folds agree. Report to G before the full scoring. After the full scoring, the salmo-snp
+  integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
