@@ -747,16 +747,27 @@ Details and job logs: `reports/step0_setup.md`.
   - Liver_Mature_Female fold 4 scores of the liver test SNPs, for the merged-against-per-condition check (job
     1542826, on a GPU that the waiting training array left free).
   - The training array 1542671 runs at Nice 1000, so the short benchmark GPU jobs go first.
+  - All done by 15:35: allele sites kept Brain 52,476, Gonad 16,216, Muscle 7,769, Gill 1,513 (Liver 22,279); eQTL
+    sets: 996 genes, 3,305 likely and 75,562 unlikely rows, 7,425 cis leads, 72,179 SNPs; Liver_Mature_Female fold 4
+    scored. Then:
+    - one benchmark list for all six BodyMap and gill models (`scripts/06_bench_lists.sh`: 241,881 SNPs in
+      `<results>/benchmark/lists/`), so each tissue can also be tested with the other tissues' models;
+    - DeepFARM scores it (job 1542971);
+    - `scripts/06_bench_submit.sh 1542671` queued its scoring for every model and fold, each after its training task
+      (jobs 1542973-1543002).
+  - The merged models' training peaks: Liver 392,222, Brain 275,643, Muscle 624,196, Ovary 441,527, Testis 263,642,
+    Gill 212,433. Muscle needs about 70 GB, so its training tasks 1542671_11-15 were raised to 100 GB. Training is
+    about 800 GPU-hours, 4-5 days (`reports/step5_tissue_models.md`).
 - Next, in this order (the training order):
-  1. when the merged models' inputs are done (array 1542670), check the last three (Liver, Brain, Muscle);
-     training then starts by itself (about 3.5 days);
-  2. when the benchmark sets are done: DeepFARM's scores for all their SNPs (CPU, minutes), and each model's SNP lists
-     by fold (its tissue's allele-imbalance sites, caQTL set and background; Gill also the eQTL sets);
-  3. write the benchmark runner: score a model's SNPs with its held-out folds (GPU), then its tests (allelic
-     imbalance, caQTL within peaks, eQTL for gill, DeepFARM on chromosomes 21 and 25, region-only controls, fold
-     agreement) and its row of the model QC table;
-  4. as each model's five folds finish, run it: Liver first (also merged against per-condition), then Brain, Muscle,
-     Ovary, Testis, Gill; head kidney and DevMap get model QC only;
+  1. when the merged models' inputs are done (array 1542670: the background regions of Liver, Brain, Muscle and Ovary
+     were still running at 15:35), training starts by itself;
+  2. write the benchmark runner's tests, which run on the scored folds: allelic imbalance with each fish's tissue model
+     (Ovary and Testis by the fish's sex), caQTL within peaks, eQTL for gill, DeepFARM on chromosomes 21 and 25, the
+     region-only controls, tissue-matched against other models, fold agreement (needs some SNPs scored by every
+     fold), and each model's row of the QC table;
+  3. as each model's five folds are scored, run them: Liver first (also merged against per-condition), then Brain,
+     Muscle, Ovary, Testis, Gill; head kidney and DevMap get model QC only;
+  4. a QC table of all 70 models as they finish;
   5. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 

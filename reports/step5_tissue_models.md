@@ -54,7 +54,25 @@ No merged BAMs are made (G: no copies of AQUA-FAANG BAMs in the project folder).
   of the blacklist dropped).
 - **Background regions:** ChromBPNet's GC-matched non-peak regions for each fold (`scripts/02_nonpeaks.sbatch`).
 
-Outcome: INPUTS_OUTCOME
+Outcome (array 1542670, 2026-11-24): every summed bigwig's total equals its conditions' total exactly.
+
+| Model | MACS2 peaks | On chr1-29 | Near the blacklist | Training peaks | Largest single condition | Cuts in the bigwig |
+|---|---|---|---|---|---|---|
+| Liver | 443,164 | 431,217 | 38,995 | **392,222** | 180,630 | 564,711,948 |
+| Brain | 304,880 | 297,543 | 21,900 | **275,643** | 222,623 | 629,449,668 |
+| Muscle | 706,512 | 687,652 | 63,456 | **624,196** | 260,075 | 515,695,724 |
+| Ovary | 505,713 | 490,853 | 49,326 | **441,527** | 337,691 | 268,170,250 |
+| Testis | 307,408 | 296,082 | 32,440 | **263,642** | 172,044 | 235,410,782 |
+| Gill | 254,670 | 244,193 | 31,760 | **212,433** | 79,095 | 224,548,784 |
+
+- Pooling reads finds more peaks than any single condition: MACS2 has more power with more reads. Muscle has the most
+  (624,196, 2.4 times its largest condition), a low-FRiP tissue with many weak peaks.
+- The background regions are GC-matched as before (Gill: difference 0.003-0.006 in every fold, about 1.8 regions per
+  peak).
+- **Memory:** training holds every peak and background region in memory, about 40 KB per region (the per-condition
+  liver tasks used 20 GB for 506,000). Muscle's about 1.75 million regions need about 70 GB, so its five tasks were
+  raised from 64 to 100 GB (`scontrol update JobId=1542671_<11-15> MinMemoryNode=102400`). The others need at most
+  about 50 GB.
 
 ## Training (array 1542671)
 
@@ -68,16 +86,17 @@ Outcome: INPUTS_OUTCOME
   samples.tsv's `peaks` for a condition). A merged model has no BAM; its first condition's BAM fills the `-ibam`
   argument, which the wrapper never reads (it links the bigwig instead).
 - Memory: the per-condition tasks used about 20 GB (of 64 GB) for about 180,000 peaks, so the merged models fit.
-- **Cost, an estimate until the merged models' peak counts are known:**
+- **Cost** from the training peaks, at the pilot's 7.5 s per 1,000 peaks per epoch and about 24 epochs (merged models
+  may stop at a different epoch):
 
-  | Models | Fold models | GPU-hours |
-  |---|---|---|
-  | merged | 30 | about 450 |
-  | head kidney | 14 | about 130 |
-  | DevMap | 24 | about 110 |
-  | **all** | **68** | **about 700** |
+  | Models | Fold models | Hours per fold model | GPU-hours |
+  |---|---|---|---|
+  | merged | 30 | Gill 11, Testis 13, Brain 14, Liver 20, Ovary 22, Muscle 31 | about 550 |
+  | head kidney | 14 | about 7 | about 100 |
+  | DevMap | 24 | about 4-6 | about 130 |
+  | **all** | **68** | | **about 800, plus QC** |
 
-  That is about 3.5 days on 8 GPUs, against about 1,100 GPU-hours for the 27 condition models.
+  That is about 4-5 days on 8 GPUs, against about 1,100 GPU-hours for the 27 condition models.
 - Stops before scoring the public SNPs (G).
 
 ## Jobs
@@ -88,6 +107,6 @@ Outcome: INPUTS_OUTCOME
 | 1539943-1539965 | `04_modisco.sbatch` for the per-condition fold-4 models | cancelled (their tasks were cancelled) |
 | 1542225-1542227 | `04_vt_score.sbatch Liver_Mature_Female <fold> main` (DeepFARM comparison, folds 0-2) | completed |
 | 1542228, 1542229, 1542267 | `04_vt_score.sbatch` folds 3 and 4; `04_deepfarm_compare.sbatch Liver_Mature_Female` | cancelled with the per-condition run |
-| 1542670 | `05_model_inputs.sbatch` (array 1-6: Liver, Brain, Muscle, Ovary, Testis, Gill) | INPUTS_JOBS |
+| 1542670 | `05_model_inputs.sbatch` (array 1-6: Liver, Brain, Muscle, Ovary, Testis, Gill) | Gill and Testis completed in 21 and 30 min; peaks and bigwigs of all six done (table above); the background regions of Liver, Brain, Muscle and Ovary still running at 15:35 |
 | 1542671 | `05_train.sbatch` (run `tissue`, 68 tasks, after 1542670) | pending |
 | 1542672-1542684 | `04_modisco.sbatch` for each model's fold 4 | pending |

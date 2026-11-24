@@ -38,12 +38,52 @@ does not need the new models was started while they train.
   DeepFARM comparison, so four of its five folds are covered.
 - The training array runs at Nice 1000, so these short GPU jobs go first when a GPU frees up.
 
+### Results of the preparation
+
+**Allelic-imbalance sites** (het in at least one fish, at least 10 reads in that fish's library, passing the mapping
+check):
+
+| Tissue | Fish | Fish-sites with >= 10 reads | Sites checked | Sites kept |
+|---|---|---|---|---|
+| Liver (step 4) | 12 | 57,035 | 23,091 | 22,279 (96.5%) |
+| Brain | 12 | 140,036 | 54,672 | 52,476 (96.0%) |
+| Gonad | 12 | 28,811 | 16,858 | 16,216 (96.2%) |
+| Muscle | 12 | 14,538 | 8,115 | 7,769 (95.7%) |
+| Gill | 6 | 1,935 | 1,545 | 1,513 (97.9%) |
+
+The test needs reads, so it follows each tissue's ATAC signal: brain has the most sites, and gill, with its weak
+libraries, very few.
+
+**Synchrosmolt gill eQTL sets** (`<results>/benchmark/eqtl_synchrosmolt/summary.tsv`):
+- All but 43 of the 168,600 fine-mapping rows have alleles in salmo-snp's table. salmo-snp's `start` is 0-based (the
+  reference base matches the genome at start+1 for 100% of a sample), and no SNP's reference base differs from the
+  genome.
+- 996 genes have a SNP at posterior probability >= 0.9: 3,305 likely rows and 75,562 unlikely rows (< 0.01) in those
+  genes; 36,106 rows in between are left out.
+- 7,425 of the 7,431 cis lead SNPs have alleles.
+- 72,179 SNPs to score.
+
+**Liver_Mature_Female fold 4:** 24,177 SNPs scored, so folds 0, 1, 2 and 4 of the per-condition liver model are ready
+for the comparison.
+
+## The benchmark SNP list and its scoring
+
+- `scripts/06_bench_lists.sh`: one list for all six BodyMap and gill models, so each tissue's test can also be run with
+  the other tissues' models (does the matching tissue predict best?). It is the union of every tissue's
+  allelic-imbalance sites, the caQTL sets and background, and the eQTL SNPs: 241,881 SNPs, 43,606-52,923 per fold
+  (`<results>/benchmark/lists/`).
+- DeepFARM scores it on CPU (job 1542971; `<results>/benchmark/deepfarm/all.tsv.gz`).
+- `scripts/06_bench_submit.sh 1542671`: 30 scoring jobs (jobs 1542973-1543002), one per model and fold, each waiting for
+  its training task, then scoring that fold's held-out SNPs with active-allele quantiles. About 25 GPU-hours in all.
+
 ## Jobs
 
 | Job | Script | Outcome |
 |---|---|---|
-| 1542815, 1542817, 1542819, 1542821 | `04_ai_counts.sbatch` Brain, Gonad, Muscle (arrays 1-12), Gill (1-6) | running |
-| 1542816, 1542818, 1542820, 1542822 | `04_ai_mappability.sbatch` Brain, Gonad, Muscle, Gill (after their counts) | queued |
-| 1542826 | `04_vt_score.sbatch Liver_Mature_Female 4 main` (liver test SNPs on fold 4's test chromosomes) | running |
-| 1542827 | `04_vt_sets.sbatch Liver,Brain,Gonad,Muscle 4 100000 <results>/benchmark/caqtl` | completed: the table above |
-| 1542848 | `04_eqtl_sets.sbatch` | queued |
+| 1542815, 1542817, 1542819, 1542821 | `04_ai_counts.sbatch` Brain, Gonad, Muscle (arrays 1-12), Gill (1-6) | completed, about 1-2 min per fish |
+| 1542816, 1542818, 1542820, 1542822 | `04_ai_mappability.sbatch` Brain, Gonad, Muscle, Gill (after their counts) | completed in 6 s to 2 min: the table above |
+| 1542826 | `04_vt_score.sbatch Liver_Mature_Female 4 main` (liver test SNPs on fold 4's test chromosomes) | completed in 25 min: 24,177 SNPs |
+| 1542827 | `04_vt_sets.sbatch Liver,Brain,Gonad,Muscle 4 100000 <results>/benchmark/caqtl` | completed: the caQTL table above |
+| 1542848 | `04_eqtl_sets.sbatch` | completed in 1 min: the eQTL sets above |
+| 1542971 | `04_deepfarm.sbatch score` (the benchmark list, 241,881 SNPs) | submitted |
+| 1542973-1543002 | `04_vt_score.sbatch <model> <fold> tissue` (via `06_bench_submit.sh`), each after its training task | waiting for training |
