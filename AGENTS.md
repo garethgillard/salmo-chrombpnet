@@ -36,7 +36,8 @@ Done means:
 
 Not part of this work:
 - No breeder data is used here: no company genotypes and no GWAS results. Those stay with G.
-- salmo-snp never runs TensorFlow. All scores are precomputed here and loaded as files.
+- salmo-snp never runs TensorFlow. The public SNPs are precomputed here and loaded as files. Since 2026-11-24 (G),
+  SNPs missing from them are scored with this repository's scorer, which runs the models through ONNX.
 - DeepFARM retraining and a CADD-like score come later. The CADD-like score may then use these scores as features.
 
 ## Decided (G, 2026-11-21)
@@ -121,7 +122,7 @@ Not part of this work:
   - reference mapping bias: the in-silico allele check (reads carrying each allele, mapped with nf-core's bwa; keep
     only sites where both alleles map back equally), not WASP remapping.
 - **salmo-snp integration** (G, 2026-11-24: G's plan, recorded with Claude's notes on G's "Yes, add it"; details in
-  "What to hand back to salmo-snp", items 6-9, Plan step 7 and question 10):
+  "What to hand back to salmo-snp", items 6-11, Plan step 7 and question 10):
   - Precompute the public SNPs in each salmo-snp build, and score SNPs added in later builds with the same models.
   - Add a genome-wide track of what is affordable: contribution scores over the peaks (ChromBPNet has no attention
     scores; contribution scores are its equivalent). Scoring every possible base change is not affordable: 2.5 Gb x
@@ -129,6 +130,11 @@ Not part of this work:
   - On the server: a user can score one SNP at a time on the server's CPU, for SNPs missing from the public table.
   - In the local package: an snpscore option scores the user's own SNPs with our models on the user's GPUs (for
     companies, or a small set from an experiment).
+- **This repository's role, and new data** (G, 2026-11-24):
+  - It serves the models, the test data, the validation metrics and reports, the scored SNP dataset, the track data,
+    and a function for salmo-snp to run the models (hand-back items 6-11).
+  - New ATAC data must be addable as it arrives, without redoing the existing models (hand-back item 10).
+  - It needs a good benchmarking dataset and test (Evaluation, "Benchmark v1").
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -182,6 +188,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
     - **Privacy on the server:** don't keep the SNPs users score there, in line with salmo-snp's promise that
       confidential lists stay on the user's computer.
     - **Track:** all 27 conditions (about 430 GPU-h), unless G names a subset.
+    - **Hosting:** the large files in a versioned release folder on salmobase (with sha256), optionally archived on
+      Zenodo for a DOI (hand-back item 11).
 
 ## Biology decisions belong to G
 
@@ -327,7 +335,16 @@ Notes on the table:
 - **Baselines** to compare against:
   - salmo-snp's tiers and evidence: annotate the same variants with `snpscore annotate`;
   - the JASPAR motif rule (`motif.parquet`);
-  - optionally DeepFARM's pretrained salmon DanQ model (github.com/datngu/DeepFARM), if it is on Ssal_v3.1.
+  - optionally DeepFARM's pretrained salmon DanQ model (github.com/datngu/DeepFARM). Checked 2026-11-24 from its
+    README and preprint:
+    - It uses Ssal_v3.1 and a 1,000-bp input. It predicts 301 binary ChIP-seq and ATAC-seq profiles in brain,
+      liver, gill, gonad and muscle.
+    - The model is a TensorFlow 2.12 Keras `.h5` (`salmon_DanQ.h5`, github.com/datngu/data release v.0.0.4). No
+      licence is stated.
+    - Its variant score is |P(ref) - P(alt)|.
+    - It held out only chr25 (test) and chr21 (validation). So a fair comparison is on chr25 with our fold 2 (and
+      chr21 with fold 3); it was trained on the other chromosomes.
+    - Not run yet.
 
 ## Plan
 
@@ -379,7 +396,7 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      average over folds (`variant_summary_across_folds.py`).
    - Make every step resumable: one SLURM job per condition and fold, outputs kept when done.
 6. **Benchmark** (see below) and **hand back to salmo-snp**.
-7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-9, and question
+7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-11, and question
    10), after the full scoring:
    - export the bias-free models to ONNX and check that their scores equal variant-scorer's;
    - write the reference scorer and its test SNPs with expected scores;
@@ -403,6 +420,20 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
   - Test whether the sign of the predicted logFC agrees with the observed allelic ratio at significant sites, and how
     the two correlate.
   - Keep the test chromosomes held out: score with the fold whose test set holds the site.
+- **Benchmark v1** (G, 2026-11-24: "We should have a good benchmarking dataset and test"). Recommended:
+  - Freeze the sets, so every model version and every scorer is judged the same way: site lists, matched controls,
+    allele counts, seeds, and each model's held-out chromosomes.
+  - Allelic imbalance in all 19 conditions with genotyped fish: the 16 BodyMap conditions and the 3 gill conditions
+    (all their fish are among the 12 in the VCF).
+    - Head kidney has no genotypes; they could be called from its reads, as nf-RASQUAL did.
+    - DevMap's embryo pools can't be tested this way.
+  - caQTL leads in brain, gonad, liver and muscle (1,057), with salmo-snp's matched controls, genome-wide and within
+    peaks.
+  - Baselines on the same sites: salmo-snp's layers and tiers, the motif rule, and DeepFARM (only on chromosomes that
+    both models held out).
+  - Test SNPs with expected scores, so salmo-snp's scorer can check that it reproduces this repository's numbers.
+  - One script runs it all on a model version and writes the same tables. Later scorers (a retrained DeepFARM, a
+    CADD-like score) run through it too, ideally trained on the same 5 chromosome folds.
 - **Rules:** never tune on the caQTL or allelic-imbalance sets; they are tests. State every choice in the report.
 
 ## What to hand back to salmo-snp
@@ -439,7 +470,7 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
    salmo-snp release. In salmo-snp, scores are shown and never counted until G sets a weight (`weights.yaml`
    `variant_scores: {}`, DECISIONS #33).
 
-Items 6-9 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
+Items 6-11 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
 
 6. **One model version** for everything handed back (training run, image digest, repository commit), stated in every
    file:
@@ -473,6 +504,20 @@ Items 6-9 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
      retraining; the tables and tracks would be redone.
 9. **Who does what:** this repository provides the ONNX models, a reference scorer with test SNPs and their expected
    scores, the score tables and the tracks. salmo-snp adds the server page and the snpscore option.
+10. **Adding new ATAC data** (G, 2026-11-24). Recommended:
+    - Keep the 5 chromosome folds and the standard bias models fixed. Each condition is its own model, so a new
+      condition adds 5 fold models and leaves the others unchanged; more replicates of a condition retrain only it.
+    - New data from another lab or protocol first gets step 3's Tn5 check against the standard bias model. It gets a
+      new bias model only if it fails.
+    - Per new condition: about 40 GPU-h of training, 30 GPU-h to score the public SNPs (held-out folds) and 16 GPU-h
+      for its track, about a day on 4 GPUs.
+    - Every addition makes a new model-set version. Existing conditions' scores don't change, but layers that combine
+      conditions (the largest |logFC|) and their percentiles do.
+    - A new condition joins the benchmark if its individuals are genotyped.
+11. **Where the files live.** Recommended:
+    - Code, reports, metrics, the benchmark sets and the test SNPs in this repository.
+    - The large files (models 3.5 GB, score tables, tracks) in a versioned release folder on salmobase with sha256
+      checksums, as salmo-snp's releases are, and optionally archived on Zenodo for a DOI. Question 10.
 
 ## Rules for this repository
 
