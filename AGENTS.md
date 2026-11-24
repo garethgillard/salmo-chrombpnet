@@ -534,8 +534,18 @@ Details and job logs: `reports/step0_setup.md`.
   - caQTL: `scripts/04_vt_pool.sbatch` (salmo-snp's pool, 3,436,671 common public sites), `04_vt_sets.sbatch`
     (`caqtl_sets.py`: 291 liver caQTL leads + 2,910 matched controls; held out on fold 4's test chromosomes: 62 + 620;
     100,000 background sites), `04_vt_score.sbatch` (variant-scorer), `04_caqtl_test.sbatch` (`caqtl_test.py`).
-  - Allelic imbalance: `scripts/ai_fish.sh` (fish = replicate), `04_ai_counts.sbatch` (per fish), 
+  - Allelic imbalance: `scripts/ai_fish.sh` (fish = replicate), `04_ai_counts.sbatch` (per fish),
     `04_ai_mappability.sbatch` (in-silico check), `04_vt_score.sbatch`, `04_ai_test.sbatch` (`ai_test.py`).
+  - **caQTL result (liver fold 4, 2026-11-24):**
+    - ChromBPNet's effect scores are only modestly enriched among liver caQTL leads on all chromosomes: |logFC| top
+      10% 1.46x (1.11-1.94), AUC 0.56. With the active-allele quantile: 2.25x, AUC 0.64.
+    - salmo-snp's chromatin layer does better on the same SNPs: 4.0x.
+    - Inside the model's peaks, |logFC| separates leads from controls (AUC 0.65, 0.56-0.74, 65 v 68), about as well
+      as salmo-snp's motif-change rule.
+    - Held out (62 leads) is too few to tell; retest with all five liver folds.
+  - **Scoring speed:** 13.7 ms per SNP on one RTX 8000 (4 CPUs, both strands), plus 0.3 h of peak predictions per
+    model. All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
+    Details and the other candidate sets: `reports/step4_variant_tests.md`.
 - Next: finish the full QC (gill, MidGastrulation, TF-MoDISco). Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 

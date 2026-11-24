@@ -44,7 +44,50 @@ all five liver folds are done, each SNP is scored with the fold that held it out
   For each: the share of positives and controls in the top 10% and top 1% genome-wide (as salmo-snp judges score
   layers, with its Wilson and Katz 95% intervals), and the AUC against matched controls (bootstrap 95% interval).
 
-RESULTS_CAQTL
+**Within peaks:**
+- The same rows for positives and controls inside the model's own ATAC peaks (MACS2 intervals of its training peaks).
+- There every SNP is in accessible chromatin, so the question is whether the predicted effect of the allele
+  separates the leads.
+- The baseline there is salmo-snp's sequence rule (JASPAR motif changed).
+
+### Results (job 1540006; `<results>/variant_tests/fold_4/caqtl_Liver_Liver_Immature_Female.tsv`)
+
+| SNPs (positives / controls) | Feature | Positives | Controls | Enrichment (95% CI) | AUC (95% CI) |
+|---|---|---|---|---|---|
+| All chromosomes (291 / 2,910) | ChromBPNet \|logFC\| top 10% | 16.2% | 11.0% | 1.46 (1.11-1.94) | 0.56 (0.53-0.60) |
+| | ChromBPNet JSD top 10% | 16.2% | 11.1% | 1.46 (1.10-1.93) | 0.54 (0.51-0.58) |
+| | ChromBPNet \|logFC\| x JSD top 10% | 16.2% | 11.0% | 1.47 (1.11-1.95) | 0.56 (0.52-0.59) |
+| | ChromBPNet \|logFC\| x JSD x active-allele quantile top 10% | 25.4% | 11.3% | 2.25 (1.80-2.81) | 0.64 (0.60-0.67) |
+| | ChromBPNet \|logFC\| x JSD x active-allele quantile top 1% | 3.4% | 1.4% | 2.50 (1.26-4.95) | |
+| | salmo-snp chromatin (active state, liver) | 36.1% | 8.9% | 4.04 (3.33-4.89) | |
+| | salmo-snp motif changed | 5.8% | 1.0% | 5.86 (3.26-10.5) | |
+| | salmo-snp evidence = active | 16.5% | 1.5% | 10.7 (7.2-15.7) | |
+| | salmo-snp tier <= 1 / <= 3 | 3.4% / 43.3% | 0.1% / 13.9% | 33 (9-120) / 3.1 (2.7-3.7) | |
+| Held out (62 / 620) | ChromBPNet \|logFC\| top 10% | 11.3% | 13.1% | 0.86 (0.42-1.79) | 0.50 (0.42-0.58) |
+| | ChromBPNet JSD top 10% | 17.7% | 11.1% | 1.59 (0.89-2.85) | 0.55 (0.47-0.62) |
+| | ChromBPNet \|logFC\| x JSD x active-allele quantile top 10% | 22.6% | 12.3% | 1.84 (1.11-3.06) | 0.61 (0.53-0.68) |
+| | salmo-snp chromatin | 30.6% | 11.3% | 2.71 (1.76-4.19) | |
+| | salmo-snp tier <= 3 | 37.1% | 15.6% | 2.37 (1.63-3.44) | |
+| In the model's peaks, all chromosomes (65 / 68) | ChromBPNet \|logFC\| top 10% | 33.8% | 22.1% | 1.53 (0.88-2.69) | **0.65 (0.56-0.74)** |
+| | ChromBPNet \|logFC\| x JSD top 10% | 32.3% | 22.1% | 1.47 (0.83-2.59) | 0.66 (0.56-0.75) |
+| | salmo-snp motif changed | 20.0% | 11.8% | 1.70 (0.75-3.83) | |
+| In the model's peaks, held out (11 / 18) | ChromBPNet \|logFC\| | | | | 0.58 (0.36-0.79) |
+
+**What it shows:**
+- **Region-level evidence wins on caQTL leads.** ChromBPNet's effect scores are only modestly enriched among liver
+  caQTL leads (1.5x in the top 10% on all chromosomes). Adding the allele's predicted accessibility (active-allele
+  quantile) raises this to 2.2x. Both are below salmo-snp's chromatin layer (4x) and its tiers on the same SNPs.
+- **Within accessible chromatin, the predicted effect helps.** Among SNPs inside the liver model's peaks, |logFC|
+  separates caQTL leads from controls (AUC 0.65, 0.56-0.74). That is about as well as salmo-snp's motif-change
+  rule (1.7x, 0.75-3.8), with small numbers (65 and 68).
+- **Held out, no conclusion yet.** Only 62 leads lie on fold 4's test chromosomes (11 in peaks), too few to tell. With
+  all five liver folds trained, each lead is scored by the fold that held it out: 291 leads, 4.7 times the power.
+- **Caveats:**
+  - These are lead SNPs from 12 fish: low power, a winner's curse, and leads that are often only in LD with the
+    causal variant, which a region annotation catches and an allele-level score need not.
+  - The caQTLs were called on the same ATAC data as the chromatin layer, so region evidence is partly expected to win
+    (salmo-snp's benchmark says the same).
+  - One model and one fold, not the 5-fold average the full run will give.
 
 ## Allelic imbalance in the 12 BodyMap fish (`scripts/ai_fish.sh`, `04_ai_counts.sbatch`, `04_ai_mappability.sbatch`, `04_vt_score.sbatch`, `04_ai_test.sbatch`)
 
@@ -83,7 +126,29 @@ public sites within a distance of a training peak (MACS2 interval) of any of the
 | Within 500 bp of a peak | 3,193,980 | 42% |
 | In a peak | 1,137,283 | 15% |
 
-RESULTS_SPEED
+**Measured speed** (job 1539996, `<results>/variant_tests/fold_4/caqtl_Liver_Liver_Immature_Female.speed.tsv`; one RTX
+8000, 4 CPUs, variant-scorer defaults, batch 512, both strands):
+- **SNPs:** 103,293 in 1,410 s, i.e. **13.7 ms per SNP** (73 SNPs/s; four 2,114-bp predictions each, about 290
+  sequences/s).
+- **Peaks:** the model's 159,337 peaks (for the active-allele quantiles) take 1,059 s. That is about 0.3 h per model
+  whatever the variant set.
+- **Start-up:** 9 s.
+- About 290 sequences/s is well below what an RTX 8000 can run: variant-scorer builds and one-hot encodes the sequences
+  in Python on 4 CPUs. More CPUs per job, or two jobs per GPU, may well be faster; worth timing before the full scoring.
+
+**GPU-hours for all 27 conditions** at this speed. Option A is the plan: every SNP with all 5 folds, then
+variant-scorer's average over folds. Option B scores each SNP only with the fold that held its chromosome out: one
+model per condition, so 1/5 of the work, and every score is out of sample.
+
+| Set | SNPs | A: 5 folds (GPU-h) | A: days on 8 GPUs | B: held-out fold only (GPU-h) | B: days on 8 GPUs |
+|---|---|---|---|---|---|
+| All public sites | 7,572,808 | 3,916 | 20 | 815 | 4.2 |
+| Within 1 kb of a peak | 4,368,857 | 2,276 | 12 | 487 | 2.5 |
+| Within 500 bp of a peak | 3,193,980 | 1,675 | 8.7 | 367 | 1.9 |
+| In a peak | 1,137,283 | 622 | 3.2 | 156 | 0.8 |
+
+Each figure includes about 40 GPU-h of peak predictions (0.3 h for each of the 135 models). Training is a further
+about 1,100 GPU-h (`reports/step4_pilot.md`).
 
 ## Jobs
 

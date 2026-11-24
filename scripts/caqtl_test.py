@@ -14,10 +14,16 @@ four ChromBPNet scores fixed beforehand: |logFC| (the planned salmo-snp layer sc
 salmo-snp's own rows for the same positives and controls (caqtl_<tissue>_<set>.salmosnp.tsv) are the baseline: its
 chromatin and motif layers, evidence terms and tiers.
 
+Within peaks: the same ChromBPNet rows for the positives and controls inside the model's own peaks (MACS2 intervals of
+its training peaks), where every SNP is in accessible chromatin, so region annotations cannot separate them and the
+question is whether the predicted effect of the allele does. The baseline there is salmo-snp's sequence rule: its
+motif and motif_changed flags (JASPAR) for the same SNPs.
+
 Speed: from the time stamps of the scoring log, the seconds per SNP of variant scoring alone (model loading and the
 peaks' predictions for the active-allele quantiles are timed separately).
 
 Usage (snpscore's Python): python caqtl_test.py <sets dir> <scores tsv> <scoring log> <tissue> <out tsv>
+                                                [<model peaks bed, chr-prefixed>] [chromosome prefix=chr]
 """
 import bisect
 import random
@@ -28,6 +34,8 @@ import duckdb
 from snpscore.benchmark import ratio_interval, wilson
 
 sets_dir, scores_tsv, log, tissue, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
+peaks_bed = sys.argv[6] if len(sys.argv) > 6 else None
+prefix = sys.argv[7] if len(sys.argv) > 7 else "chr"
 METRICS = ["abs_logfc", "jsd", "abs_logfc_x_jsd", "abs_logfc_x_jsd_x_active_allele_quantile"]
 con = duckdb.connect()
 con.execute(f"CREATE TABLE s AS SELECT variant_id, {', '.join(METRICS)} FROM read_csv('{scores_tsv}', delim='\t', header=true)")
@@ -57,16 +65,18 @@ def auc(p, c):
     return (rank_sum - n1 * (n1 + 1) / 2) / (n1 * n2)
 
 
-rows = []
-for name in ("all", "heldout"):
-    f = sets_dir / f"caqtl_{tissue}_{name}.parquet"
-    data = con.execute(f"""SELECT t.set_role, {', '.join('s.' + m for m in METRICS)} FROM read_parquet('{f}') t
-                           JOIN s ON s.variant_id = t.chrom || '_' || t.pos || '_' || t.ref || '_' || t.alt""").fetchall()
-    n_in = con.execute(f"SELECT set_role, count(*) FROM read_parquet('{f}') GROUP BY 1").fetchall()
-    print(name, "positives/controls in the set:", dict(n_in), "scored:", len(data))
+if peaks_bed:
+    con.execute(f"""CREATE TABLE pk AS SELECT column0 AS chr, column1 AS s, column2 AS e
+                    FROM read_csv('{peaks_bed}', delim='	', header=false)""")
+
+
+def chrombpnet_rows(name, label, data):
+    """Rows for one set of (set_role, metric values...) tuples."""
     for k, m in enumerate(METRICS):
         p = [r[k + 1] for r in data if r[0] == "positive"]
         c = [r[k + 1] for r in data if r[0] == "control"]
+        if len(p) < 5 or len(c) < 5:
+            continue
         pp, pc = [percentile(m, x) for x in p], [percentile(m, x) for x in c]
         rng = random.Random(1)
         boots = sorted(auc([rng.choice(p) for _ in p], [rng.choice(c) for _ in c]) for _ in range(1000))
@@ -74,9 +84,44 @@ for name in ("all", "heldout"):
         for share, cut in (("10%", 0.9), ("1%", 0.99)):
             hp, hc = sum(x >= cut for x in pp), sum(x >= cut for x in pc)
             sp, sc = hp / len(p), hc / len(c)
-            rows.append([name, f"chrombpnet {m} top {share}", len(p), len(c), sp, sc, sp / sc if sc else None, hp, hc,
-                         *wilson(hp, len(p)), *wilson(hc, len(c)), *ratio_interval(hp, len(p), hc, len(c)),
+            rows.append([name, f"chrombpnet {m} top {share}{label}", len(p), len(c), sp, sc, sp / sc if sc else None,
+                         hp, hc, *wilson(hp, len(p)), *wilson(hc, len(c)), *ratio_interval(hp, len(p), hc, len(c)),
                          a, boots[25], boots[974]])
+
+
+def flag_rows(name, label, data, flags):
+    """salmo-snp's boolean flags (columns after the metrics) for the same SNPs."""
+    for j, fl in enumerate(flags):
+        col = 1 + len(METRICS) + 1 + j
+        p = [bool(r[col]) for r in data if r[0] == "positive"]
+        c = [bool(r[col]) for r in data if r[0] == "control"]
+        if len(p) < 5 or len(c) < 5:
+            continue
+        hp, hc = sum(p), sum(c)
+        sp, sc = hp / len(p), hc / len(c)
+        rows.append([name, f"salmo-snp {fl}{label}", len(p), len(c), sp, sc, sp / sc if sc else None, hp, hc,
+                     *wilson(hp, len(p)), *wilson(hc, len(c)), *ratio_interval(hp, len(p), hc, len(c)), None, None, None])
+
+
+rows = []
+FLAGS = ["motif", "motif_changed"]
+for name in ("all", "heldout"):
+    f = sets_dir / f"caqtl_{tissue}_{name}.parquet"
+    in_peak = (f"EXISTS (SELECT 1 FROM pk WHERE pk.chr = '{prefix}' || t.chrom AND t.pos > pk.s AND t.pos <= pk.e)"
+               if peaks_bed else "false")
+    data = con.execute(f"""SELECT t.set_role, {', '.join('s.' + m for m in METRICS)}, {in_peak} AS in_peak,
+                                  {', '.join('coalesce(t.' + fl + ', false)' for fl in FLAGS)}
+                           FROM read_parquet('{f}') t
+                           JOIN s ON s.variant_id = t.chrom || '_' || t.pos || '_' || t.ref || '_' || t.alt""").fetchall()
+    n_in = con.execute(f"SELECT set_role, count(*) FROM read_parquet('{f}') GROUP BY 1").fetchall()
+    print(name, "positives/controls in the set:", dict(n_in), "scored:", len(data))
+    chrombpnet_rows(name, "", data)
+    if peaks_bed:
+        inside = [r for r in data if r[1 + len(METRICS)]]
+        print(name, "in the model's peaks: positives", sum(r[0] == "positive" for r in inside),
+              "controls", sum(r[0] == "control" for r in inside))
+        chrombpnet_rows(name, ", in peaks", inside)
+        flag_rows(name, ", in peaks", inside, FLAGS)
     # salmo-snp's own rows for the same SNPs, as written by caqtl_sets.py
     for line in open(sets_dir / f"caqtl_{tissue}_{name}.salmosnp.tsv").read().splitlines()[1:]:
         r = line.split("\t")
