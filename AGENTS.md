@@ -724,7 +724,8 @@ Details and job logs: `reports/step0_setup.md`.
     - **main**: array 1543178, the other 63 tasks (Liver, Brain, Testis, Ovary, Muscle, then head kidney, then
       DevMap), at most 1 at once while gill trains, then 6 (job 1543201 raises it when gill ends). Muscle's tasks
       (21-25) have 100 GB. HeadKidney_invivo_pbs and MidGastrulation fold 4 are the pilot's models, linked;
-  - TF-MoDISco of each model's fold 4: `<results>/models/tissue/modisco_jobs.tsv` (Gill 1543177, main 1543184-1543198).
+  - TF-MoDISco of each model's fold 4: `<results>/models/tissue/modisco_jobs.tsv` (Gill 1543177, main 1543184-1543189
+    and 1543194-1543198; 1543190-1543193 are gill's array tasks, so never cancel this as a range).
   - My mistake: cancelling the first array's TF-MoDISco jobs by a job-ID range also cancelled the Liver inputs task
     (array task 1542670_1 had job ID 1542683). Its bigwig, peaks and fold 0 background were done; the rest reran as
     1543312_2, and the main wave's dependency was moved to it.
@@ -736,6 +737,9 @@ Details and job logs: `reports/step0_setup.md`.
     trained on. Rerun as arrays 1543863 (Liver, Testis, Ovary: difference 0.002-0.009) and 1543926 (Muscle: 150,000
     still left 0.14-0.16). Each main-wave task now waits only for its own model's inputs, and Muscle is back at 64 GB.
     Brain fold 0 started at 21:00.
+  - **Gill fold 2, the first finished fold model (2026-11-24 22:56):** 14 epochs (early stop), counts r 0.582 in test
+    peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage. The other four
+    gill folds end about 00:00-01:40 at the earliest; then Gill's tests, TF-MoDISco and release follow automatically.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
