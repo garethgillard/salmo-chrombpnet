@@ -66,7 +66,7 @@ release:  # step 7 (G, 2026-11-24: "publish the models as we go in steps"): scri
   version: v1  # <results>/release/<version>/<model>/; licence PolyForm Noncommercial 1.0.0, NMBU (LICENSE_MODELS; G, 2026-11-24)
   salmobase_host: salmobase  # ~/.ssh/config alias of the production server (test: test.salmobase); scripts/08_salmobase_sync.sh
   salmobase_share: /mnt/project/ELIXIR/salmobase/datafiles  # the Orion copy of the server's datafiles
-  salmobase_dir: datasets/chrombpnet  # where releases go on the server: datafiles/datasets/chrombpnet/<version>/<model>/ (G, 2026-11-24: datasets/ChromBPNet, "or you can use lowercase")
+  salmobase_dir: datasets/chrombpnet/AtlanticSalmon  # releases go to datafiles/<this>/<version>/<model>/ on the server (G, 2026-11-24: datasets/ChromBPNet, "or you can use lowercase"; "Add to the path AtlanticSalmon before a model version")
 
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)

@@ -165,9 +165,9 @@ Not part of this work:
   permission, as for salmo-snp. The model cards say so.
 - **Serving the data products** (G, 2026-11-24: "the data produce we'll serve by uploading to the salmobase server
   datafiles location"): models, score tables and tracks go to the salmobase server's datafiles, by
-  `scripts/08_salmobase_sync.sh`, into `datafiles/datasets/chrombpnet/<version>/<model>/` (G, 2026-11-24: "Put it
-  under datasets/ChromBPNet instead" of the proposed datasets/Aqua-Faang/chrombpnet, "or you can use lowercase for
-  this": lowercase, like genomes and nf-rasqual-data).
+  `scripts/08_salmobase_sync.sh`, into `datafiles/datasets/chrombpnet/AtlanticSalmon/<version>/<model>/` (G,
+  2026-11-24: "Put it under datasets/ChromBPNet instead" of the proposed datasets/Aqua-Faang/chrombpnet, "or you can
+  use lowercase for this"; "Add to the path AtlanticSalmon before a model version").
   - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task.
   - rsync -rlt --chmod=D755,F644, never --delete; staged in the salmobase share on Orion; the server's copy checked
     against each release's SHA256SUMS.
@@ -807,7 +807,7 @@ Details and job logs: `reports/step0_setup.md`.
   2. then each model as it finishes; the cross-model tables update after each;
   3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
-     the folder is `datasets/chrombpnet/`);
+     the folder is `datasets/chrombpnet/AtlanticSalmon/`);
   4. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 

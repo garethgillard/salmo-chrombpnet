@@ -140,7 +140,7 @@ merged-against-per-condition check.
     `--delete`), and checks the server's copy against SHA256SUMS.
   - It runs on a login node (compute nodes can't reach the servers), as a background task, and only with G's go-ahead
     per upload.
-  - Place: `datafiles/datasets/chrombpnet/v1/<model>/` (G, 2026-11-24: "Put it under datasets/ChromBPNet instead" of
-    the proposed datasets/Aqua-Faang/chrombpnet, "or you can use lowercase for this"; config.yaml
-    `release.salmobase_dir`). The server had
+  - Place: `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/` (G, 2026-11-24: "Put it under
+    datasets/ChromBPNet instead" of the proposed datasets/Aqua-Faang/chrombpnet, "or you can use lowercase for this",
+    "Add to the path AtlanticSalmon before a model version"; config.yaml `release.salmobase_dir`). The server had
     1.2 TB free on 2026-11-24; the 14 models need about 7 GB.
