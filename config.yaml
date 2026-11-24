@@ -61,6 +61,10 @@ train:  # step 5, the full run: scripts/05_tasks.sh and scripts/05_train.sbatch 
   motif_fold: 4  # contribution scores (30,000 peaks) and TF-MoDISco for this fold of each condition; every fold gets test metrics, Tn5 footprints and the leakage check
   max_running: 6  # training tasks on GPUs at once over all waves, about half of Orion's 12 (G, 2026-11-24: "try not to hog all the gpus"); change: scontrol update JobId=<array> ArrayTaskThrottle=<n>
   reuse_pilot: pilot  # fold 4 models of this run are used as they are (same inputs, settings and image), linked, not retrained
+  nonpeak_sample: 150000  # models with nonpeaks=sample in models.tsv: background regions GC-matched to this many of their training peaks
+                          # (sampled with bias.seed; still avoiding every peak; every peak is still trained on), as the bias pool
+                          # (bias.foreground_peaks). Matching all peaks ran out of closed sequence: Ovary and Muscle never finished,
+                          # Liver and Testis ended with background GC unlike the peaks' (2026-11-24, reports/step5_tissue_models.md)
 
 release:  # step 7 (G, 2026-11-24: "publish the models as we go in steps"): scripts/07_release.sbatch
   version: v1  # <results>/release/<version>/<model>/; licence PolyForm Noncommercial 1.0.0, NMBU (LICENSE_MODELS; G, 2026-11-24)

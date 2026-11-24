@@ -67,12 +67,48 @@ Outcome (array 1542670, 2026-11-24): every summed bigwig's total equals its cond
 
 - Pooling reads finds more peaks than any single condition: MACS2 has more power with more reads. Muscle has the most
   (624,196, 2.4 times its largest condition), a low-FRiP tissue with many weak peaks.
-- The background regions are GC-matched as before (Gill: difference 0.003-0.006 in every fold, about 1.8 regions per
-  peak).
+- The background regions of Gill and Brain are GC-matched as before (difference at most 0.006 in every fold, about 1.8
+  regions per peak). Liver, Testis, Ovary and Muscle needed another way: see the next section.
 - **Memory:** training holds every peak and background region in memory, about 40 KB per region (the per-condition
-  liver tasks used 20 GB for 506,000). Muscle's about 1.75 million regions need about 70 GB, so its five tasks were
-  raised from 64 to 100 GB (`scontrol update JobId=1542671_<11-15> MinMemoryNode=102400`). The others need at most
-  about 50 GB.
+  liver tasks used 20 GB for 506,000). Muscle's about 1.75 million regions would have needed about 70 GB, so its five
+  tasks were first raised from 64 to 100 GB. With its background now matched to 150,000 peaks (next section) it has
+  about 0.9 million regions, about 36 GB, so they are back at 64 GB (`train_mem_gb` cleared; `scontrol update
+  JobId=1543178_<21-25> MinMemoryNode=65536`, 2026-11-24 21:05). The others need at most about 30 GB.
+
+## Background regions of the large models: matched to 150,000 sampled peaks (2026-11-24 ~21:00)
+
+ChromBPNet's `prep nonpeaks` matches 2 background regions to every peak in the training chromosomes (1 in test), on the
+same chromosome and in the same GC bin, from the genome's 2,114-bp windows that keep 1,057 bp from every peak and the
+blacklist. It never ends when a chromosome has fewer matching windows than it needs; `02_nonpeaks.sbatch` stops it after
+3 hours. With every peak of the merged models:
+
+| Model | Training peaks | Outcome | GC difference (all folds) | Candidates used |
+|---|---|---|---|---|
+| Gill | 212,433 | done | 0.003-0.006 | 28% |
+| Brain | 275,643 | done | 0.001-0.004 | 43% |
+| Testis | 263,642 | done | 0.037-0.043 | 40% |
+| Liver | 392,222 | done (1542670_1 fold 0, 1543312_2 folds 1-4) | 0.110-0.132; background GC 0.438-0.440, peaks 0.449 | 76% |
+| Ovary | 441,527 | **failed**, 1542670_4: fold 0 at 85% after 3 h | - | 800,645 candidates |
+| Muscle | 624,196 | **failed**, 1542670_3: fold 0 at 42% after 3 h | - | 547,441 candidates, fewer than its peaks |
+
+GC difference: the total variation distance between the GC histograms (0.01 bins) of the peaks and of their background
+(0 = the same, 1 = disjoint). Background poorer in GC than the peaks would teach the model that GC itself opens chromatin,
+a shortcut that would bias the scores of SNPs that change G/C to A/T.
+
+The fix, the bias pool's (`bias.foreground_peaks`, difference 0.003-0.006): for the models marked `nonpeaks=sample` in
+`models.tsv` (Liver, Testis, Ovary, Muscle), the background is matched to 150,000 of their training peaks
+(`train.nonpeak_sample`, sampled with `bias.seed`; `<results>/nonpeaks/<model>/peaks_matched.narrowPeak`). It still keeps
+clear of all the model's MACS2 peaks on chr1-29 and the blacklist (`exclude.bed`), checked again against every training
+peak. Every training peak is still trained on.
+- Enough background: each epoch ChromBPNet draws 0.1 background regions per peak (`--negative-sampling-ratio`, default
+  0.1), for Muscle 62,000 from about 270,000.
+- What differs: the test chromosomes hold about 1 background region per 3-4 test peaks instead of 1, so ChromBPNet's
+  "peaks and background" metrics of these four models don't compare with Gill's and Brain's. Their peak metrics
+  (benchmark QC) do.
+- Gill and Brain keep ChromBPNet's default: their match is already as close as the bias pool's, and Gill is nearly
+  trained. The defaults made for Liver and Testis are kept in scratch (`<scratch>/superseded/nonpeaks_allpeaks/`).
+- Rerun: array 1543863 (`05_model_inputs.sbatch`, rows 2, 4, 5, 6; on GPU-node CPUs, 32 GB). The training tasks of each
+  model now wait only for their own model's inputs, so Brain fold 0 (main task 6) started at once on the sixth GPU.
 
 ## Training (array 1542671)
 
@@ -139,8 +175,10 @@ models as we go in steps."
 |---|---|---|
 | 1542671, 1542672-1542682, 1542684, 1542973-1543002 | the first training array, its TF-MoDISco and benchmark-scoring jobs | cancelled 15:48 before starting (re-ordered) |
 | 1542683 (= 1542670_1) | Liver inputs | cancelled by mistake at 1 h 13 min (see above) |
-| 1543312_2 | `05_model_inputs.sbatch` (Liver, row 2 of the new `models.tsv`), on GPU-node CPUs, 32 GB | running: background regions of folds 1-4 |
-| 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50 |
-| 1543178 | `05_train.sbatch`, wave main (63 tasks), after the inputs | waiting for 1543312_2, 1542670_3 (Muscle), 1542670_4 (Ovary) |
+| 1543312_2 | `05_model_inputs.sbatch` (Liver, row 2 of the new `models.tsv`), on GPU-node CPUs, 32 GB | completed 18:08 (2 h 8 min); its background (GC difference 0.11-0.13) was then replaced (see above) |
+| 1542670_3, 1542670_4 | Muscle and Ovary inputs | bigwigs and peaks done; background **failed** at 18:10 and 18:00: `prep nonpeaks` stopped after 3 hours (see above) |
+| 1543863 | `05_model_inputs.sbatch` (array 2, 4, 5, 6: Liver, Testis, Ovary, Muscle), background matched to 150,000 peaks, GPU-node CPUs, 32 GB | running from 20:58 |
+| 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50; at 20:50, 10 epochs done in folds 0, 2, 3, 4 and 9 in fold 1 (about 28 min each), validation loss still falling slowly |
+| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) _6; the others none. Brain fold 0 (task 6) running from 21:00 |
 | 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | queued |
 | 1543177, 1543184-1543198 | `04_modisco.sbatch` for each model's fold 4 | queued behind their tasks |

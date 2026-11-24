@@ -12,6 +12,10 @@
 #   3. its training peaks, <results>/peaks/<model>.narrowPeak: the same filter as every condition's (lib.sh
 #      training_peaks: chromosomes 1-29 renamed chr1-chr29, peaks within 1,057 bp of the blacklist dropped);
 #   4. its GC-matched background regions for each fold, <results>/nonpeaks/<model>/ (scripts/02_nonpeaks.sbatch).
+#      Models with nonpeaks=sample in models.tsv: matched to train.nonpeak_sample of the training peaks
+#      (peaks_matched.narrowPeak, sampled with bias.seed), avoiding all the model's MACS2 peaks and the blacklist
+#      (exclude.bed), as the bias pool (scripts/03_pool_peaks.sbatch): two regions for each of their peaks need more
+#      closed sequence than the genome has. Every training peak is still trained on.
 # Steps 1 and 2 run side by side. Resumable: finished outputs are kept.
 # Submit: scripts/submit.sh --array=1-6 scripts/05_model_inputs.sbatch
 set -euo pipefail
@@ -64,5 +68,37 @@ fi
 [ -s "$bw" ] || { echo "FAIL: no $bw" >&2; exit 1; }
 
 # 4. background regions, every fold
-bash "$REPO/scripts/02_nonpeaks.sbatch" "$model" "$peaks" "$RESULTS/nonpeaks/$model"
+np=$RESULTS/nonpeaks/$model
+mode=$(awk -F'\t' -v m="$model" 'NR == 1 { for (j = 1; j <= NF; j++) f[$j] = j; next }
+                                 $1 == m && ("nonpeaks" in f) { print $f["nonpeaks"] }' "$models")
+if [ "$mode" = sample ]; then
+  mkdir -p "$np"
+  if [ ! -s "$np/peaks_matched.narrowPeak" ]; then
+    in_image python -c '
+import sys
+import numpy as np
+lines = open(sys.argv[1]).read().splitlines()
+n = min(int(sys.argv[2]), len(lines))
+keep = np.sort(np.random.RandomState(int(sys.argv[3])).choice(len(lines), n, replace=False))
+sys.stdout.write("\n".join(lines[i] for i in keep) + "\n")
+' "$peaks" "$(cfg train.nonpeak_sample)" "$(cfg bias.seed)" > "$np/peaks_matched.narrowPeak.part"
+    mv "$np/peaks_matched.narrowPeak.part" "$np/peaks_matched.narrowPeak"
+  fi
+  # the blacklist and all the model's MACS2 peaks on chr1-29 (ChromBPNet's bedtools calls need chrom.sizes names)
+  {
+    cut -f1-3 "$RESULTS/$(cfg regions.blacklist_chr)"
+    awk -F'\t' -v OFS='\t' -v p="$(cfg genome.prefix)" 'NR == FNR { ok[$1]; next } (p $1) in ok { print p $1, $2, $3 }' \
+      "$RESULTS/$(cfg genome.chrom_sizes)" "$macs/${model}_peaks.narrowPeak"
+  } > "$np/exclude.bed"
+  echo "background matched to $(wc -l < "$np/peaks_matched.narrowPeak") of $(wc -l < "$peaks") training peaks; exclude.bed: $(wc -l < "$np/exclude.bed") regions"
+  bash "$REPO/scripts/02_nonpeaks.sbatch" "$model" "$np/peaks_matched.narrowPeak" "$np" "" "$np/exclude.bed"
+  # no background region may touch any training peak (not only the matched ones)
+  for k in $(seq 0 $(($(cfg folds.n) - 1))); do
+    n_bad=$(in_image bedtools intersect -u -a "$np/fold_${k}_negatives.bed" -b "$peaks" | wc -l)
+    [ "$n_bad" = 0 ] || { echo "FAIL: fold $k: $n_bad background regions overlap training peaks" >&2; exit 1; }
+  done
+  echo "no background region overlaps a training peak"
+else
+  bash "$REPO/scripts/02_nonpeaks.sbatch" "$model" "$peaks" "$np"
+fi
 echo "done: $model, $(date '+%F %T')"
