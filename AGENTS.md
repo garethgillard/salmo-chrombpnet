@@ -543,10 +543,21 @@ Details and job logs: `reports/step0_setup.md`.
     - Inside the model's peaks, |logFC| separates leads from controls (AUC 0.65, 0.56-0.74, 65 v 68), about as well
       as salmo-snp's motif-change rule.
     - Held out (62 leads) is too few to tell; retest with all five liver folds.
+  - **Allelic-imbalance result (liver fold 4, 2026-11-24): a clear yes.**
+    - 55,149 fish-sites tested; 2,949 significant, 542 of them held out.
+    - On held-out chromosomes the predicted direction matches at 68.8% (64.8-72.6); for the largest quarter of
+      |logFC|, 89.0%. Pearson r with the observed allele ratio: 0.40.
+    - On the same sites it beats salmo-snp's motif rule, 82% against 68% (paired McNemar p = 0.007), and gives a
+      direction where the rule gives none.
+    - Files: `<results>/allelic_imbalance/Liver/ai_test_pilot_Liver_Immature_Female_fold_4.*`; report
+      `reports/step4_variant_tests.md`.
   - **Scoring speed:** 13.7 ms per SNP on one RTX 8000 (4 CPUs, both strands), plus 0.3 h of peak predictions per
-    model. All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
+    model. A batch-size test (`scripts/04_vt_speed.sbatch`, job 1540016) is queued. All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
     Details and the other candidate sets: `reports/step4_variant_tests.md`.
-- Next: finish the full QC (gill, MidGastrulation, TF-MoDISco). Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
+- Training array 1539942 runs at Nice 1000 (lower priority than other jobs of this project), so short GPU jobs go
+  first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
+- Next: read the speed test, then ask G question 4 (which variants; all 5 folds or each SNP's held-out fold) with
+  the GPU-hours. When all liver folds are trained, redo both variant tests genome-wide with held-out scoring. Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)

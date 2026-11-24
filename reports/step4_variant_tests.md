@@ -2,6 +2,26 @@
 
 G (2026-11-24): "Run both in parallel": the full training (step 5) started while these tests run.
 
+## Bottom line
+
+- **Allelic imbalance, the strongest test, is a clear yes.**
+  - On chromosomes the model never saw, ChromBPNet's predicted direction matches significant allelic imbalance in
+    the 12 fish at 69% of fish-sites. For the largest quarter of predicted effects it is 89%.
+  - On the same sites it beats salmo-snp's motif rule (82% against 68%, paired p = 0.007). It also gives a direction
+    where the rule gives none.
+- **caQTL leads favour region evidence.**
+  - ChromBPNet's effect scores are only modestly enriched among liver caQTL leads (1.5x). salmo-snp's chromatin
+    layer does better (4x): the leads are often only near the causal variant, and they were called on the same ATAC
+    data.
+  - Inside accessible chromatin, the effect score separates leads from controls (AUC 0.65), about as well as the
+    motif rule.
+  - Held out, too few leads to tell until all liver folds are trained.
+- **So ChromBPNet adds allele-level information that salmo-snp lacks.** It is best used alongside the chromatin
+  layer, not instead of it. That suits question 5's plan of a separate `chrombpnet` layer.
+- **Scoring cost** at the measured speed (13.7 ms per SNP per model): every public SNP with all 5 folds is about
+  3,900 GPU-h, about 20 days; with each SNP's held-out fold only, about 815 GPU-h. A batch-size test (job 1540016) may
+  cut this (see "Scoring speed and cost").
+
 The model is the pilot's Liver_Immature_Female fold 4 bias-free model (`<results>/models/pilot/Liver_Immature_Female/fold_4`).
 Its test chromosomes 6, 11, 15, 17, 26 and 29 were held out of training, so results on them are the fair ones. Results
 on all chromosomes are given for reference only. Fold 4's other models are training now (`<results>/models/main/`). Once
@@ -112,7 +132,54 @@ Settings: G, 2026-11-24, the recommended options (`allelic_imbalance` in `config
   ChromBPNet's predicted direction (sign of logFC, alt vs ref) is compared with the observed one at significant
   sites, and predicted logFC is correlated with the observed log2 allele ratio.
 
-RESULTS_AI
+### Results
+
+Jobs 1539999 and 1540015. Files: `<results>/allelic_imbalance/Liver/ai_test_pilot_Liver_Immature_Female_fold_4.summary.tsv`,
+`.sites.tsv.gz` and `.motif_baseline.tsv`. The model is Liver_Immature_Female for all 12 fish. Once the other liver
+models are trained, each fish gets its own condition's model.
+
+- **Tested:** 55,149 fish-sites (22,279 sites) after the mapping check; 57,035 before.
+- **Reference bias left:** reference reads are 51.8% of all reads at tested sites (52.1% before the mapping check).
+  That is a small bias toward the reference, and it works against agreement, not for it.
+- **Significant imbalance** (q < 0.1): 2,949 fish-sites, 542 of them on fold 4's held-out chromosomes.
+
+| ChromBPNet's predicted direction (sign of logFC) vs the observed imbalance | Held-out chromosomes | All chromosomes |
+|---|---|---|
+| Significant fish-sites: agreement (95% CI) | **68.8%** (64.8-72.6), n = 542, p = 1e-18 | 67.6% (65.9-69.3), n = 2,949 |
+| ... smallest quarter of \|logFC\| | 52.2% (43.9-60.4) | 54.7% (51.1-58.2) |
+| ... second quarter | 58.1% (49.7-66.0) | 54.8% (51.2-58.4) |
+| ... third quarter | 76.1% (68.2-82.5) | 70.6% (67.2-73.8) |
+| ... largest quarter of \|logFC\| | **89.0%** (82.6-93.2) | **90.4%** (88.0-92.3) |
+| Per site, reads pooled over the het fish (sites significant in a fish) | 64.0% (58.8-68.8), n = 347 | 66.6% (64.4-68.7), n = 1,846 |
+| Pearson r, predicted logFC vs observed log2 allele ratio: significant fish-sites | 0.40 (n = 542) | 0.34 (n = 2,949) |
+| ... all tested fish-sites | 0.22 (n = 9,015) | 0.21 (n = 55,149) |
+
+**Against salmo-snp's motif rule** (`scripts/ai_motif_baseline.py`):
+- The rule names the allele that matches the strongest changed JASPAR motif. Read as "that allele is the more
+  accessible", it gives a direction, though salmo-snp itself claims none.
+- It gives one at 101 of the 542 held-out significant fish-sites (468 of 2,949 on all chromosomes). Its chromatin
+  layer gives no direction at all.
+
+| Significant fish-sites | Held-out chromosomes | All chromosomes |
+|---|---|---|
+| With a motif change: motif rule agreement | 68.3% (58.7-76.6), n = 101 | 68.2% (63.8-72.2), n = 468 |
+| Same fish-sites: ChromBPNet agreement | **82.2%** (73.6-88.4) | **77.4%** (73.3-80.9) |
+| Paired: only ChromBPNet right / only the rule right | 19 / 5, exact McNemar p = 0.007 | 100 / 57, p = 0.0008 |
+| Without a motif change (the rule says nothing): ChromBPNet agreement | 65.8% (61.2-70.0), n = 441 | 65.8% (63.9-67.6), n = 2,481 |
+
+**What it shows:**
+- **ChromBPNet predicts the direction of allelic imbalance on chromosomes it never saw:** 69% at significant
+  fish-sites, against 50% by chance.
+- **Its confidence is meaningful.** Agreement rises steadily with the size of the predicted effect, to 89% for the
+  largest quarter. A large |logFC| is a reliable call, which is what a ranking score needs.
+- **It is measurably better than salmo-snp's current evidence here.** On the same sites ChromBPNet beats the motif
+  rule (82% against 68%, paired p = 0.007). It also gives a direction at the 81% of sites where the rule gives none.
+- Held-out and all-chromosome results agree, so the variant effects are not overfitted to the training chromosomes.
+- **Caveats:**
+  - An imbalanced site may be driven by a linked variant on the same haplotype rather than the tested SNP. That
+    lowers agreement at sites with small predicted effects, as seen (52-58%).
+  - Pooling over fish lowers it too (64%), as fish differ in haplotype.
+  - One liver model (Liver_Immature_Female) is used for all four liver conditions.
 
 ## Scoring speed and cost
 
@@ -160,3 +227,12 @@ about 1,100 GPU-h (`reports/step4_pilot.md`).
 | 1539972 | `04_ai_counts.sbatch Liver` (array 1-12) | completed, about 2 min per fish |
 | 1539987, 1539988 | `04_ai_mappability.sbatch Liver` | failed: the bwa module (GCC 10.2) broke samtools (GCC 12.3), now loaded after faidx; completed in 2 min 21 s |
 | 1540000 | `04_scoring_sets.sbatch` | completed in 52 s |
+| 1539996 | `04_vt_score.sbatch` (caQTL sets and background, 103,293 SNPs) | completed in 41 min on gn-2 |
+| 1539997, 1540006 | `04_caqtl_test.sbatch Liver Liver_Immature_Female 4` | completed in 16 s; rerun with the within-peak rows |
+| 1539998 | `04_vt_score.sbatch` (allelic-imbalance sites, 22,279 SNPs) | completed in 22 min on gn-2 |
+| 1539999 | `04_ai_test.sbatch Liver Liver_Immature_Female 4 pilot` | completed in 25 s |
+| 1540014, 1540015 | `04_ai_motif_baseline.sbatch` | completed; rerun with the paired McNemar test |
+| 1540016 | `04_vt_speed.sbatch Liver_Immature_Female 4 pilot` (batch 512, 2048, 8192) | submitted, waiting for a GPU |
+
+To get the GPUs for these jobs, the training array 1539942 was given a lower priority (`scontrol update Nice=1000`)
+and its task 4 (Liver_Mature_Female fold 3, 3 min in) was requeued.
