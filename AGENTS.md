@@ -144,6 +144,15 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
    (`public_af.parquet`: biallelic SNPs of the 504-fish panel, MAF at least 0.01). EVA rs IDs could be added later.
    If the scoring speed measured in the pilot makes this too slow, score only the sites within 1 kb of a unified peak.
    The scored set must be stated, because salmo-snp shows variants outside it as "not scored".
+   - Measured in the pilot (2026-11-24): 13.7 ms per SNP per model. GPU-hours for 27 conditions, with all 5 folds /
+     with each SNP's held-out fold only:
+     - all public sites: 3,916 / 815;
+     - within 1 kb of a peak (4.37 M): 2,276 / 487;
+     - in a peak (1.14 M): 622 / 156.
+   - Updated recommendation: all public sites, each scored by the fold that held its chromosome out. That is about
+     4 days, and every score is out of sample, as the tests are.
+   - Then measure how well the five liver folds agree on the same SNPs. If they agree closely, averaging adds
+     little; if not, add the 5-fold average for SNPs in peaks (about 470 GPU-h more).
 5. **Turning 27 conditions into salmo-snp layers.** salmo-snp's score format holds one score per variant per layer.
    Recommended:
    - Hand back the full table (every condition's logFC, JSD and active-allele quantile).
@@ -552,12 +561,13 @@ Details and job logs: `reports/step0_setup.md`.
     - Files: `<results>/allelic_imbalance/Liver/ai_test_pilot_Liver_Immature_Female_fold_4.*`; report
       `reports/step4_variant_tests.md`.
   - **Scoring speed:** 13.7 ms per SNP on one RTX 8000 (4 CPUs, both strands), plus 0.3 h of peak predictions per
-    model. A batch-size test (`scripts/04_vt_speed.sbatch`, job 1540016) is queued. All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
+    model. Batch size does not change it (512, 2,048, 8,192: 13.5-13.7 ms; `scripts/04_vt_speed.sbatch`, job
+    1540016). The GPU is compute-bound in FP32 (about 20 GFLOP per prediction). All 7.6 M public SNPs x 135 models is about 3,900 GPU-h; with the held-out fold only, about 815 GPU-h.
     Details and the other candidate sets: `reports/step4_variant_tests.md`.
 - Training array 1539942 runs at Nice 1000 (lower priority than other jobs of this project), so short GPU jobs go
   first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
-- Next: read the speed test, then ask G question 4 (which variants; all 5 folds or each SNP's held-out fold) with
-  the GPU-hours. When all liver folds are trained, redo both variant tests genome-wide with held-out scoring. Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
+- Next: G answers question 4 (asked 2026-11-24 with the GPU-hours: which variants, and all 5 folds or each SNP's
+  held-out fold). When all liver folds are trained, redo both variant tests genome-wide with held-out scoring. Then the, the caQTL and allelic-imbalance tests, scoring speed and the GPU-hour estimate. Report to
   G before step 5.
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)

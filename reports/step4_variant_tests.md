@@ -18,9 +18,9 @@ G (2026-11-24): "Run both in parallel": the full training (step 5) started while
   - Held out, too few leads to tell until all liver folds are trained.
 - **So ChromBPNet adds allele-level information that salmo-snp lacks.** It is best used alongside the chromatin
   layer, not instead of it. That suits question 5's plan of a separate `chrombpnet` layer.
-- **Scoring cost** at the measured speed (13.7 ms per SNP per model): every public SNP with all 5 folds is about
-  3,900 GPU-h, about 20 days; with each SNP's held-out fold only, about 815 GPU-h. A batch-size test (job 1540016) may
-  cut this (see "Scoring speed and cost").
+- **Scoring cost** at the measured speed (13.7 ms per SNP per model; the GPU is the limit, a larger batch does not
+  help): every public SNP with all 5 folds is about 3,900 GPU-h, about 20 days; with each SNP's held-out fold only,
+  about 815 GPU-h, about 4 days (see "Scoring speed and cost"). Question 4 for G.
 
 The model is the pilot's Liver_Immature_Female fold 4 bias-free model (`<results>/models/pilot/Liver_Immature_Female/fold_4`).
 Its test chromosomes 6, 11, 15, 17, 26 and 29 were held out of training, so results on them are the fair ones. Results
@@ -200,8 +200,17 @@ public sites within a distance of a training peak (MACS2 interval) of any of the
 - **Peaks:** the model's 159,337 peaks (for the active-allele quantiles) take 1,059 s. That is about 0.3 h per model
   whatever the variant set.
 - **Start-up:** 9 s.
-- About 290 sequences/s is well below what an RTX 8000 can run: variant-scorer builds and one-hot encodes the sequences
-  in Python on 4 CPUs. More CPUs per job, or two jobs per GPU, may well be faster; worth timing before the full scoring.
+- **Batch size does not matter** (job 1540016, `scripts/04_vt_speed.sbatch`, 20,659 SNPs, no peaks, 8 CPUs):
+  13.65, 13.51 and 13.70 ms per SNP at batch 512, 2,048 and 8,192. The scores are identical: the largest logFC
+  difference is 3e-6.
+- **The GPU is the limit, not the CPUs or the calls.** One 2,114-bp prediction of the bias-free model is about 20
+  GFLOP (512 filters, 8 dilated layers). At about 290 predictions/s the RTX 8000 does about 6 TFLOPS in FP32, a usual
+  share of its peak for 1D convolutions.
+- **What would make it faster:**
+  - Half precision (FP16 on the RTX 8000's tensor cores) might be 2-3x faster. variant-scorer does not support it,
+    and the scores would need checking against FP32.
+  - `--forward_only` halves the work, but changes the score (variant-scorer averages both strands by default).
+  - Neither is planned unless G wants it.
 
 **GPU-hours for all 27 conditions** at this speed. Option A is the plan: every SNP with all 5 folds, then
 variant-scorer's average over folds. Option B scores each SNP only with the fold that held its chromosome out: one
@@ -232,7 +241,7 @@ about 1,100 GPU-h (`reports/step4_pilot.md`).
 | 1539998 | `04_vt_score.sbatch` (allelic-imbalance sites, 22,279 SNPs) | completed in 22 min on gn-2 |
 | 1539999 | `04_ai_test.sbatch Liver Liver_Immature_Female 4 pilot` | completed in 25 s |
 | 1540014, 1540015 | `04_ai_motif_baseline.sbatch` | completed; rerun with the paired McNemar test |
-| 1540016 | `04_vt_speed.sbatch Liver_Immature_Female 4 pilot` (batch 512, 2048, 8192) | submitted, waiting for a GPU |
+| 1540016 | `04_vt_speed.sbatch Liver_Immature_Female 4 pilot` (batch 512, 2048, 8192) | completed in 14 min 38 s on gn-2: 13.5-13.7 ms per SNP whatever the batch; scores identical |
 
 To get the GPUs for these jobs, the training array 1539942 was given a lower priority (`scontrol update Nice=1000`)
 and its task 4 (Liver_Mature_Female fold 3, 3 min in) was requeued.
