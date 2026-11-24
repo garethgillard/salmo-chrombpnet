@@ -86,6 +86,14 @@ tools:
   salmosnp_commit: 58267fe
   snpscore_venv: tools/snpscore-venv  # under paths.results: Python 3.13 (module Python/3.13.1-GCCcore-14.2.0) with snpscore 0.1.0 from salmosnp_src (duckdb 2.0.1, PyYAML 6.0.4)
   salmosnp_release: salmo-snp/data-2026-11-20/site/releases/2026-11-20  # under paths.results: the release folder snpscore reads
+  # DeepFARM (Nguyen DT et al., bioRxiv 2025, doi:10.1101/2025.02.21.639224), the baseline G asked for (2026-11-24).
+  # Its code has no licence file; it is only read here, and its scoring is reimplemented in scripts/deepfarm_score.py.
+  deepfarm: tools/deepfarm/DeepFARM  # under paths.results: github.com/datngu/DeepFARM at the commit below (a tarball; no git on compute nodes)
+  deepfarm_commit: c6f2a7d5eedc3b2775c895bd1acd948df5c42667
+  deepfarm_weights: tools/deepfarm/salmon_DanQ.h5  # under paths.results: the pretrained salmon DanQ model (TensorFlow 2.12 Keras)
+  deepfarm_weights_url: https://github.com/datngu/data/releases/download/v.0.0.4/salmon_DanQ.h5
+  deepfarm_eval: tools/deepfarm/salmon_DanQ_model_0.00005_eval.csv  # under paths.results: DeepFARM's reported test AUROC and AUPR per track (the published salmon model, learning rate 5e-5)
+  deepfarm_eval_url: https://raw.githubusercontent.com/datngu/DeepFARM_paper/3aed66956b77b80b044806e64e064305ba345b81/data/model_evals/salmon/DanQ_model_0.00005_eval.csv
 
 modules:
   samtools: SAMtools/1.18-GCC-12.3.0

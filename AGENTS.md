@@ -344,7 +344,8 @@ Notes on the table:
     - Its variant score is |P(ref) - P(alt)|.
     - It held out only chr25 (test) and chr21 (validation). So a fair comparison is on chr25 with our fold 2 (and
       chr21 with fold 3); it was trained on the other chromosomes.
-    - Not run yet.
+    - Compared 2026-11-24 (G: "Next we need to do a comparison to deepfarm"); see Status and
+      `reports/step4_deepfarm.md`.
 
 ## Plan
 
@@ -671,6 +672,14 @@ Details and job logs: `reports/step0_setup.md`.
   - **On CPU** (job 1541747, `scripts/04_vt_speed_cpu.sbatch`, AMD EPYC 9684X): 348, 237 and 179 ms per SNP on 4, 8
     and 16 cores (25, 17 and 13 times the GPU); the scores equal the GPU's. One SNP in all 27 conditions takes about
     6 s on 8 cores, and 1,000 SNPs about 1.8 h. For G's question on scoring users' own SNPs on demand.
+  - **DeepFARM comparison (2026-11-24, `reports/step4_deepfarm.md`): ChromBPNet is clearly better on the allele.**
+    - On chromosome 25, which both models held out, ChromBPNet predicts the more open allele at 79% of 56 significant
+      fish-sites; DeepFARM is at chance (48%; only ChromBPNet right 19, only DeepFARM 2, McNemar p = 0.0002).
+    - On fold 4's six chromosomes, where DeepFARM was trained: 69% against 61% (542 fish-sites, p = 0.008).
+    - DeepFARM separates caQTL leads better (AUC 0.69 against 0.51 for |logFC|), but its predicted openness alone,
+      with no allele, gives 0.66: region evidence, as in salmo-snp's chromatin layer.
+    - The full five-fold comparison (adds chromosome 21 and the active-allele quantile) is queued: job 1542267,
+      after the GPU scoring jobs 1542225-1542229.
 - Training array 1539942 runs at Nice 1000 (lower priority than other jobs of this project), so short GPU jobs go
   first. Reset with `scontrol update JobId=1539942 Nice=0` if wanted.
 - Next: G answers question 4 (asked 2026-11-24 with the GPU-hours: which variants, and all 5 folds or each SNP's
