@@ -731,10 +731,11 @@ Details and job logs: `reports/step0_setup.md`.
   - Background regions of the large models (2026-11-24 18:00-21:00): ChromBPNet's matching of 2 regions to every peak
     ran out of closed sequence. Ovary and Muscle failed at the 3-hour stop (1542670_4, 1542670_3), and that left the
     main wave DependencyNeverSatisfied. Liver and Testis finished, but with background GC unlike the peaks' (difference
-    0.11-0.13 and 0.04; Gill and Brain at most 0.006). Now Liver, Testis, Ovary and Muscle (`models.tsv`
-    `nonpeaks=sample`) match their background to 150,000 sampled peaks (`train.nonpeak_sample`), as the bias pool did;
-    every peak is still trained on. Rerun as array 1543863. Each main-wave task now waits only for its own model's
-    inputs, and Muscle is back at 64 GB. Brain fold 0 started at 21:00.
+    0.11-0.13 and 0.04; Gill and Brain at most 0.006). Now Liver, Testis and Ovary match their background to 150,000
+    sampled peaks and Muscle to 60,000 (`models.tsv` column `nonpeaks`), as the bias pool did; every peak is still
+    trained on. Rerun as arrays 1543863 (Liver, Testis, Ovary: difference 0.002-0.009) and 1543926 (Muscle: 150,000
+    still left 0.14-0.16). Each main-wave task now waits only for its own model's inputs, and Muscle is back at 64 GB.
+    Brain fold 0 started at 21:00.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
@@ -841,10 +842,11 @@ Technical choices, not biology. Details in `reports/step2_inputs.md`.
   - `<results>/folds/fold_<k>.test_classes.bed` labels the test sequence by Ss4R class, for the pilot.
 - **Background regions:** `chrombpnet prep nonpeaks` with its defaults (2:1 in training, 1:1 in test, seed 1234), per
   condition and fold, in `<results>/nonpeaks/<condition>/`.
-  - Merged models with `nonpeaks=sample` in `models.tsv` (Liver, Testis, Ovary, Muscle): matched to
-    `train.nonpeak_sample` (150,000) of their training peaks, still avoiding every peak. Matching all of them ran out of
-    closed sequence (`reports/step5_tissue_models.md`). A new model gets `sample` when the default fails or leaves its
-    GC difference well above the bias pool's (at most 0.006).
+  - Merged models with a number in `models.tsv`'s `nonpeaks` column (Liver, Testis, Ovary 150,000; Muscle 60,000):
+    matched to that many sampled training peaks, still avoiding every peak. Matching all of them ran out of closed
+    sequence of their GC content (`reports/step5_tissue_models.md`). A new model gets a number when the default fails or
+    leaves its GC difference well above the bias pool's (at most 0.006). Pick the largest sample that matches about as
+    closely; the report shows how to predict it from one fold's candidates.
 - **Cut-site bigwigs** (step 3): one per dataset, `<results>/bigwigs/<name>_unstranded.bw`, made once by
   `scripts/03_bigwig.sbatch` with ChromBPNet's own `reads_to_bigwig`.
   - The reads on chromosomes 1-29 are first written as a tagAlign with `chr` names on scratch: ChromBPNet drops reads

@@ -12,10 +12,10 @@
 #   3. its training peaks, <results>/peaks/<model>.narrowPeak: the same filter as every condition's (lib.sh
 #      training_peaks: chromosomes 1-29 renamed chr1-chr29, peaks within 1,057 bp of the blacklist dropped);
 #   4. its GC-matched background regions for each fold, <results>/nonpeaks/<model>/ (scripts/02_nonpeaks.sbatch).
-#      Models with nonpeaks=sample in models.tsv: matched to train.nonpeak_sample of the training peaks
+#      Models with a number in models.tsv's nonpeaks column: matched to that many of the training peaks
 #      (peaks_matched.narrowPeak, sampled with bias.seed), avoiding all the model's MACS2 peaks and the blacklist
 #      (exclude.bed), as the bias pool (scripts/03_pool_peaks.sbatch): two regions for each of their peaks need more
-#      closed sequence than the genome has. Every training peak is still trained on.
+#      closed sequence of their GC content than the genome has. Every training peak is still trained on.
 # Steps 1 and 2 run side by side. Resumable: finished outputs are kept.
 # Submit: scripts/submit.sh --array=1-6 scripts/05_model_inputs.sbatch
 set -euo pipefail
@@ -69,11 +69,15 @@ fi
 
 # 4. background regions, every fold
 np=$RESULTS/nonpeaks/$model
-mode=$(awk -F'\t' -v m="$model" 'NR == 1 { for (j = 1; j <= NF; j++) f[$j] = j; next }
-                                 $1 == m && ("nonpeaks" in f) { print $f["nonpeaks"] }' "$models")
-if [ "$mode" = sample ]; then
+match=$(awk -F'\t' -v m="$model" 'NR == 1 { for (j = 1; j <= NF; j++) f[$j] = j; next }
+                                  $1 == m && ("nonpeaks" in f) { print $f["nonpeaks"] }' "$models")
+case $match in *[!0-9]*) echo "models.tsv nonpeaks of $model must be a number of peaks, or empty" >&2; exit 1 ;; esac
+if [ -n "$match" ]; then
+  n_all=$(wc -l < "$peaks")
+  n=$(( match < n_all ? match : n_all ))
   mkdir -p "$np"
-  if [ ! -s "$np/peaks_matched.narrowPeak" ]; then
+  if [ ! -s "$np/peaks_matched.narrowPeak" ] || [ "$(wc -l < "$np/peaks_matched.narrowPeak")" != "$n" ]; then
+    rm -f "$np"/fold_*   # background matched to another sample
     in_image python -c '
 import sys
 import numpy as np
@@ -81,7 +85,7 @@ lines = open(sys.argv[1]).read().splitlines()
 n = min(int(sys.argv[2]), len(lines))
 keep = np.sort(np.random.RandomState(int(sys.argv[3])).choice(len(lines), n, replace=False))
 sys.stdout.write("\n".join(lines[i] for i in keep) + "\n")
-' "$peaks" "$(cfg train.nonpeak_sample)" "$(cfg bias.seed)" > "$np/peaks_matched.narrowPeak.part"
+' "$peaks" "$n" "$(cfg bias.seed)" > "$np/peaks_matched.narrowPeak.part"
     mv "$np/peaks_matched.narrowPeak.part" "$np/peaks_matched.narrowPeak"
   fi
   # the blacklist and all the model's MACS2 peaks on chr1-29 (ChromBPNet's bedtools calls need chrom.sizes names)

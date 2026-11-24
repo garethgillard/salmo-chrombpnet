@@ -1,10 +1,10 @@
 model	dataset	members	note	train_mem_gb	nonpeaks
 Gill	BodyMap_gill_2026	Gill_Immature_Female,Gill_Immature_Male,Gill_Mature_Male	the 2026 gill libraries, their QC-passing replicates; first (G, 2026-11-24: "gill especially")		
-Liver	BodyMap	Liver_Immature_Female,Liver_Immature_Male,Liver_Mature_Female,Liver_Mature_Male	one model per tissue (G, 2026-11-24): the tissue's conditions merged		sample
+Liver	BodyMap	Liver_Immature_Female,Liver_Immature_Male,Liver_Mature_Female,Liver_Mature_Male	one model per tissue (G, 2026-11-24): the tissue's conditions merged		150000
 Brain	BodyMap	Brain_Immature_Female,Brain_Immature_Male,Brain_Mature_Female,Brain_Mature_Male	one model per tissue		
-Testis	BodyMap	Gonad_Immature_Male,Gonad_Mature_Male	gonads split by sex (G, 2026-11-24)		sample
-Ovary	BodyMap	Gonad_Immature_Female,Gonad_Mature_Female	gonads split by sex		sample
-Muscle	BodyMap	Muscle_Immature_Female,Muscle_Immature_Male,Muscle_Mature_Female,Muscle_Mature_Male	one model per tissue; 624,196 training peaks, about 70 GB to train		sample
+Testis	BodyMap	Gonad_Immature_Male,Gonad_Mature_Male	gonads split by sex (G, 2026-11-24)		150000
+Ovary	BodyMap	Gonad_Immature_Female,Gonad_Mature_Female	gonads split by sex		150000
+Muscle	BodyMap	Muscle_Immature_Female,Muscle_Immature_Male,Muscle_Mature_Female,Muscle_Mature_Male	one model per tissue; 624,196 training peaks, about 70 GB to train		60000
 HeadKidney_invivo_pbs	ImmunoMap	HeadKidney_invivo_pbs	in vivo treatments kept separate (G, 2026-11-24)		
 HeadKidney_invivo_polyIC	ImmunoMap	HeadKidney_invivo_polyIC	in vivo treatments kept separate		
 HeadKidney_invivo_vibrio	ImmunoMap	HeadKidney_invivo_vibrio	in vivo treatments kept separate		
