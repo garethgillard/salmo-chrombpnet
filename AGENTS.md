@@ -158,7 +158,18 @@ Not part of this work:
     queued jobs and this project's short jobs take freed GPUs first;
   - Gill trains first (its own wave), then the rest of BodyMap, then ImmunoMap, DevMap last;
   - each model is scored, tested and packaged as soon as its five folds finish (`scripts/06_bench_submit.sh`,
-    `07_release.sbatch`). Publishing outside Orion waits for G's go-ahead and the licence (question 1).
+    `07_release.sbatch`). Publishing outside Orion waits for G's go-ahead.
+- **Licence of the released models** (G, 2026-11-24: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0,
+  copyright NMBU, with salmo-snp's Required Notice (`LICENSE_MODELS`, a copy of salmo-snp's LICENSE, goes into every
+  release folder as LICENSE). Free for noncommercial use; commercial use (e.g. breeding companies) needs NMBU's
+  permission, as for salmo-snp. The model cards say so.
+- **Serving the data products** (G, 2026-11-24: "the data produce we'll serve by uploading to the salmobase server
+  datafiles location"): models, score tables and tracks go to the salmobase server's datafiles, by
+  `scripts/08_salmobase_sync.sh` (proposed place: `datasets/Aqua-Faang/chrombpnet/<version>/<model>/`, next to
+  chromatin_states and robust_ATAC_peaks; G to confirm with the first upload).
+  - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task.
+  - rsync -rlt --chmod=D755,F644, never --delete; staged in the salmobase share on Orion; the server's copy checked
+    against each release's SHA256SUMS.
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -176,8 +187,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 1. **Repository.** Recommended: `garethgillard/salmo-chrombpnet`, private until the results are checked. Later, the
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
-   - The salmo-snp integration (Decided, 2026-11-24) gives users the trained models, so the licence must cover them
-     too. Under PolyForm Noncommercial, companies would need a separate licence for commercial use, as for salmo-snp.
+   - The models' licence is answered (G, 2026-11-24): PolyForm Noncommercial 1.0.0, NMBU, as salmo-snp (Decided).
+     Still open: the repository's own visibility and licence when it goes public (recommended: the same).
 2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
 3. **Gill.** Answered (G, 2026-11-23, "Start the pilot" on this recommendation): train the 2026 gill libraries,
    flag them as weaker data, and drop a gill model that fails QC.
@@ -216,8 +227,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
       confidential lists stay on the user's computer.
     - **Track:** all 14 models (roughly 300 GPU-h; recompute once the merged models' peak counts are known), unless G
       names a subset.
-    - **Hosting:** the large files in a versioned release folder on salmobase (with sha256), optionally archived on
-      Zenodo for a DOI (hand-back item 11).
+    - **Hosting:** answered (G, 2026-11-24): the salmobase server's datafiles; see Decided, "Serving the data
+      products".
 
 ## Biology decisions belong to G
 
@@ -430,7 +441,7 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
    - Each model is benchmarked and packaged as soon as its five folds finish (G, 2026-11-24: "publish the models as
      we go in steps"): `scripts/07_release.sbatch` writes `<results>/release/<release.version>/<model>/` (the five
      fold models, training peaks, per-fold QC, TF-MoDISco summary, benchmark tables, MODEL_CARD.md, SHA256SUMS).
-     Publishing it outside Orion waits for G's go-ahead and the licence (question 1).
+     Licence: PolyForm Noncommercial 1.0.0, NMBU (Decided). Publishing outside Orion waits for G's go-ahead.
 7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-11, and question
    10), after the full scoring:
    - export the bias-free models to ONNX and check that their scores equal variant-scorer's;
@@ -513,7 +524,7 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
        label: ChromBPNet
        description: predicted effect of the alt allele on ATAC accessibility, largest |logFC| over the 27 AQUA-FAANG conditions (mean of 5 folds); scored set = ...
        citation: ...
-       licence: ...
+       licence: PolyForm Noncommercial 1.0.0, NMBU (the models; G, 2026-11-24)
    ```
    ROADMAP I15 also names `model`, `version` and `scored_set`; put them in the description if the build doesn't
    read them yet.
@@ -577,8 +588,9 @@ Items 6-11 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
     - A new model joins the benchmark if its individuals are genotyped.
 11. **Where the files live.** Recommended:
     - Code, reports, metrics, the benchmark sets and the test SNPs in this repository.
-    - The large files (models 1.8 GB, score tables, tracks) in a versioned release folder on salmobase with sha256
-      checksums, as salmo-snp's releases are, and optionally archived on Zenodo for a DOI. Question 10.
+    - The large files (models about 7 GB with both model files per fold, score tables, tracks) on the salmobase
+      server's datafiles, in versioned release folders with sha256 checksums (G, 2026-11-24; Decided, "Serving
+      the data products").
 
 ## Rules for this repository
 
@@ -792,7 +804,9 @@ Details and job logs: `reports/step0_setup.md`.
   1. Gill's five folds finish around 03:00-04:00 on 2026-11-25; its scoring, tests and release follow by
      themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained model is ready");
   2. then each model as it finishes; the cross-model tables update after each;
-  3. publishing outside Orion waits for G's go-ahead and the licence (question 1);
+  3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
+     to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
+     G confirms the folder with the first upload);
   4. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 

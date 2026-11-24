@@ -8,8 +8,9 @@
 #   - folds/fold_<k>/chrombpnet_nobias.h5 and chrombpnet.h5 (copies; the pilot's linked folds are copied too);
 #   - training_peaks.narrowPeak.gz; qc.tsv (per fold); motifs_fold4.txt (TF-MoDISco summary, scripts/model_qc_table.py);
 #   - benchmark/ (the model's scripts/bench_model.py results, when it has them);
+#   - LICENSE: PolyForm Noncommercial 1.0.0 with NMBU's Required Notice, as salmo-snp (LICENSE_MODELS; G, 2026-11-24);
 #   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
-# Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead and the licence (question 1).
+# Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead.
 # Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>] scripts/07_release.sbatch <model>
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
@@ -25,6 +26,7 @@ for k in 0 1 2 3 4; do
   cp -L "$src/fold_$k/models/chrombpnet_nobias.h5" "$src/fold_$k/models/chrombpnet.h5" "$rel.part/folds/fold_$k/"
 done
 gzip -c "$RESULTS/peaks/$model.narrowPeak" > "$rel.part/training_peaks.narrowPeak.gz"
+cp "$REPO/LICENSE_MODELS" "$rel.part/LICENSE"
 bench=$RESULTS/$(cfg benchmark.dir)/results/$model
 if [ -s "$bench/summary.tsv" ]; then
   mkdir -p "$rel.part/benchmark"

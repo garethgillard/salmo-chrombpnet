@@ -127,3 +127,19 @@ merged-against-per-condition check.
 | 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
 | 1543308 | `06_bench_cross.sbatch` (test) | completed |
 | 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training |
+
+## Licence and serving (G, 2026-11-24)
+
+- Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
+  Notice. `LICENSE_MODELS` is a byte-identical copy of salmo-snp's LICENSE; `07_release.sbatch` puts it in every release
+  folder as LICENSE, and the model card states the terms (commercial use needs NMBU's permission, as for salmo-snp).
+- Serving (G: "the data produce we'll serve by uploading to the salmobase server datafiles location"):
+  `scripts/08_salmobase_sync.sh` uploads release folders to the salmobase server's datafiles, one model at a time.
+  - It checks each release against its SHA256SUMS. `MODE=dry` (the default) shows what would be sent;
+    `MODE=run` stages the release in the salmobase share on Orion, sends it with `rsync -rlt --chmod=D755,F644` (never
+    `--delete`), and checks the server's copy against SHA256SUMS.
+  - It runs on a login node (compute nodes can't reach the servers), as a background task, and only with G's go-ahead
+    per upload.
+  - Proposed place: `datafiles/datasets/Aqua-Faang/chrombpnet/v1/<model>/`, next to chromatin_states and
+    robust_ATAC_peaks (config.yaml `release.salmobase_dir`); G confirms it with the first upload. The server had
+    1.2 TB free on 2026-11-24; the 14 models need about 7 GB.

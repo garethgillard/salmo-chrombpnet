@@ -63,7 +63,10 @@ train:  # step 5, the full run: scripts/05_tasks.sh and scripts/05_train.sbatch 
   reuse_pilot: pilot  # fold 4 models of this run are used as they are (same inputs, settings and image), linked, not retrained
 
 release:  # step 7 (G, 2026-11-24: "publish the models as we go in steps"): scripts/07_release.sbatch
-  version: v1  # <results>/release/<version>/<model>/; nothing is published outside Orion before G's go-ahead and the licence
+  version: v1  # <results>/release/<version>/<model>/; licence PolyForm Noncommercial 1.0.0, NMBU (LICENSE_MODELS; G, 2026-11-24)
+  salmobase_host: salmobase  # ~/.ssh/config alias of the production server (test: test.salmobase); scripts/08_salmobase_sync.sh
+  salmobase_share: /mnt/project/ELIXIR/salmobase/datafiles  # the Orion copy of the server's datafiles
+  salmobase_dir: datasets/Aqua-Faang/chrombpnet  # where releases go, next to chromatin_states and robust_ATAC_peaks (proposed; G to confirm with the first upload)
 
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)

@@ -99,7 +99,11 @@ lines += ["## Use", "",
           "-m folds/fold_<k>/chrombpnet_nobias.h5 -p training_peaks.narrowPeak.gz -o <out> --no_hdf5 -n 0 --merge`",
           "(both strands averaged; logFC = log2 of predicted counts, alt over ref).", "",
           "## Licence and citation", "",
-          "- Licence: not set yet (AGENTS.md question 1). Do not redistribute before it is.",
+          "- Copyright Norwegian University of Life Sciences (NMBU). [PolyForm Noncommercial 1.0.0](LICENSE), as "
+          "salmo-snp: free for research, teaching and other noncommercial use, including by universities, public "
+          "research institutes and government bodies. Commercial use (for example by breeding companies) needs NMBU's "
+          "permission; contact Gareth Gillard. Keep the LICENSE file, with its `Required Notice:` line, with any copy.",
+          "- The models were trained on AQUA-FAANG ATAC-seq data (ENA, open data); the data keep their own terms.",
           "- Cite ChromBPNet (Pampari A et al., bioRxiv 2024, doi:10.1101/2024.12.25.630221), AQUA-FAANG and this "
           "repository."]
 print("\n".join(lines))
