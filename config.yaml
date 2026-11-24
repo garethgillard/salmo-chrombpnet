@@ -62,6 +62,12 @@ train:  # step 5, the full run: scripts/05_tasks.sh and scripts/05_train.sbatch 
   max_running: 8  # array tasks on GPUs at once, leaving GPUs to other users (change: scontrol update JobId=<array> ArrayTaskThrottle=<n>)
   reuse_pilot: pilot  # fold 4 models of this run are used as they are (same inputs, settings and image), linked, not retrained
 
+benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
+  dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)
+  eqtl_commit: 0ecaccd14836ac25f35c78e520fda3e5d97e9b5c  # github.com/celiand/eQTL_WGD_salmo (Synchrosmolt gill eQTLs; no licence: internal test)
+  eqtl_pip_likely: 0.9  # fine-mapped SNPs at least this probable are "likely causal" (the usual high-confidence cut)
+  eqtl_pip_unlikely: 0.01  # and below this "unlikely", in the same genes
+
 allelic_imbalance:  # step 4 variant tests, in the 12 BodyMap fish (G, 2026-11-24: the recommended settings)
   dir: allelic_imbalance  # under paths.results
   vcf: variants/12_samples_genotype_filtered_on_504.vcf.gz  # under paths.results: the 12 fish's imputed genotypes (variants.fish12_url; sha256 in .sha256)

@@ -119,6 +119,27 @@ ChromBPNet's own metrics exactly. `qc/leakage.tsv` has every row, also for backg
   condition and fold (`qc/leakage.tsv`) shows whether the DevMap models share it. If they do, their held-out metrics
   get a note, or their LORe partners are held out in a rerun (G to decide).
 
+## TF-MoDISco on 30,000 test peaks (jobs 1539661-1539667, written up 2026-11-24)
+
+Contribution scores of the final bias-free models on 30,000 test peaks (all test chromosomes), TF-MoDISco with
+ChromBPNet's settings, and TOMTOM against ChromBPNet's motif database (`scripts/model_qc_table.py`; q-values in
+brackets). The ten largest motifs of each model, by seqlets:
+
+| Model | Motifs (seqlets) | Expected regulators found | Also | Seqlets in motifs best matching Tn5 |
+|---|---|---|---|---|
+| Liver_Immature_Female | 59 (33,811) | **HNF4A** (2e-7), **FOXA2** (4e-10), **HNF1B** (2e-11), FOXM1/FOXA (8e-6), NFI (2e-5) | CTCF (9e-14), SP/KLF (2e-6), NF-Y (0.007), ATF/CREB (0.03) | 2% |
+| HeadKidney_invivo_pbs | 64 (35,364) | **ETS** (ETV4/ELF3, 9e-4; FEV, 7e-5), **CEBPB** (6e-4) | CTCF (5e-12), SP1 (1e-7), NF-Y (5e-5) | 1% |
+| Gill_Immature_Male | 37 (23,215) | **ETS** (ELK1, 0.003; ETV4/EHF, 0.02), ATF (0.04) | CTCF (3e-11), NF-Y (1e-4), SP/KLF (2e-4), E2F/SP (0.01) | 0% |
+| MidGastrulation | 47 (21,834) | **SOX2** (0.008), AP-1 (6e-4), NRF1 (3e-6) | CTCF (6e-12), CTCFL (3e-5), SP1 (8e-4), NF-Y (4e-5), ETS (0.001) | 0% |
+
+- These confirm the quick-QC motifs (1,000 peaks) with the full peak set, and add NFI and FOXM1 in liver, CEBPB in head
+  kidney and SOX2 in MidGastrulation.
+- Some large motifs have no good database match (the head kidney's largest, 5,415 seqlets, q = 1; one in gill and one in
+  MidGastrulation). They may be salmon or teleost motifs missing from the mostly mammalian database. They are worth a
+  look in the full run's motif QC.
+- Tn5 is essentially absent from the bias-free models (0-2% of seqlets, in weak motifs whose Tn5 match is not
+  significant).
+
 ## Cost of the full run (training)
 
 - Training time fits about 7.5 s per 1,000 training peaks per epoch on one RTX 8000. This is within 5% of all four
@@ -143,8 +164,8 @@ ChromBPNet's own metrics exactly. `qc/leakage.tsv` has every row, also for backg
 | 1538221-1538224 | `04_train.sbatch <condition> 4 pilot` | completed (early stop, 5 epochs without improvement): gill 15 epochs, best 10, 2 h 39 min; MidGastrulation 24, best 19, 4 h 33 min; liver 26, best 21, 9 h 06 min; head kidney 30, best 25, 9 h 39 min |
 | 1538236, 1538237 | `04_quick_qc.sbatch` MidGastrulation, Gill_Immature_Male (1,000 peaks, 4,000 regions) | completed in 13 min |
 | 1538240, 1538241 | `04_quick_qc.sbatch` Liver_Immature_Female, HeadKidney_invivo_pbs | completed in 18 and 16 min |
-| 1539660, 1539662, 1539664, 1539666 | `04_full_qc.sbatch <condition> 4 pilot` (liver, head kidney, gill, MidGastrulation): test metrics, Tn5 footprints in all test background regions, contribution scores on 30,000 peaks | submitted 2026-11-23 21:50 |
-| 1539661, 1539663, 1539665, 1539667 | `04_modisco.sbatch <qc folder>` (CPU, after each full QC) | submitted, waiting on the full QC |
+| 1539660, 1539662, 1539664, 1539666 | `04_full_qc.sbatch <condition> 4 pilot` (liver, head kidney, gill, MidGastrulation): test metrics, Tn5 footprints in all test background regions, contribution scores on 30,000 peaks | completed |
+| 1539661, 1539663, 1539665, 1539667 | `04_modisco.sbatch <qc folder>` (CPU, after each full QC) | completed in 3 h 14 min, 2 h 52 min, 1 h 27 min and 1 h 19 min |
 | 1539842, 1539843 | `04_leakage.sbatch` liver, head kidney | completed in 36 s, but a summit in two overlapping homeologous blocks was left unassigned (about 5% of regions); fixed in `leakage_metrics.py` and rerun |
 | 1539846, 1539847 | `04_leakage.sbatch` liver, head kidney (rerun) | completed in 35 s |
 | 1539844, 1539845 | `04_leakage.sbatch` gill, MidGastrulation (after their full QC) | submitted |

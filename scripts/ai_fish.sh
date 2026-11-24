@@ -15,9 +15,11 @@ awk -F'\t' -v t="$tissue" '
   file == 1 && FNR == 1 { for (i = 1; i <= NF; i++) c[$i] = i; next }
   file == 1 { bams[$c["condition"]] = $c["bams"]; next }
   FNR == 1 { next }
-  index($1, t "_") == 1 && $2 == "BodyMap" {
-    n = split($5, reps, ","); split($6, words, " "); split(words[2], fish, ",")
-    if (words[1] != "fish" || length(fish) != n) { print "no fish list for " $1 > "/dev/stderr"; exit 1 }
+  index($1, t "_") == 1 && index($2, "BodyMap") == 1 {   # BodyMap, and the 2026 gill libraries (BodyMap_gill_2026)
+    n = split($5, reps, ",")
+    if (!match($6, /fish [A-Za-z0-9,]+/)) { print "no fish list for " $1 > "/dev/stderr"; exit 1 }
+    split(substr($6, RSTART + 5, RLENGTH - 5), fish, ",")
+    if (length(fish) != n) { print "fish and replicates differ in number for " $1 > "/dev/stderr"; exit 1 }
     m = split(bams[$1], b, ",")
     for (i = 1; i <= n; i++) {
       bam = ""

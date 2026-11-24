@@ -146,6 +146,11 @@ Not part of this work:
     bigwigs, and MACS2 calls the peaks on all their BAMs at once with nf-core's command
     (`scripts/05_model_inputs.sbatch`).
 - **No DeepFARM retraining** (G, 2026-11-24): DeepFARM is compared only as published, on the chromosomes it held out.
+- **Assembly: Ssal_v3.1** (G, 2026-11-24: "Continue with v3.1, as all our other data for testing is to that genome").
+  - The models transfer to fSalSal1 (AQUA-FAANG's remap, published 2026-11-23) by sequence: cut the windows from
+    fSalSal1. Coordinates, peaks, tracks and score tables are redone, and alleles are swapped where fSalSal1's base
+    is v3.1's alt.
+  - An fSalSal1-trained model only if a later one-model check shows a gain.
 - **Stop before scoring the public SNPs** (G, 2026-11-24): G will add to the SNP set first.
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
@@ -732,14 +737,28 @@ Details and job logs: `reports/step0_setup.md`.
       with no allele, gives 0.66: region evidence, as in salmo-snp's chromatin layer.
     - The five-fold Liver_Mature_Female comparison was cancelled with the per-condition run (folds 0-2 were scored).
       It is redone with the tissue models in the benchmark (Evaluation, "Benchmark and QC plan", item 7).
-- Next:
-  - when the merged models' inputs are done (array 1542670), check their peak counts and bigwig totals; training
-    then starts by itself;
-  - as models finish, in the training order: the model QC table, then the benchmark and QC plan (Evaluation), after
-    G's OK on it;
-  - write up the pilot's 30,000-peak TF-MoDISco results (jobs 1539661-1539667 finished) in `reports/step4_pilot.md`;
-  - stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
-    integration (Plan step 7; ask question 10 first).
+- **Benchmark preparation started 2026-11-24 ~14:50** (G: "Decide the next steps and what can be run in parallel";
+  `reports/step6_benchmark.md`). Running in parallel with the training:
+  - allele counts and mapping checks in the 12 fish for Brain, Gonad, Muscle and Gill (Liver was done in step 4):
+    counts arrays 1542815, 1542817, 1542819, 1542821, mapping checks 1542816, 1542818, 1542820, 1542822;
+  - caQTL sets for Liver, Brain, Gonad and Muscle in `<results>/benchmark/caqtl/` (job 1542827): 291, 469, 208 and
+    125 leads with 10 matched controls each, and the 100,000-SNP background;
+  - the Synchrosmolt gill eQTL sets in `<results>/benchmark/eqtl_synchrosmolt/` (job 1542848);
+  - Liver_Mature_Female fold 4 scores of the liver test SNPs, for the merged-against-per-condition check (job
+    1542826, on a GPU that the waiting training array left free).
+  - The training array 1542671 runs at Nice 1000, so the short benchmark GPU jobs go first.
+- Next, in this order (the training order):
+  1. when the merged models' inputs are done (array 1542670), check the last three (Liver, Brain, Muscle);
+     training then starts by itself (about 3.5 days);
+  2. when the benchmark sets are done: DeepFARM's scores for all their SNPs (CPU, minutes), and each model's SNP lists
+     by fold (its tissue's allele-imbalance sites, caQTL set and background; Gill also the eQTL sets);
+  3. write the benchmark runner: score a model's SNPs with its held-out folds (GPU), then its tests (allelic
+     imbalance, caQTL within peaks, eQTL for gill, DeepFARM on chromosomes 21 and 25, region-only controls, fold
+     agreement) and its row of the model QC table;
+  4. as each model's five folds finish, run it: Liver first (also merged against per-condition), then Brain, Muscle,
+     Ovary, Testis, Gill; head kidney and DevMap get model QC only;
+  5. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
+     integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
 
