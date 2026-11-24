@@ -1,0 +1,5 @@
+set	sites	share_of_public_sites
+all public sites	7572808	1
+within 0 bp of a peak of any condition	1137283	0.1502
+within 500 bp of a peak of any condition	3193980	0.4218
+within 1000 bp of a peak of any condition	4368857	0.5769
