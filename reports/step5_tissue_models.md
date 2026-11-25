@@ -283,7 +283,7 @@ Ss4R leakage: counts r in test peaks, minus that of test peaks with no partner i
   held-out scoring (1543214) runs until about 02:37, and then job 1544872 raises the main wave's limit to 4.
 - Fold 1 had 20 epochs at 02:04, best at 16, so it stops after epoch 21 at the earliest (about 02:35), then about
   35 min of QC and 35 min of held-out scoring.
-- So Gill's release (1543226, after its tests 1543224 and TF-MoDISco 1543177) comes about 04:40-06:30 at the
+- So Gill's release (1543226, after its tests 1543224 and TF-MoDISco 1543177) comes about 04:30-06:30 at the
   earliest. The earlier estimate (03:00-04:00) left out fold 4's contribution scores and TF-MoDISco.
 - Training-set check: ChromBPNet's hyperparameter step reads the peaks on the training and validation chromosomes
   only (fold 3: 168,005 peaks; its test chromosomes' 44,428 are read separately for the test metrics).
