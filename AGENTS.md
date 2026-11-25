@@ -822,7 +822,8 @@ Details and job logs: `reports/step0_setup.md`.
     allelic-imbalance counts are reproduced exactly; direction agreement 66.9% over its four folds.
 - Next:
   1. Gill's release comes about 04:40-06:30 on 2026-11-25 at the earliest (after fold 4's TF-MoDISco); its scoring,
-     tests and release follow by themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained model is ready");
+     tests and release follow by themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained
+     model is ready");
   2. then each model as it finishes; the cross-model tables update after each;
   3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
