@@ -197,7 +197,7 @@ models as we go in steps."
 | 1543863 | `05_model_inputs.sbatch` (array 2, 4, 5, 6: Liver, Testis, Ovary, Muscle), background matched to 150,000 peaks, GPU-node CPUs, 32 GB | Liver, Testis, Ovary completed 21:06-21:07; Muscle (_6) cancelled 21:12 after 3 folds (difference 0.14-0.16) |
 | 1543926 | `05_model_inputs.sbatch` (array 6: Muscle), background matched to 60,000 peaks | completed 21:16 (4 min); no background region overlaps a training peak |
 | 1543176 | `05_train.sbatch`, wave gill (5 tasks) | completed 2026-11-25 03:07, about 28 min per epoch (fold 1 31 min). Stopped early (5 epochs without improvement): **fold 2** (task 3, job 1543192) after 14 epochs, model at 22:23, QC done 22:56; **fold 4** (task 5, job 1543176) after 18, model at 23:54, QC with contribution scores done 03:05; **fold 3** (task 4, job 1543193) after 18, model at 00:17, QC done 00:53 (sections below); **fold 0** (task 1, job 1543190) after 21, model at 01:27, QC done 02:01; **fold 1** (task 2, job 1543191) after 21, model at 02:33, QC done 03:07 |
-| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37; limit 3 from 01:28 (job 1544874), and Liver fold 1 (task 2, job 1543865) running from 01:28 on gn-3; limit 4 from 02:36 (job 1544872), and Liver fold 3 (task 4, job 1543867) running from 02:36 on gn-0 (SLURM took it before task 3); limit 6 from 03:07 (job 1543201, gill ended), and Liver folds 2 and 4 (tasks 3 and 5, jobs 1543866 and 1543868) running from 03:07 on gn-1. Brain fold 0 (task 6, job 1543879) completed 11:04 (training 21:00-10:18, QC 45 min), and Brain fold 1 (task 7, job 1543880) started at once on gn-2. Liver fold 3 (task 4, job 1543867) completed 18:03 (training 02:36-17:34, QC 28 min), and Brain fold 2 (task 8, job 1543881) started at once on gn-0. From 18:10 the queued tasks exclude gn-2 (sharing a node; main-wave section). Liver fold 2 (task 3, job 1543866) completed 20:08 (training 03:07-19:40, QC 26 min), and Brain fold 3 (task 9, job 1543882) started at once on gn-1. Liver fold 0 (task 1, job 1543864) completed 20:15 (training 23:37-19:45, QC 29 min), and Brain fold 4 (task 10, job 1543883) started at once on gn-0 |
+| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37; limit 3 from 01:28 (job 1544874), and Liver fold 1 (task 2, job 1543865) running from 01:28 on gn-3; limit 4 from 02:36 (job 1544872), and Liver fold 3 (task 4, job 1543867) running from 02:36 on gn-0 (SLURM took it before task 3); limit 6 from 03:07 (job 1543201, gill ended), and Liver folds 2 and 4 (tasks 3 and 5, jobs 1543866 and 1543868) running from 03:07 on gn-1. Brain fold 0 (task 6, job 1543879) completed 11:04 (training 21:00-10:18, QC 45 min), and Brain fold 1 (task 7, job 1543880) started at once on gn-2. Liver fold 3 (task 4, job 1543867) completed 18:03 (training 02:36-17:34, QC 28 min), and Brain fold 2 (task 8, job 1543881) started at once on gn-0. From 18:10 the queued tasks exclude gn-2 (sharing a node; main-wave section). Liver fold 2 (task 3, job 1543866) completed 20:08 (training 03:07-19:40, QC 26 min), and Brain fold 3 (task 9, job 1543882) started at once on gn-1. Liver fold 0 (task 1, job 1543864) completed 20:15 (training 23:37-19:45, QC 29 min), and Brain fold 4 (task 10, job 1543883) started at once on gn-0. Brain fold 1 (task 7, job 1543880) completed 20:27 (training 11:04-19:45, QC 41 min); Testis fold 0 (task 11) waits for a GPU outside gn-2 |
 | 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | completed 03:07: at most 6 tasks at once |
 | 1543177, 1543184-1543189, 1543194-1543198 | `04_modisco.sbatch` for each model's fold 4 (1543190-1543193 are not among them: they are gill's array tasks 1-4) | Gill's (1543177) completed 04:17 (1 h 12 min; its motifs in `reports/step6_benchmark.md`, Gill's release); the others queued behind their tasks |
 
@@ -316,6 +316,7 @@ Brain folds 1-4 start as GPUs free up (tasks 7-10).
 | Liver 3 | 3, 13, 16, 19, 21, 28 | 18 (13) | 17:34; 18:03 | 81,924 | 0.651 (0.584) | 0.463 | 0.134 / 0.486 | 0.001 |
 | Liver 2 | 2, 10, 14, 18, 25, 27 | 20 (15) | 19:40; 20:08 | 76,526 | 0.634 (0.590) | 0.461 | 0.164 / 0.486 | 0.001 |
 | Liver 0 | 1, 4, 8, 20, 22, 24 | 24 (19) | 19:45; 20:15 | 83,587 | 0.655 (0.602) | 0.460 | 0.109 / 0.489 | 0.001 |
+| Brain 1 | 5, 7, 9, 12, 23 | 14 (9) | 19:45; 20:27 | 52,408 | 0.637 (0.593) | 0.389 | 0.070 / 0.475 | 0.002 |
 
 Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is not in training (95% CI):
 
@@ -325,6 +326,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
 | Liver 3 | +0.005 (-0.016 to 0.026; 5,162 peaks) | +0.013 (0.002 to 0.025) | -0.002 (-0.026 to 0.019) |
 | Liver 2 | -0.007 (-0.023 to 0.010; 11,936 peaks) | +0.016 (0.003 to 0.028) | +0.028 (0.005 to 0.052) |
 | Liver 0 | -0.056 (-0.111 to -0.010; 1,262 peaks) | +0.003 (-0.008 to 0.013) | -0.010 (-0.032 to 0.013) |
+| Brain 1 | -0.002 (-0.026 to 0.023; 3,899 peaks) | +0.014 (0.002 to 0.026) | +0.017 (-0.013 to 0.046) |
 
 - **Brain fold 0** (job 1543879, gn-2) trained 21:00-10:18: it stopped after 22 epochs (best 17) and passed QC by
   11:04.
@@ -353,14 +355,19 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
     (0.001).
   - No sign of leakage: LORe peaks with their partner in training score lower, not higher (-0.056, 1,262 peaks), and
     peaks in no homeologous block -0.010.
-- **Running, as of 20:20** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from" assumes no further
+- **Brain fold 1** (job 1543880, gn-2) trained 11:04-19:45: it stopped after 14 epochs (best 9), and its QC took 41
+  min (done 20:27).
+  - Counts r 0.637 in its test peaks (bias model alone 0.070); profile JSD 0.389 (bias model 0.475); Tn5 corrected
+    (0.002).
+  - Stopping sooner did not leave it worse: fold 0 scored 0.651 and 0.387 after 22 epochs.
+  - No sign of leakage: LORe peaks with their partner in training score -0.002 (CI includes 0, 3,899 peaks).
+- **Running, as of 20:35** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from" assumes no further
   gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
   | Liver 1 | 2, 1543865, gn-3 | 01:28 | 21 (20) | 54 | can stop from 23:47 |
   | Liver 4 | 5, 1543868, gn-1 | 03:07 | 19 (16) | 52 | can stop from 21:29 |
-  | Brain 1 | 7, 1543880, gn-2 | 11:04 | 14 (9) | 38 | stopped 19:45; QC running |
   | Brain 2 | 8, 1543881, gn-0 | 18:03 | 3 (3) | 40 | still improving fast |
   | Brain 3 | 9, 1543882, gn-1 | 20:08 | 0 | - | starting |
   | Brain 4 | 10, 1543883, gn-0 | 20:15 | 0 | - | starting |
@@ -369,10 +376,17 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
     since it also computes contribution scores (Gill fold 4: 3 h 10 min), so Liver fold 4 ends no earlier than about
     00:40.
   - Brain fold 1 stopped after 14 epochs (best 9), much sooner than fold 0 (22).
-- **Sharing the GPUs (18:10).** Another user's job needs a whole GPU node (3 GPUs and 32 CPUs). It had waited since
-  15:13, because our 6 training tasks were spread over all four nodes (at 18:05 with 2 scoring jobs: 8 of the 12
-  GPUs).
-  - gn-2 holds only Brain fold 1. So all 101 of our queued GPU jobs (training tasks 9-63 and the scoring jobs) now
-    exclude it (`scontrol update jobid=<id> ExcNodeList=gn-2`), so that it can go to that job when Brain fold 1 ends.
-  - Nothing was cancelled, and the start order is unchanged.
-  - Once that job has started (or is gone), lift the exclusion: `ExcNodeList=` with nothing after it.
+- **Sharing the GPUs (18:10; corrected 20:35).** Another user's job had waited since 15:13, while our 6 training tasks
+  were spread over all four GPU nodes.
+  - gn-2 held only Brain fold 1, so at 18:10 all 101 of our queued GPU jobs (training tasks 9-63 and the scoring
+    jobs) were set to exclude it (`scontrol update jobid=<id> ExcNodeList=gn-2`). Nothing was cancelled, and the
+    start order is unchanged.
+  - My misreading: the job needs two whole nodes (3 GPUs, 16 CPUs and 128 GB on each, so 6 of the 12 GPUs), not one.
+    gn-2 has been empty since 20:27, but the job also needs gn-0 or gn-1 empty (gn-3 runs a third user's 5-day job).
+  - Our running jobs have no time limit, so SLURM cannot plan a start for it. It starts only if two nodes happen to
+    be empty at once, and our queue keeps refilling them.
+  - Holding gn-2 costs us little: the other nodes have 8 GPUs we can use, enough for 6 training tasks and 2 scoring
+    jobs; anything more waits for a slot. It stays held until G decides between two options:
+    - making room: requeue Brain fold 3 (25 min in) so that gn-1 empties when Liver fold 4 ends (about 00:40 at the
+      earliest). Our jobs then share gn-0 and gn-3 (5 GPUs) while that job runs;
+    - releasing gn-2 to our queue (`ExcNodeList=` with nothing after it).
