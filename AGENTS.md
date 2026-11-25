@@ -182,6 +182,10 @@ Not part of this work:
     100,000 random public SNPs, peak context), a salmo-snp score file (score = |logFC|) with its layers.yaml entry, a
     BED track, profiles and plots of the top SNPs, a README of the columns;
   - technical choices, not biology; which score goes into salmo-snp releases stays G's (question 5).
+  - **In the releases, under the same licence** (G, 2026-11-25: "Add the scorer script to the releases under the same
+    licence"): each release's `scorer/` carries `chrombpnet_predict.py`, PolyForm Noncommercial 1.0.0, NMBU, with
+    the `Required Notice:` line in its header and credit to variant-scorer (MIT) for the scoring rules. The copy is
+    the version that passed that model's checks (`scorer_bundle.py` copies it).
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -200,7 +204,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
    - The models' licence is answered (G, 2026-11-24): PolyForm Noncommercial 1.0.0, NMBU, as salmo-snp (Decided).
-     Still open: the repository's own visibility and licence when it goes public (recommended: the same).
+     The scorer script goes into the releases under the same licence (G, 2026-11-25; Decided). Still open: the
+     repository's own visibility and licence when it goes public (recommended: the same).
 2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
 3. **Gill.** Answered (G, 2026-11-23, "Start the pilot" on this recommendation): train the 2026 gill libraries,
    flag them as weaker data, and drop a gill model that fails QC.

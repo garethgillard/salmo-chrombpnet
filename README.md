@@ -7,7 +7,9 @@ AQUA-FAANG ATAC-seq at NMBU. They predict how a SNP changes accessibility, for
 
 Released models (with QC, benchmark and model card): `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/` on
 [salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/). The first is **Gill**.
-Licence: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE); commercial use needs NMBU's permission.
+Each release also carries the scorer, `scorer/chrombpnet_predict.py`.
+Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
+commercial use needs NMBU's permission.
 
 ## Score your own SNPs
 
@@ -40,14 +42,19 @@ The log goes to `<results>/logs/predict-<job>.out`. Try it on `tests/example_snp
 
 ```bash
 pip install numpy onnxruntime matplotlib          # matplotlib only for the plots
-scripts/predict_download.sh Gill                  # the model, checked against its SHA256SUMS (about 140 MB)
+scripts/predict_download.sh Gill                  # the model and its scorer, checked against SHA256SUMS (about 140 MB)
 curl -O https://salmobase.org/datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
 gunzip Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
-python scripts/chrombpnet_predict.py --model chrombpnet_models/v1/Gill \
-  --genome Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa --self-test        # checks this computer gives the expected scores
-python scripts/chrombpnet_predict.py --model chrombpnet_models/v1/Gill \
-  --genome Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa --variants my_snps.vcf.gz --out my_results/
+cd chrombpnet_models/v1/Gill
+python scorer/chrombpnet_predict.py --model . \
+  --genome ../../../Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa --self-test   # checks this computer gives the expected scores
+python scorer/chrombpnet_predict.py --model . \
+  --genome ../../../Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa --variants my_snps.vcf.gz --out my_results/
 ```
+
+The release carries its own copy of the scorer, `scorer/chrombpnet_predict.py`, the version that passed that
+release's checks. Without this repository, download the release's files listed in its `SHA256SUMS` (all but the
+`folds/` Keras models) and check them with `sha256sum -c`.
 
 Notes:
 

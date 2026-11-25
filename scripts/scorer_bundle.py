@@ -14,6 +14,8 @@ Writes <out dir>/, which 07_release.sbatch copies into the model's release as sc
                      |logFC| of the benchmark), for chrombpnet_predict.py --self-test
   manifest.json      what the scorer reads: lengths, chromosome sizes, folds and their test chromosomes, files and
                      checksums, provenance
+  chrombpnet_predict.py  the scorer itself (G, 2026-11-25: "Add the scorer script to the releases under the same
+                     licence"; PolyForm Noncommercial 1.0.0, NMBU), the version that passed the check below
 Then it scores the test SNPs with the new files, with onnxruntime and with Keras, and fails unless both equal
 variant-scorer's scores within the manifest's tolerance.
 
@@ -190,6 +192,7 @@ def main(model, out, models, bench, background, folds_dir, chrom_sizes, fasta, p
         "licence": "PolyForm Noncommercial 1.0.0, copyright NMBU (the release's LICENSE)",
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    shutil.copy(Path(cp.__file__), out / "chrombpnet_predict.py")
     print(f"wrote {out}: " + ", ".join(sorted(p.name for p in out.iterdir())))
 
     # the new files, staged as a release folder, through the scorer, against variant-scorer's scores

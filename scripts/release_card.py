@@ -107,10 +107,11 @@ lines += ["", f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-
           "- `qc.tsv`: the table below, with each fold's validation chromosomes; `motifs_fold4.txt`: fold 4's test "
           "metrics and its TF-MoDISco motifs (contribution scores on 30,000 test peaks), with their best known matches.",
           "- `benchmark/`: the variant tests (below), when the model has them; `LICENSE`; `SHA256SUMS`."] + (
-          ["- `scorer/`: what salmo-chrombpnet's scorer of your own SNPs reads (below): ONNX copies of the five "
-           "bias-free fold models (they run with onnxruntime, without TensorFlow), each fold's predictions over the "
-           "training peaks (for active-allele quantiles), the held-out |logFC| and JSD of 100,000 random public SNPs "
-           "(for percentiles), test SNPs with variant-scorer's scores, and `manifest.json`."] if has_scorer else []) + [
+          ["- `scorer/`: the scorer of your own SNPs, `chrombpnet_predict.py` (below), and what it reads: ONNX copies "
+           "of the five bias-free fold models (they run with onnxruntime, without TensorFlow), each fold's predictions "
+           "over the training peaks (for active-allele quantiles), the held-out |logFC| and JSD of 100,000 random "
+           "public SNPs (for percentiles), test SNPs with variant-scorer's scores, and `manifest.json`."]
+          if has_scorer else []) + [
           "", "## Quality on held-out chromosomes", "",
           "| Fold | Test chromosomes | Epochs (best) | Counts r in test peaks | Profile median JSD | Bias model alone: "
           "counts r | Tn5 bias | Ss4R LORe, homeolog in training | Ss4R AORe, homeolog in training | Ss4R, no homeologous block |",
@@ -140,11 +141,17 @@ if bench != "-" and os.path.isfile(os.path.join(bench, "summary.tsv")):
     lines += ["", f"Details in `benchmark/` ({'; '.join(have)}).", ""]
 if has_scorer:
     lines += ["## Score your own SNPs", "",
-              "With salmo-chrombpnet's scorer, `scripts/chrombpnet_predict.py` (Python 3.9 or newer with numpy and "
-              "onnxruntime; CPU, or GPU):",
-              "`python chrombpnet_predict.py --model <this folder> --genome <Ssal_v3.1 FASTA, uncompressed> --variants "
-              "<VCF, or a table with chrom, pos, ref and alt> --out <folder>`",
-              "",
+              "With the scorer in this release, `scorer/chrombpnet_predict.py`. It needs Python 3.9 or newer with numpy "
+              "and onnxruntime (`pip install numpy onnxruntime matplotlib`; matplotlib only for plots), and the "
+              "Ssal_v3.1 genome, uncompressed (Ensembl's `Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa`, on salmobase under "
+              "`datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/`). In this folder:", "",
+              "```",
+              "python scorer/chrombpnet_predict.py --model . --genome <genome FASTA> --self-test",
+              "python scorer/chrombpnet_predict.py --model . --genome <genome FASTA> --variants <your SNPs> --out <folder>",
+              "```", "",
+              "Your SNPs: a VCF, or a table with chrom, pos, ref and alt columns (Ssal_v3.1, 1-based; chromosomes 1, chr1 "
+              "or ssa01). `--self-test` checks that your computer reproduces the expected scores. `--help` lists the "
+              "options (GPU, all five folds, number of plotted SNPs).", "",
               "It scores each SNP with the fold model that held its chromosome out (or all five, `--folds all`), as "
               "variant-scorer does: a 2,114-bp window centred on the SNP, ref and alt, both strands averaged. It writes "
               "one table (logFC, JSD, active-allele quantile, percentiles among the 100,000 random public SNPs, whether "
@@ -157,11 +164,16 @@ lines += ["## Use with variant-scorer", "",
           "-m folds/fold_<k>/chrombpnet_nobias.h5 -p training_peaks.narrowPeak.gz -o <out> --no_hdf5 -n 0 --merge`",
           "(both strands averaged; logFC = log2 of predicted counts, alt over ref).", "",
           "## Licence and citation", "",
-          "- Copyright Norwegian University of Life Sciences (NMBU). [PolyForm Noncommercial 1.0.0](LICENSE), as "
-          "salmo-snp: free for research, teaching and other noncommercial use, including by universities, public "
+          "- The models and the scorer: copyright Norwegian University of Life Sciences (NMBU), "
+          "[PolyForm Noncommercial 1.0.0](LICENSE), as salmo-snp: free for research, teaching and other noncommercial "
+          "use, including by universities, public "
           "research institutes and government bodies. Commercial use (for example by breeding companies) needs NMBU's "
           "permission; contact Gareth Gillard. Keep the LICENSE file, with its `Required Notice:` line, with any copy.",
-          "- The models were trained on AQUA-FAANG ATAC-seq data (ENA, open data); the data keep their own terms.",
+          "- The models were trained on AQUA-FAANG ATAC-seq data (ENA, open data); the data keep their own terms."]
+if has_scorer:
+    lines += ["- The scorer reimplements the scoring rules of variant-scorer (https://github.com/kundajelab/variant-scorer; "
+              "MIT License, Copyright (c) 2022 Kundaje Lab)."]
+lines += [
           f"- Cite ChromBPNet (Pampari A et al., bioRxiv 2024, doi:10.1101/2024.12.25.630221), AQUA-FAANG ({AQUAFAANG}) "
           "and salmo-chrombpnet (NMBU)."]
 print("\n".join(lines))

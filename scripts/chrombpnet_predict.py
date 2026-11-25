@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
+# Required Notice: Copyright 2026 Norwegian University of Life Sciences (NMBU)
+# Licensed under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0),
+# as are the models it runs: see the LICENSE file of the model release it comes with. Free for research, teaching and
+# other noncommercial use; commercial use needs NMBU's permission.
+# Its scoring rules are variant-scorer's (https://github.com/kundajelab/variant-scorer, MIT License, Copyright (c) 2022
+# Kundaje Lab), reimplemented here so that the models run without TensorFlow.
 """Score your own SNPs with a released salmo-chrombpnet model: each alt allele's predicted effect on ATAC accessibility.
 
-This is the repository's reference scorer (AGENTS.md, "What to hand back to salmo-snp", items 8-9). It scores as
-variant-scorer (github.com/kundajelab/variant-scorer, commit 0e1e341) did for the benchmark, with the bias-free models
-of a release folder (<results>/release/<version>/<model>/ on Orion, or the same folder downloaded from salmobase):
+salmo-chrombpnet's reference scorer (NMBU), for users and for salmo-snp. It scores as variant-scorer (commit 0e1e341)
+scored the models' benchmark, with the bias-free models of a release folder (salmobase.org: datafiles/datasets/
+chrombpnet/AtlanticSalmon/<version>/<model>/; this script is in the release's scorer/ folder):
   - a 2,114-bp window of Ssal_v3.1 centred on the SNP, once with the ref and once with the alt allele, both strands
     averaged;
   - each SNP by the fold model that held its chromosome out of training (the default, as in the benchmark and the
@@ -13,21 +19,23 @@ of a release folder (<results>/release/<version>/<model>/ on Orion, or the same 
   - percentiles of |logFC| and JSD among 100,000 random public SNPs scored the same way, so a score reads as "top 1%
     genome-wide" (the release's scorer/background.npz).
 It runs the ONNX copies of the fold models with onnxruntime (CPU, or GPU with --gpu; needs only Python 3.9 or newer,
-numpy and onnxruntime), or the Keras models with TensorFlow (--backend keras, e.g. in the ChromBPNet image). Both were
-checked equal to variant-scorer's scores on the release's test SNPs; --self-test repeats that check anywhere.
+numpy and onnxruntime; matplotlib for the plots), or the Keras models with TensorFlow (--backend keras). Both were
+checked equal to variant-scorer's scores on the release's test SNPs; --self-test repeats that check on your computer.
 
 Input (--variants): a VCF (.vcf or .vcf.gz; one row per alt allele), or a table with a header naming chrom, pos, ref
 and alt (and optionally id), or four or five columns without a header (chrom pos ref alt [id]); tab or comma
 separated, gzip allowed. Positions are 1-based on Ssal_v3.1, chromosomes 1-29 (named 1, chr1 or ssa01).
 Only SNPs are scored; the rest are kept, with the reason, as "not scored".
+Genome (--genome): Ssal_v3.1, uncompressed, e.g. Ensembl's Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa (salmobase.org:
+datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/); it is indexed on first use.
 
 Output (--out folder): scores.tsv (one row per input variant and model), salmo-snp/ (a score file and its layers.yaml
 entry, for the salmo-snp portal), variants.<model>.bed (for genome browsers), profiles.tsv.gz and plots/ (predicted
 ref and alt profiles of the top variants), overview.png, README.txt (every column explained) and run.json.
 
-Usage:
-  python chrombpnet_predict.py --model <release folder> --genome <Ssal_v3.1 FASTA> --variants my_snps.vcf.gz --out out/
-  python chrombpnet_predict.py --model <release folder> --genome <Ssal_v3.1 FASTA> --self-test
+Usage, from a release folder (pip install numpy onnxruntime matplotlib):
+  python scorer/chrombpnet_predict.py --model . --genome <Ssal_v3.1 FASTA> --self-test
+  python scorer/chrombpnet_predict.py --model . --genome <Ssal_v3.1 FASTA> --variants my_snps.vcf.gz --out my_results
 Python: from chrombpnet_predict import Genome, Model, score_variants
 """
 from __future__ import annotations
@@ -46,7 +54,7 @@ from pathlib import Path
 
 import numpy as np
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 CHROMS = [str(i) for i in range(1, 30)]
 CHROM_SET = set(CHROMS)
 BASES = "ACGT"
@@ -724,8 +732,9 @@ How to read it
   MODEL_CARD.md.
 
 Licence and citation
-  The models: PolyForm Noncommercial 1.0.0, copyright NMBU (the LICENSE file of each release); commercial use needs
-  NMBU's permission. Cite ChromBPNet ({chrombpnet}), AQUA-FAANG ({aquafaang}) and salmo-chrombpnet (NMBU).
+  The models and this scorer: PolyForm Noncommercial 1.0.0, copyright NMBU (the LICENSE file of each release);
+  commercial use needs NMBU's permission. Cite ChromBPNet ({chrombpnet}), AQUA-FAANG ({aquafaang}) and
+  salmo-chrombpnet (NMBU).
 """
 
 
@@ -825,7 +834,7 @@ def self_test(genome, model, args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawTextHelpFormatter,
-                                 epilog="See the module docstring (head -40 of this file) and README.md.")
+                                 epilog="More at the top of this file and in the release's MODEL_CARD.md.")
     ap.add_argument("--model", action="append", required=True,
                     help="a release folder (with scorer/manifest.json); repeat it for several models")
     ap.add_argument("--genome", required=True, help="Ssal_v3.1 FASTA, uncompressed (Ensembl toplevel or chr1-29)")
