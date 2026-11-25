@@ -770,10 +770,11 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-25 20:15):** Brain fold 0 done 11:04 (22 epochs; counts r 0.651 in test peaks, bias model
+  - **Main wave (2026-11-25 20:20):** Brain fold 0 done 11:04 (22 epochs; counts r 0.651 in test peaks, bias model
     alone 0.068; no leakage), and its held-out and agreement scoring by 11:45. Liver folds 3 and 2 done 18:03 and
-    20:08 (18 and 20 epochs; counts r 0.651 and 0.634, bias alone 0.134 and 0.164; no leakage); Brain folds 2 and 3
-    started on their GPUs. Liver fold 0 and Brain fold 1 stopped training at 19:45 (24 and 14 epochs) and are in QC.
+    20:08 (18 and 20 epochs; counts r 0.651 and 0.634, bias alone 0.134 and 0.164; no leakage), Liver fold 0 at 20:15
+    (24 epochs; r 0.655, bias alone 0.109; no leakage); Brain folds 2, 3 and 4 started on their GPUs. Brain fold 1
+    stopped training at 19:45 (14 epochs) and is in QC.
     Liver fold 4 can stop from 21:29 (then about 3 hours of QC), Liver fold 1 from 23:48. Details:
     `reports/step5_tissue_models.md`.
   - **gn-2 kept free (from 18:10):** another user's job needs a whole GPU node (3 GPUs, 32 CPUs) and had waited
