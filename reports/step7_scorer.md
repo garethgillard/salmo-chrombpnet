@@ -149,4 +149,19 @@ The largest quantile difference, 4.7e-6, is one peak in 212,413 crossed through 
   - 11 new entries (`scorer/` and its 10 files), nothing deleted; 651 MB in all.
   - rsync would also refresh the 20 earlier files, because the rebuild gave them new modification times. Their
     contents are unchanged, so rsync's delta transfer sends almost nothing for them.
-- The upload waits for G's go-ahead.
+- **Uploaded** (G, 2026-11-25: "Yes, upload it"): `MODE=run scripts/08_salmobase_sync.sh Gill` on login-03, as a
+  background task, 09:56. The log is `<results>/logs/salmobase_sync_Gill_20261125_0956.log`.
+  - 131 MB sent: the scorer files, plus rsync's delta checks of the 20 unchanged files. The server's copy matches
+    SHA256SUMS.
+  - All files are 644 and folders 755. A second dry run sends nothing.
+  - <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scorer/> is public.
+- **The path outside Orion, on the published files** (job 1547392, 1 min 12 s on 8 CPUs):
+  - `scripts/predict_download.sh Gill` fetched the 19 files the ONNX scorer needs (13 s, every file checked against
+    SHA256SUMS; the Keras models are skipped as designed).
+  - The self-test then ran in Python 3.13 without TensorFlow, on the Ensembl-named FASTA (`1`-`29` plus 3,982
+    scaffolds and MT, as users download it): PASS, logFC within 4.7e-6.
+  - `tests/example_snps.tsv` gave the same scores as on Orion. With no matplotlib in that environment the plots were
+    skipped, as designed, and `run.json` says so.
+- **Fix:** a genome without a `.fai` in a read-only folder could not be indexed when no output folder was given
+  (`--self-test`). The index now falls back to the user's cache (`~/.cache/salmo-chrombpnet/`, named with the
+  FASTA's size). This was tested on a small FASTA in a read-only folder.

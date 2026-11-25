@@ -96,17 +96,28 @@ def sha256(path):
 
 # ---------------------------------------------------------------------------------------------------------------- genome
 
+def fai_places(path, index_dir=None):
+    """Where a FASTA's .fai index may be: next to it, in index_dir (the output folder), or in the user's cache
+    (named with the FASTA's size, so another FASTA of the same name doesn't take it)."""
+    path = Path(path)
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "salmo-chrombpnet"
+    places = [Path(str(path) + ".fai")]
+    if index_dir:
+        places.append(Path(index_dir) / (path.name + ".fai"))
+    places.append(cache / f"{path.name}.{path.stat().st_size}.fai")
+    return places
+
+
 class Genome:
-    """An uncompressed FASTA with a samtools .fai index (made next to it, or in index_dir, when missing)."""
+    """An uncompressed FASTA with a samtools .fai index (made when missing: next to it, else in the output folder or
+    the user's cache)."""
 
     def __init__(self, path, index_dir=None):
         self.path = Path(path)
         with open(self.path, "rb") as f:
             if f.read(2) == b"\x1f\x8b":
                 raise SystemExit(f"{path} is compressed: give the uncompressed FASTA (gunzip it first)")
-        fai = Path(str(self.path) + ".fai")
-        if not fai.exists():
-            fai = make_fai(self.path, index_dir)
+        fai = next((f for f in fai_places(self.path, index_dir) if f.exists()), None) or make_fai(self.path, index_dir)
         self.index = {}
         with open(fai) as f:
             for line in f:
@@ -144,10 +155,8 @@ class Genome:
 
 
 def make_fai(path, index_dir=None):
-    """Write a samtools-style .fai for an uncompressed FASTA; next to it if possible, else in index_dir."""
-    targets = [Path(str(path) + ".fai")]
-    if index_dir:
-        targets.append(Path(index_dir) / (Path(path).name + ".fai"))
+    """Write a samtools-style .fai for an uncompressed FASTA, in the first of fai_places() that can be written."""
+    targets = fai_places(path, index_dir)
     log(f"indexing {path} (once; a few minutes for a whole genome)")
     rows = []
     name = None
