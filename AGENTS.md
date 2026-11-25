@@ -745,8 +745,8 @@ Details and job logs: `reports/step0_setup.md`.
   - **Gill fold 2, the first finished fold model (2026-11-24 22:56):** 14 epochs (early stop), counts r 0.582 in test
     peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage. Fold 3 (00:53)
     and fold 0 (02:01): counts r 0.632 and 0.631, JSD 0.554 and 0.553, no leakage. Fold 4's model was done at 23:54,
-    but its QC (contribution scores) runs until about 03:05, then TF-MoDISco (1-3 h); fold 1 ends training about 02:35
-    at the earliest. So Gill's tests and release (automatic) come about 04:30-06:30 at the earliest.
+    but its QC (contribution scores) runs until about 03:05, then TF-MoDISco (1-3 h); fold 1's model was done at
+    02:33 (QC until about 03:08). So Gill's tests and release (automatic) come about 04:30-06:30 at the earliest.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
