@@ -777,11 +777,12 @@ Details and job logs: `reports/step0_setup.md`.
     no leakage). Brain folds 2, 3 and 4 started on their GPUs.
     Liver fold 4 can stop from 21:29 (then about 3 hours of QC), Liver fold 1 from 23:48. Details:
     `reports/step5_tissue_models.md`.
-  - **gn-2 kept free (from 18:10):** all our queued GPU jobs exclude gn-2, for another user's job waiting since
-    15:13. It needs two whole nodes (6 GPUs), not one as first read, so it also needs gn-0 or gn-1 empty; our jobs'
-    unlimited run times keep SLURM from planning that. G to decide: make room (requeue Brain fold 3 so gn-1 empties when Liver fold
-    4 ends; we then share 5 GPUs while it runs) or release gn-2. To release: `scontrol update jobid=<id>
-    ExcNodeList=` for each queued GPU job (the array as `1543178_[<first>-63]`).
+  - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"):** another user's job needs two whole GPU nodes
+    (6 GPUs) and has waited since 15:13; our jobs' unlimited run times keep SLURM from planning a start for it. From
+    21:17 all our queued GPU jobs exclude gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts after
+    Testis folds 2-4). gn-1 empties when Liver fold 4 ends (about 04:00 at the earliest); until that job ends we share
+    gn-0 and gn-3 (5 GPUs). Once it has started (or is gone), lift both: `scontrol update jobid=<id> ExcNodeList=` for
+    each queued GPU job (the array as `1543178_[<first>-63]`).
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
