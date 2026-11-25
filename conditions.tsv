@@ -15,9 +15,9 @@ Muscle_Immature_Female	BodyMap	NMBU	BodyMap/ATAC/Muscle	R1,R2,R3	fish J8,J9,J10
 Muscle_Immature_Male	BodyMap	NMBU	BodyMap/ATAC/Muscle	R1,R2,R3	fish J15,J16,J18
 Muscle_Mature_Female	BodyMap	NMBU	BodyMap/ATAC/Muscle	R1,R2,R3	fish A14,A15,A24
 Muscle_Mature_Male	BodyMap	NMBU	BodyMap/ATAC/Muscle	R1,R2,R3	fish A19,A20,A22
-Gill_Immature_Female	BodyMap_gill_2026	NMBU	BodyMap/ATAC/Gill	R2,R3	2026 libraries made at CIGENE, NMBU; replicates chosen by quality (README note 2); fish J9,J10
+Gill_Immature_Female	BodyMap_gill_2026	NMBU	BodyMap/ATAC/Gill	R2,R3	2026 libraries made at CIGENE, NMBU; replicates chosen by quality (AQUA-FAANG README, note 2); fish J9,J10
 Gill_Immature_Male	BodyMap_gill_2026	NMBU	BodyMap/ATAC/Gill	R1,R2,R3	2026 libraries made at CIGENE, NMBU; fish J15,J16,J18
-Gill_Mature_Male	BodyMap_gill_2026	NMBU	BodyMap/ATAC/Gill	R3	2026 libraries made at CIGENE, NMBU; replicates chosen by quality (README note 2); fish A22
+Gill_Mature_Male	BodyMap_gill_2026	NMBU	BodyMap/ATAC/Gill	R3	2026 libraries made at CIGENE, NMBU; replicates chosen by quality (AQUA-FAANG README, note 2); fish A22
 HeadKidney_invivo_pbs	ImmunoMap	Aberdeen	ImmunoMap/ATAC	R1,R2,R3,R4,R5,R6	in vivo; replicate = fish number
 HeadKidney_invivo_polyIC	ImmunoMap	Aberdeen	ImmunoMap/ATAC	R1,R2,R3,R4,R5,R6	in vivo; replicate = fish number
 HeadKidney_invivo_vibrio	ImmunoMap	Aberdeen	ImmunoMap/ATAC	R1,R2,R3,R4,R5,R6	in vivo; replicate = fish number

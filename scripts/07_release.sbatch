@@ -6,12 +6,15 @@
 # Step 7, release (G, 2026-11-24: "publish the models as we go in steps"): one model's release folder,
 # <results>/release/<release.version>/<model>/, once its five folds are trained:
 #   - folds/fold_<k>/chrombpnet_nobias.h5 and chrombpnet.h5 (copies; the pilot's linked folds are copied too);
-#   - training_peaks.narrowPeak.gz; qc.tsv (per fold); motifs_fold4.txt (TF-MoDISco summary, scripts/model_qc_table.py);
-#   - benchmark/ (the model's scripts/bench_model.py results, when it has them);
+#   - training_peaks.narrowPeak.gz; qc.tsv (per fold); motifs_fold4.txt (TF-MoDISco summary, scripts/model_qc_table.py,
+#     without Orion paths);
+#   - benchmark/ (the model's scripts/bench_model.py results, when it has them; tables with no rows left out). The
+#     Synchrosmolt eQTL results only with release.include_eqtl: true (an internal test until its authors agree);
 #   - LICENSE: PolyForm Noncommercial 1.0.0 with NMBU's Required Notice, as salmo-snp (LICENSE_MODELS; G, 2026-11-24);
 #   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
 # Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead.
 # Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>] scripts/07_release.sbatch <model>
+# SLURM keeps the script as it was at submission: after changing this file, resubmit the queued release jobs.
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
 model=${1:?usage: 07_release.sbatch <model>}
@@ -30,11 +33,23 @@ cp "$REPO/LICENSE_MODELS" "$rel.part/LICENSE"
 bench=$RESULTS/$(cfg benchmark.dir)/results/$model
 if [ -s "$bench/summary.tsv" ]; then
   mkdir -p "$rel.part/benchmark"
-  cp "$bench"/{summary,ai,caqtl,eqtl,folds,qc}.tsv "$rel.part/benchmark/" 2>/dev/null || true
+  eqtl=$(cfg release.include_eqtl)
+  tests="ai caqtl folds qc"
+  [ "$eqtl" = true ] && tests="$tests eqtl"
+  for t in $tests; do
+    if [ -f "$bench/$t.tsv" ] && [ "$(wc -l < "$bench/$t.tsv")" -gt 1 ]; then cp "$bench/$t.tsv" "$rel.part/benchmark/"; fi
+  done
+  if [ "$eqtl" = true ]; then
+    cp "$bench/summary.tsv" "$rel.part/benchmark/"
+  else
+    awk -F'\t' '$1 !~ /^eQTL/' "$bench/summary.tsv" > "$rel.part/benchmark/summary.tsv"
+  fi
+  bench=$rel.part/benchmark
 else
   bench=-
 fi
-in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" > "$rel.part/motifs_fold4.txt" 2>&1 || true
+in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" 2>&1 | sed "s|$RESULTS/models/$run/||" \
+  > "$rel.part/motifs_fold4.txt" || true
 # the repository commit, without git (none on compute nodes)
 head=$(cat "$REPO/.git/HEAD")
 case $head in
