@@ -73,3 +73,7 @@
 *.err
 slurm-*.out
 .nextflow*
+
+# Python caches
+__pycache__/
+*.pyc

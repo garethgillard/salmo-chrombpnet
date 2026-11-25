@@ -11,9 +11,11 @@
 #   - benchmark/ (the model's scripts/bench_model.py results, when it has them; tables with no rows left out). The
 #     Synchrosmolt eQTL results only with release.include_eqtl: true (an internal test until its authors agree);
 #   - LICENSE: PolyForm Noncommercial 1.0.0 with NMBU's Required Notice, as salmo-snp (LICENSE_MODELS; G, 2026-11-24);
+#   - scorer/: the files of scripts/chrombpnet_predict.py, the scorer of your own SNPs (ONNX models, references, test
+#     SNPs; 09_scorer_bundle.sbatch), when the model has them;
 #   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
 # Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead.
-# Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>] scripts/07_release.sbatch <model>
+# Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>,afterany:<scorer job>] scripts/07_release.sbatch <model>
 # SLURM keeps the script as it was at submission: after changing this file, resubmit the queued release jobs.
 set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/lib.sh"
@@ -48,6 +50,8 @@ if [ -s "$bench/summary.tsv" ]; then
 else
   bench=-
 fi
+scorer=$RESULTS/$(cfg scorer.dir)/$version/$model
+if [ -s "$scorer/manifest.json" ]; then cp -r "$scorer" "$rel.part/scorer"; fi
 in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" 2>&1 | sed "s|$RESULTS/models/$run/||" \
   > "$rel.part/motifs_fold4.txt" || true
 # the repository commit, without git (none on compute nodes)

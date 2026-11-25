@@ -171,6 +171,17 @@ Not part of this work:
   - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task.
   - rsync -rlt --chmod=D755,F644, never --delete; staged in the salmobase share on Orion; the server's copy checked
     against each release's SHA256SUMS.
+- **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
+  function on user data for the gill model and output simple clear results for downstream analysis and visualization
+  by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
+  - `scripts/chrombpnet_predict.py` scores as variant-scorer 0e1e341 does, with each SNP's held-out fold by default
+    (`--folds all`: the five-fold mean). It runs the ONNX models with onnxruntime (no TensorFlow), or Keras;
+  - each release gets `scorer/`: ONNX models, the peak and background references, test SNPs with variant-scorer's
+    scores, `manifest.json` (`09_scorer_bundle.sbatch`, which fails unless the scorer reproduces them);
+  - outputs: one table (logFC, JSD, active-allele quantile, |logFC| and JSD percentiles among the benchmark's
+    100,000 random public SNPs, peak context), a salmo-snp score file (score = |logFC|) with its layers.yaml entry, a
+    BED track, profiles and plots of the top SNPs, a README of the columns;
+  - technical choices, not biology; which score goes into salmo-snp releases stays G's (question 5).
 - **How to work** (G, 2026-11-21):
   - Nothing heavy on the login node: anything more than a quick look goes through `sbatch`, submitted with
     `scripts/submit.sh`. Log each job's ID and outcome in the step's report (`reports/`).
@@ -445,8 +456,10 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      Licence: PolyForm Noncommercial 1.0.0, NMBU (Decided). Publishing outside Orion waits for G's go-ahead.
 7. **salmo-snp integration** (G, 2026-11-24; see Decided, "What to hand back to salmo-snp" items 6-11, and question
    10), after the full scoring:
-   - export the bias-free models to ONNX and check that their scores equal variant-scorer's;
-   - write the reference scorer and its test SNPs with expected scores;
+   - export the bias-free models to ONNX and check that their scores equal variant-scorer's (done for Gill,
+     2026-11-25; queued for the other BodyMap models: `09_scorer_bundle.sbatch`);
+   - write the reference scorer and its test SNPs with expected scores (done: `scripts/chrombpnet_predict.py`, each
+     release's `scorer/test_variants.tsv`);
    - compute the contribution-score tracks;
    - hand all of it to salmo-snp.
 
@@ -836,9 +849,16 @@ Details and job logs: `reports/step0_setup.md`.
   - **Gill on salmobase (2026-11-25 07:39, G's go-ahead):**
     <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/>; the server's copy matches
     SHA256SUMS (`reports/step6_benchmark.md`).
+  - **Scorer of your own SNPs (2026-11-25, `reports/step7_scorer.md`):** Gill's scorer files in
+    `<results>/scorer/v1/Gill/` (job 1547329): ONNX equals Keras to 4e-6, and the scorer equals variant-scorer on
+    200 test SNPs to 5e-6 (both backends; also in Python 3.13 without TensorFlow, job 1547332). Orion:
+    `scripts/predict.sh <variants> <out dir>`; elsewhere `scripts/predict_download.sh` and the README. Scorer jobs
+    queued for Liver, Brain, Testis, Ovary and Muscle (`chain_jobs.tsv`, column 5); the 13 release jobs were
+    resubmitted with the new `07_release.sbatch` (1547334-1547350). Head kidney and DevMap have no benchmark scoring,
+    so no scorer files yet.
 - Next:
-  1. each model's tests and release as it finishes (Liver and Brain are training); the cross-model tables update
-     after each;
+  1. each model's tests, scorer files and release as it finishes (Liver and Brain are training); the cross-model
+     tables update after each;
   2. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
      the folder is `datasets/chrombpnet/AtlanticSalmon/`);

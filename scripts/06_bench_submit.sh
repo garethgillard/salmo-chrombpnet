@@ -8,7 +8,10 @@
 #      (VT_PEAKS=0) -> <bench>/scores_allfolds/<model>/fold_<k>/;
 #   3. the model's tests (scripts/06_bench_model.sbatch), after its ten scoring jobs and DeepFARM's scores;
 #   4. the cross-model tables (scripts/06_bench_cross.sbatch), after 3 whatever its outcome;
-#   5. its release folder (scripts/07_release.sbatch), after 3 and its fold-4 TF-MoDISco job.
+#   5. its release folder (scripts/07_release.sbatch), after 3 and its fold-4 TF-MoDISco job, and after 6 whatever its
+#      outcome;
+#   6. its scorer files (scripts/09_scorer_bundle.sbatch: ONNX models, references, test SNPs), after the held-out
+#      scoring jobs of 1.
 # Head kidney and DevMap models get step 5 only (QC and motifs), after their training and TF-MoDISco.
 # Training arrays and tasks come from <results>/models/<run>/arrays.tsv and the tasks files; TF-MoDISco jobs from
 # <results>/models/<run>/modisco_jobs.tsv (both written by scripts/05_submit.sh).
@@ -48,6 +51,7 @@ for m in "${models[@]}"; do
   mod=$(awk -F'\t' -v m="$m" '$1 == m { print $2; exit }' "$mod_jobs" 2>/dev/null || true)
   if [[ "$bench_models" == *" $m "* ]]; then
     score_jobs=""
+    heldout_jobs=""
     for k in 0 1 2 3 4; do
       t=$(task_of "$m" "$k"); d=""; [ -n "$t" ] && d=":$t"
       j=$(scripts/submit.sh $(dep_opt "$d") --job-name="bench_${m}_$k" scripts/04_vt_score.sbatch "$m" "$k" "$run" \
@@ -55,15 +59,17 @@ for m in "${models[@]}"; do
       a=$(scripts/submit.sh $(dep_opt "$d$(pending "$agree_job")") --job-name="agree_${m}_$k" --export=ALL,VT_PEAKS=0 \
           scripts/04_vt_score.sbatch "$m" "$k" "$run" "$b/lists/agreement.variants.tsv" "$b/scores_allfolds/$m/fold_$k")
       score_jobs+=":$j:$a"
+      heldout_jobs+=":$j"
     done
     t3=$(scripts/submit.sh --dependency="afterok$score_jobs$(pending "$dfm_job")" scripts/06_bench_model.sbatch "$m")
     t4=$(scripts/submit.sh --dependency="afterany:$t3" scripts/06_bench_cross.sbatch)
-    t5=$(scripts/submit.sh --dependency="afterok:$t3$(pending "${mod:--}")" scripts/07_release.sbatch "$m")
-    printf '%s\tscoring%s\ttests %s\tcross %s\trelease %s\n' "$m" "$score_jobs" "$t3" "$t4" "$t5"
-    printf '%s\t%s\t%s\t%s\n' "$m" "$t3" "$t4" "$t5" >> "$b/chain_jobs.tsv"
+    t6=$(scripts/submit.sh --dependency="afterok$heldout_jobs" scripts/09_scorer_bundle.sbatch "$m")
+    t5=$(scripts/submit.sh --dependency="afterok:$t3$(pending "${mod:--}"),afterany:$t6" scripts/07_release.sbatch "$m")
+    printf '%s\tscoring%s\ttests %s\tcross %s\tscorer %s\trelease %s\n' "$m" "$score_jobs" "$t3" "$t4" "$t6" "$t5"
+    printf '%s\t%s\t%s\t%s\t%s\n' "$m" "$t3" "$t4" "$t5" "$t6" >> "$b/chain_jobs.tsv"
   else
     t5=$(scripts/submit.sh $(dep_opt "$train_deps$(pending "${mod:--}")") scripts/07_release.sbatch "$m")
     printf '%s\trelease %s (after training%s)\n' "$m" "$t5" "$train_deps"
-    printf '%s\t-\t-\t%s\n' "$m" "$t5" >> "$b/chain_jobs.tsv"
+    printf '%s\t-\t-\t%s\t-\n' "$m" "$t5" >> "$b/chain_jobs.tsv"
   fi
 done

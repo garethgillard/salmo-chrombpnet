@@ -47,6 +47,10 @@ for k in range(5):
 qc = pd.DataFrame(qc)
 qc.to_csv(os.path.join(rel, "qc.tsv"), sep="\t", index=False, float_format="%.4g")
 n_peaks = sum(1 for _ in open(os.path.join(res, "peaks", f"{model}.narrowPeak")))
+has_scorer = os.path.isfile(os.path.join(rel, "scorer", "manifest.json"))
+AQUAFAANG = ("Baudement M-O, Perojil Morata D, Gillard GB, ..., Kent MP, Lien S, Macqueen DJ. Developmental contexts of "
+             "gene-regulatory evolution following whole genome duplication in salmonids. Nat Ecol Evol 2026;10:1959-1981, "
+             "doi:10.1038/s41559-026-03171-6")
 
 
 def f3(x):
@@ -102,8 +106,12 @@ lines += ["", f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-
           "active-allele quantiles.",
           "- `qc.tsv`: the table below, with each fold's validation chromosomes; `motifs_fold4.txt`: fold 4's test "
           "metrics and its TF-MoDISco motifs (contribution scores on 30,000 test peaks), with their best known matches.",
-          "- `benchmark/`: the variant tests (below), when the model has them; `LICENSE`; `SHA256SUMS`.", "",
-          "## Quality on held-out chromosomes", "",
+          "- `benchmark/`: the variant tests (below), when the model has them; `LICENSE`; `SHA256SUMS`."] + (
+          ["- `scorer/`: what salmo-chrombpnet's scorer of your own SNPs reads (below): ONNX copies of the five "
+           "bias-free fold models (they run with onnxruntime, without TensorFlow), each fold's predictions over the "
+           "training peaks (for active-allele quantiles), the held-out |logFC| and JSD of 100,000 random public SNPs "
+           "(for percentiles), test SNPs with variant-scorer's scores, and `manifest.json`."] if has_scorer else []) + [
+          "", "## Quality on held-out chromosomes", "",
           "| Fold | Test chromosomes | Epochs (best) | Counts r in test peaks | Profile median JSD | Bias model alone: "
           "counts r | Tn5 bias | Ss4R LORe, homeolog in training | Ss4R AORe, homeolog in training | Ss4R, no homeologous block |",
           "|---|---|---|---|---|---|---|---|---|---|"]
@@ -130,7 +138,20 @@ if bench != "-" and os.path.isfile(os.path.join(bench, "summary.tsv")):
              "eqtl.tsv": "Synchrosmolt gill eQTLs", "folds.tsv": "fold agreement", "qc.tsv": "per-fold QC"}
     have = [f"{f}: {d}" for f, d in about.items() if os.path.isfile(os.path.join(bench, f))]
     lines += ["", f"Details in `benchmark/` ({'; '.join(have)}).", ""]
-lines += ["## Use", "",
+if has_scorer:
+    lines += ["## Score your own SNPs", "",
+              "With salmo-chrombpnet's scorer, `scripts/chrombpnet_predict.py` (Python 3.9 or newer with numpy and "
+              "onnxruntime; CPU, or GPU):",
+              "`python chrombpnet_predict.py --model <this folder> --genome <Ssal_v3.1 FASTA, uncompressed> --variants "
+              "<VCF, or a table with chrom, pos, ref and alt> --out <folder>`",
+              "",
+              "It scores each SNP with the fold model that held its chromosome out (or all five, `--folds all`), as "
+              "variant-scorer does: a 2,114-bp window centred on the SNP, ref and alt, both strands averaged. It writes "
+              "one table (logFC, JSD, active-allele quantile, percentiles among the 100,000 random public SNPs, whether "
+              "the SNP is in a training peak), a salmo-snp score file with its layers.yaml entry, a BED track, and the "
+              "predicted profiles of the top SNPs with plots. Its scores equal variant-scorer's on "
+              "`scorer/test_variants.tsv`; `--self-test` repeats that check on a new computer.", ""]
+lines += ["## Use with variant-scorer", "",
           "Score SNPs with [variant-scorer](https://github.com/kundajelab/variant-scorer) as this project did:",
           "`variant_scoring.per_chrom.py -l <variants> -sc chrombpnet -g <Ssal_v3.1 chr1-chr29 FASTA> -s <chrom sizes> "
           "-m folds/fold_<k>/chrombpnet_nobias.h5 -p training_peaks.narrowPeak.gz -o <out> --no_hdf5 -n 0 --merge`",
@@ -141,6 +162,6 @@ lines += ["## Use", "",
           "research institutes and government bodies. Commercial use (for example by breeding companies) needs NMBU's "
           "permission; contact Gareth Gillard. Keep the LICENSE file, with its `Required Notice:` line, with any copy.",
           "- The models were trained on AQUA-FAANG ATAC-seq data (ENA, open data); the data keep their own terms.",
-          "- Cite ChromBPNet (Pampari A et al., bioRxiv 2024, doi:10.1101/2024.12.25.630221), AQUA-FAANG and this "
-          "repository."]
+          f"- Cite ChromBPNet (Pampari A et al., bioRxiv 2024, doi:10.1101/2024.12.25.630221), AQUA-FAANG ({AQUAFAANG}) "
+          "and salmo-chrombpnet (NMBU)."]
 print("\n".join(lines))

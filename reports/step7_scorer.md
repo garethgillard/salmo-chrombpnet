@@ -1,0 +1,139 @@
+# Step 7: scoring your own SNPs (started 2026-11-25)
+
+G (2026-11-25): "Can you now prepare the git repo to be ready to use to run the prediction function on user data for
+the gill model and output simple clear results for downstream analysis and visualization by the user and by the
+salmo-snp portal".
+
+This is the scorer part of Plan step 7 (AGENTS.md, "What to hand back to salmo-snp", items 6, 8 and 9):
+
+- the bias-free models in ONNX;
+- a reference scorer that gives variant-scorer's scores without TensorFlow;
+- test SNPs with their expected scores.
+
+Gill comes first. The other BodyMap models get the same files as their benchmark scoring finishes.
+
+Still open:
+
+- Question 10: the server for single-SNP scoring, privacy there, and the contribution-score track.
+- salmo-snp's own parts (item 9): the server page and the snpscore option.
+
+## What was built
+
+- **`scripts/chrombpnet_predict.py`**, the scorer (CLI and Python API):
+  - **Rules** (variant-scorer 0e1e341, `variant_scoring.per_chrom.py`):
+    - a 2,114-bp window centred on the SNP (1-based pos at 0-based index 1,057), predicted with ref and alt on both
+      strands;
+    - counts are the mean of exp(log counts) over the strands, and profiles the mean of the logits;
+    - logFC = log2(alt/ref);
+    - JSD = scipy's `jensenshannon(softmax(alt), softmax(ref), base=2)`;
+    - allele quantile = max(share of the fold's peak predictions below the counts, 1/n), and the active allele is
+      the larger of the two.
+  - **Folds:** each SNP by its held-out fold by default; `--folds all` gives the mean of the five, as
+    `variant_summary_across_folds.py` does.
+  - **Backends:** onnxruntime (numpy and onnxruntime only, Python 3.9 or newer, CPU or GPU) or Keras (`--backend
+    keras`, in the ChromBPNet image).
+  - **Input checks:**
+    - VCF, a table with a header, or bare columns;
+    - chromosome names `1`, `chr1` and `ssa01`;
+    - SNPs only;
+    - ref must be the Ssal_v3.1 base (variant-scorer does not check this for SNPs);
+    - the window must fit on the chromosome;
+    - the genome's chromosome lengths must match Ssal_v3.1.
+
+    Rows that can't be scored stay in the output, with the reason.
+  - **Outputs:**
+    - `scores.tsv`;
+    - `salmo-snp/chrombpnet_<model>.tsv.gz` (`chrom pos ref alt score`, score = |logFC|) with its `layers.yaml`
+      entry;
+    - `variants.<model>.bed`;
+    - `profiles.tsv.gz` and `plots/` for the top SNPs, and `overview.png`;
+    - `README.txt`, which explains every column, and `run.json`.
+  - **Python API:** `Genome`, `Model` and `score_variants`. These are for salmo-snp's server: it keeps the models
+    loaded and scores one SNP at a time.
+- **`scripts/09_scorer_bundle.sbatch`** and **`scorer_bundle.py`** build one model's scorer files, in
+  `<results>/scorer/v1/<model>/`:
+  - `fold_<k>.onnx`: tf2onnx 1.16.1, opset 13;
+  - `onnx_check.tsv`;
+  - `peak_counts.npz`: variant-scorer's peak predictions per fold, from the benchmark's `peak_scores.tsv`;
+  - `background.npz`: the held-out |logFC| and JSD of the benchmark's 100,000 random public SNPs, which the
+    percentiles are taken from;
+  - `test_variants.tsv`: per fold, 30 random background SNPs and the 10 with the largest |logFC|, each with
+    variant-scorer's scores;
+  - `manifest.json`.
+
+  The job fails unless both backends reproduce variant-scorer's scores of the test SNPs.
+- **On Orion:**
+  - `scripts/predict.sh [--gpu] [--models ...] [--all-folds] <variants> <out dir>` submits `10_predict.sbatch`. It
+    runs on 16 CPU cores with onnxruntime, or on one GPU with Keras.
+  - `scripts/predict_test.sbatch` runs the tests below.
+- **Elsewhere:** `scripts/predict_download.sh <model>` fetches a release from salmobase and checks every file
+  against its SHA256SUMS.
+- **Releases:**
+  - `07_release.sbatch` copies the scorer files into each release as `scorer/`.
+  - The model card gains a "Score your own SNPs" section and the published AQUA-FAANG citation (Baudement et al.,
+    Nat Ecol Evol 2026, as in salmo-snp's layers.yaml).
+  - `06_bench_submit.sh` now queues the scorer job in each model's chain.
+- **Docs and tools:**
+  - `README.md` (new) and `tests/example_snps.tsv` (public SNPs plus edge cases).
+  - Tools are pinned in config.yaml: `tools.onnx_py39` (tf2onnx 1.16.1, onnx 1.12.0 and onnxruntime 1.19.2 for the
+    image's Python 3.9) and `tools.scorer_venv` (Python 3.13.1, numpy 2.2.6, onnxruntime 1.22.0).
+
+Choices made here are technical, not biology. Each is stated in the outputs:
+
+- **Default fold:** the held-out fold, as in the benchmark and the model card.
+- **Percentile reference:** the benchmark's random public SNPs. The public table isn't scored yet (G adds to the SNP
+  set first), and the background is a random sample of it.
+- **salmo-snp score:** |logFC| by default, the first choice in hand-back item 1. Which scores go into salmo-snp
+  releases is still G's call (question 5).
+
+## Jobs
+
+| Job | What | Outcome |
+|---|---|---|
+| 1547329 | `09_scorer_bundle.sbatch Gill` (cn-37, 8 CPUs) | Completed 09:16 in 5 min 27 s; `<results>/scorer/v1/Gill/`, 125 MB. ONNX against Keras, and both backends against variant-scorer: below. onnxruntime's thread-pinning errors in the log are harmless; the script now sets its threads. |
+| 1547332 | `predict_test.sbatch Gill` (cn-37, 16 CPUs) | Completed 09:24 in 5 min 25 s: all four tests pass ("Tests", below) |
+| 1547333, 1547335, 1547337, 1547339, 1547341 | `09_scorer_bundle.sbatch` for Liver, Brain, Testis, Ovary and Muscle | Queued after each model's five held-out scoring jobs (`chain_jobs.tsv`, column 5) |
+| 1547334, 1547336, 1547338, 1547340, 1547342-1547350 | The 13 release jobs, resubmitted with the new `07_release.sbatch` | They keep their dependencies, plus `afterany` on the model's scorer job. They replace 1547182-1547194, which were cancelled by ID: SLURM keeps a job's script as it was at submission. |
+
+## Gill's scorer files (job 1547329)
+
+ONNX against Keras (TensorFlow, CPU), on 104 windows per fold (64 test-peak summits and the fold's 40 test SNPs):
+
+| Fold | Largest difference, profile logits | Largest difference, log counts |
+|---|---|---|
+| 0 | 1.9e-6 | 3.8e-6 |
+| 1 | 1.9e-6 | 2.2e-6 |
+| 2 | 1.9e-6 | 2.2e-6 |
+| 3 | 1.9e-6 | 3.3e-6 |
+| 4 | 1.9e-6 | 3.3e-6 |
+
+The scorer against variant-scorer's benchmark scores (GPU) on the 200 test SNPs. "Allowed" is the manifest's
+tolerance; counts are compared relatively, the rest absolutely.
+
+| Score | onnxruntime | Keras | Allowed |
+|---|---|---|---|
+| ref counts | 2.9e-6 | 2.9e-6 | 1e-3 |
+| alt counts | 2.8e-6 | 2.1e-6 | 1e-3 |
+| logFC | 4.7e-6 | 5.0e-6 | 1e-3 |
+| JSD | 2.5e-7 | 2.6e-7 | 1e-3 |
+| active-allele quantile | 4.7e-6 | 4.7e-6 | 1e-3 |
+
+The largest quantile difference, 4.7e-6, is one peak in 212,413 crossed through rounding. The background has
+100,000 SNPs and each fold's peak reference 212,413 peaks.
+
+## Tests (job 1547332, `scripts/predict_test.sbatch Gill`)
+
+1. **Self-test in Python 3.13.1** with numpy 2.2.6 and onnxruntime 1.22.0 only (no TensorFlow installed), as salmo-snp
+   would run it: PASS, with the same differences as above (logFC 4.7e-6).
+2. **`tests/example_snps.tsv` as a table and as a VCF** (plus one multi-allelic row, which became two rows): the 13
+   shared rows have identical scores.
+   - Nine rows were scored, including the `ssa25` and `chr2` chromosome names and lower-case alleles.
+   - Four were reported with their reasons: swapped alleles ("ref is T, but Ssal_v3.1 has C ... may be swapped"), an
+     indel, MT, and position 500.
+   - The three `strong_in_peak` SNPs reproduce their benchmark scores. For example, 22:60384449 G>C has logFC -0.460,
+     JSD 0.070, active-allele quantile 0.985 and |logFC| percentile 99.9.
+3. **salmo-snp's own reader** (`snpdata.build.read_variant_scores`, salmo-snp 58267fe, with duckdb 2.0.1) read the
+   score file: 8 rows (the 9 scored rows less one duplicate), with salmo-snp's percentiles.
+4. **Speed**, with onnxruntime on cn-37, model loading included:
+   - 1,000 random background SNPs on 16 cores: 181 s, about 5.5 SNPs a second;
+   - 100 SNPs on 1 core: 94 s, about 1 s per SNP.

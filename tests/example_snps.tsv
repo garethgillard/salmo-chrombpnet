@@ -1,0 +1,14 @@
+chrom	pos	ref	alt	id
+22	60384449	G	C	strong_in_peak_1
+1	7573715	T	A	strong_in_peak_2
+20	88193852	T	C	strong_in_peak_3
+1	142815804	C	T	public_1
+ssa25	9282904	A	G	ssa_naming
+chr2	90364955	C	T	chr_naming
+5	5630222	C	A	public_5
+6	5783912	T	A	public_6
+3	76322678	T	C	swapped_alleles
+9	93139556	T	TA	indel
+MT	100	A	G	mitochondrion
+3	500	A	G	chromosome_start
+1	142815804	c	t	lowercase_repeat
