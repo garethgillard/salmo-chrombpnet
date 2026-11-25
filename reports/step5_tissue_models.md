@@ -328,7 +328,21 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   - There is no sign of leakage. LORe peaks with their partner in training score +0.03 (CI includes 0, 874 peaks),
     close to the no-block reference (+0.01), as in Gill.
   - Brain's JSD can't be compared with Gill's 0.55 (other data and peak sets); its gap to the bias model can.
-- **Liver** (as of 10:48): the five folds are at epochs 13, 10, 9, 9 and 8, at about 50-58 min an epoch. Folds 0, 1
-  and 3 are still improving. With early stopping after 5 epochs without a gain, the earliest finishes are about
-  14:10-15:30. Gill stopped at 14-21 epochs and Brain fold 0 at 22, so the last Liver folds are likely to run into
-  the night.
+- **Running, as of 14:00** (from each fold's `models/chrombpnet.log` in scratch). "Earliest stop" assumes no further
+  gain: early stopping waits 5 epochs after the best one.
+
+  | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Earliest stop |
+  |---|---|---|---|---|---|
+  | Liver 0 | 1, 1543864, gn-0 | 11-24 23:37 | 17 (15) | 51 | 16:30 |
+  | Liver 1 | 2, 1543865, gn-3 | 01:28 | 13 (12) | 54 | 16:47 |
+  | Liver 2 | 3, 1543866, gn-1 | 03:07 | 12 (11) | 50 | 16:32 |
+  | Liver 3 | 4, 1543867, gn-0 | 02:36 | 13 (13) | 50 | 17:41 |
+  | Liver 4 | 5, 1543868, gn-1 | 03:07 | 12 (12) | 53 | 18:09 |
+  | Brain 1 | 7, 1543880, gn-2 | 11:04 | 4 (4) | 40 | still improving fast |
+
+  - Liver's gains have slowed: each fold's validation loss fell by 3-6 over its last 5 epochs (from 679-707 after
+    epoch 1 to 630-639 now).
+  - The QC then takes about 45 min (fold 4's longer: it also computes contribution scores). So the first Liver tasks
+    end about 17:15 at the earliest, and later for every epoch that still improves.
+  - Brain fold 1's validation loss still falls by 25-40 an epoch. Fold 0 needed 22 epochs, which would put fold 1's
+    end near 02:00.
