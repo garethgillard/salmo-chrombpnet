@@ -157,7 +157,7 @@ if has_scorer:
               "one table (logFC, JSD, active-allele quantile, percentiles among the 100,000 random public SNPs, whether "
               "the SNP is in a training peak), a salmo-snp score file with its layers.yaml entry, a BED track, and the "
               "predicted profiles of the top SNPs with plots. Its scores equal variant-scorer's on "
-              "`scorer/test_variants.tsv`; `--self-test` repeats that check on a new computer.", ""]
+              "`scorer/test_variants.tsv`, the SNPs that `--self-test` scores.", ""]
 lines += ["## Use with variant-scorer", "",
           "Score SNPs with [variant-scorer](https://github.com/kundajelab/variant-scorer) as this project did:",
           "`variant_scoring.per_chrom.py -l <variants> -sc chrombpnet -g <Ssal_v3.1 chr1-chr29 FASTA> -s <chrom sizes> "
