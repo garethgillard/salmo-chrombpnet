@@ -197,7 +197,7 @@ models as we go in steps."
 | 1543863 | `05_model_inputs.sbatch` (array 2, 4, 5, 6: Liver, Testis, Ovary, Muscle), background matched to 150,000 peaks, GPU-node CPUs, 32 GB | Liver, Testis, Ovary completed 21:06-21:07; Muscle (_6) cancelled 21:12 after 3 folds (difference 0.14-0.16) |
 | 1543926 | `05_model_inputs.sbatch` (array 6: Muscle), background matched to 60,000 peaks | completed 21:16 (4 min); no background region overlaps a training peak |
 | 1543176 | `05_train.sbatch`, wave gill (5 tasks) | completed 2026-11-25 03:07, about 28 min per epoch (fold 1 31 min). Stopped early (5 epochs without improvement): **fold 2** (task 3, job 1543192) after 14 epochs, model at 22:23, QC done 22:56; **fold 4** (task 5, job 1543176) after 18, model at 23:54, QC with contribution scores done 03:05; **fold 3** (task 4, job 1543193) after 18, model at 00:17, QC done 00:53 (sections below); **fold 0** (task 1, job 1543190) after 21, model at 01:27, QC done 02:01; **fold 1** (task 2, job 1543191) after 21, model at 02:33, QC done 03:07 |
-| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37; limit 3 from 01:28 (job 1544874), and Liver fold 1 (task 2, job 1543865) running from 01:28 on gn-3; limit 4 from 02:36 (job 1544872), and Liver fold 3 (task 4, job 1543867) running from 02:36 on gn-0 (SLURM took it before task 3); limit 6 from 03:07 (job 1543201, gill ended), and Liver folds 2 and 4 (tasks 3 and 5, jobs 1543866 and 1543868) running from 03:07 on gn-1 |
+| 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37; limit 3 from 01:28 (job 1544874), and Liver fold 1 (task 2, job 1543865) running from 01:28 on gn-3; limit 4 from 02:36 (job 1544872), and Liver fold 3 (task 4, job 1543867) running from 02:36 on gn-0 (SLURM took it before task 3); limit 6 from 03:07 (job 1543201, gill ended), and Liver folds 2 and 4 (tasks 3 and 5, jobs 1543866 and 1543868) running from 03:07 on gn-1. Brain fold 0 (task 6, job 1543879) completed 11:04 (training 21:00-10:18, QC 45 min), and Brain fold 1 (task 7, job 1543880) started at once on gn-2 |
 | 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | completed 03:07: at most 6 tasks at once |
 | 1543177, 1543184-1543189, 1543194-1543198 | `04_modisco.sbatch` for each model's fold 4 (1543190-1543193 are not among them: they are gill's array tasks 1-4) | Gill's (1543177) completed 04:17 (1 h 12 min; its motifs in `reports/step6_benchmark.md`, Gill's release); the others queued behind their tasks |
 
@@ -305,3 +305,30 @@ Ss4R leakage: counts r in test peaks, minus that of test peaks with no partner i
   earliest. The earlier estimate (03:00-04:00) left out fold 4's contribution scores and TF-MoDISco.
 - Training-set check: ChromBPNet's hyperparameter step reads the peaks on the training and validation chromosomes
   only (fold 3: 168,005 peaks; its test chromosomes' 44,428 are read separately for the test metrics).
+
+## The main wave: Liver and Brain (from 2026-11-25)
+
+Brain folds 1-4 start as GPUs free up (tasks 7-10).
+
+| Fold | Test chromosomes | Epochs (best) | Model; QC done | Test peaks | Counts r (Spearman) | Profile median JSD | Bias model alone: r / JSD | Tn5 response |
+|---|---|---|---|---|---|---|---|---|
+| Brain 0 | 1, 4, 8, 20, 22, 24 | 22 (17) | 10:18; 11:04 | 56,890 | 0.651 (0.607) | 0.387 | 0.068 / 0.482 | 0.002 |
+
+Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is not in training (95% CI):
+
+| Fold | LORe, partner in training | AORe, partner in training | In no homeologous block |
+|---|---|---|---|
+| Brain 0 | +0.033 (-0.013 to 0.075; 874 peaks) | +0.020 (0.009 to 0.031) | +0.011 (-0.013 to 0.033) |
+
+- **Brain fold 0** (job 1543879, gn-2) trained 21:00-10:18: it stopped after 22 epochs (best 17) and passed QC by
+  11:04.
+  - It predicts its test chromosomes well: counts r 0.651, against 0.068 for the bias model alone. Profile JSD is
+    0.387, against the bias model's 0.482.
+  - Tn5 bias is corrected (at most 0.002).
+  - There is no sign of leakage. LORe peaks with their partner in training score +0.03 (CI includes 0, 874 peaks),
+    close to the no-block reference (+0.01), as in Gill.
+  - Brain's JSD can't be compared with Gill's 0.55 (other data and peak sets); its gap to the bias model can.
+- **Liver** (as of 10:48): the five folds are at epochs 13, 10, 9, 9 and 8, at about 50-58 min an epoch. Folds 0, 1
+  and 3 are still improving. With early stopping after 5 epochs without a gain, the earliest finishes are about
+  14:10-15:30. Gill stopped at 14-21 epochs and Brain fold 0 at 22, so the last Liver folds are likely to run into
+  the night.
