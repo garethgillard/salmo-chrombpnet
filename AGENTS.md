@@ -604,6 +604,8 @@ Items 6-11 are the salmo-snp integration (Decided, 2026-11-24; Plan step 7).
   - log each SLURM job's ID and outcome in the step's report.
 - **Pin versions:** the ChromBPNet image digest or package version, variant-scorer's commit, and the genome file's
   checksum.
+- **SLURM keeps a job's script as it was at submission:** after changing an sbatch script, resubmit its queued jobs
+  (2026-11-25: Gill's first release lacked the LICENSE that a later edit added).
 - **Record decisions:** put each of G's answers under Decided in this file, with the date.
 
 ## Orion setup (step 0, 2026-11-21)
@@ -827,10 +829,13 @@ Details and job logs: `reports/step0_setup.md`.
     to test direction (10 of 1,899 fish-sites; r 0.07 over all of them); Synchrosmolt eQTL likely against unlikely SNPs,
     |logFC| AUC 0.523, below the no-allele control (0.559) and DeepFARM (0.547-0.563), 0.641 in training peaks
     (DeepFARM 0.712; 48 genes); cis-lead direction at chance (49%); fold agreement r 0.674. No gill caQTL set.
+  - **Gill's release (2026-11-25 04:26):** `<results>/release/v1/Gill/`, 497 MB. TF-MoDISco (fold 4): SP/KLF, CTCF,
+    ETS, NFY, grainyhead and p53-family motifs; 3% of seqlets Tn5-like. Releases leave out the Synchrosmolt eQTL
+    results (config.yaml `release.include_eqtl: false`, until the authors agree). The queued release jobs were
+    resubmitted with the fixed script (1547182-1547194, `chain_jobs.tsv`).
 - Next:
-  1. Gill's release comes about 04:30-06:30 on 2026-11-25 at the earliest (after fold 4's TF-MoDISco); its scoring,
-     tests and release follow by themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained
-     model is ready");
+  1. Gill's release is built (`<results>/release/v1/Gill/`, 2026-11-25 04:26; dry run OK; told G). Upload it after
+     G's go-ahead: `MODE=run scripts/08_salmobase_sync.sh Gill` on a login node, as a background task;
   2. then each model as it finishes; the cross-model tables update after each;
   3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;

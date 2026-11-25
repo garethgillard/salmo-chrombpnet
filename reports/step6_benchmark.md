@@ -129,7 +129,8 @@ merged-against-per-condition check.
 | 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min) |
 | 1543224 | `06_bench_model.sbatch Gill` | completed 03:45 (1 min 51 s): next section |
 | 1543225 | `06_bench_cross.sbatch` | completed 03:45 (3 s): Gill's rows in `<results>/benchmark/results/cross/`; the merged-against-per-condition table waits for the Liver model |
-| 1543226 | `07_release.sbatch Gill` | queued behind Gill's TF-MoDISco (1543177, running from 03:05) |
+| 1543226 | `07_release.sbatch Gill` | completed 04:17 (6 s), but with the script as it was at submission (15:55): no LICENSE (next section). Rebuilt with the fixed script as 1547180, and after its commit as 1547181 (04:26) |
+| 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
 
 ## Gill, the first model through the tests (2026-11-25 03:45)
 
@@ -159,6 +160,30 @@ liver, brain, gonad and muscle).
 - So the gill model predicts accessibility well (counts r 0.60 in test peaks, against 0.03 for the bias model), but its
   variant effects find little signal in these tests. The pilot liver model was similar: caQTL |logFC| AUC 0.54,
   against 0.66 for the region-only control.
+
+## Gill's release (2026-11-25 04:26)
+
+`<results>/release/v1/Gill/`: 497 MB, 20 files: the five fold models (bias-free, and with the bias model), the
+training peaks, `qc.tsv`, `motifs_fold4.txt`, `benchmark/`, LICENSE, MODEL_CARD.md and SHA256SUMS.
+
+- **TF-MoDISco** on fold 4 (1543177, 1 h 12 min on 4 CPUs): 57 motifs from 19,676 seqlets in 30,000 test peaks, 3% of
+  them in a Tn5-like motif (pattern 10). The largest, by their best known match: SP/KLF (3,869 seqlets), CTCF (1,804),
+  ETS (ERG, ETS1; 1,639), NFY (1,479), two grainyhead patterns (GRHL1/2; 629 and 519) and a p53-family one (435).
+  Patterns 1, 5, 9 and 11 (386-3,771 seqlets) have no good match.
+- **Fixes before publishing** (commit 8e5d2d8):
+  - LICENSE: SLURM keeps a job's script as it was at submission. The chain was submitted at 15:55, before the licence
+    copy was added to `07_release.sbatch` (16:12), so the first build (1543226) had no LICENSE, though its card linked
+    one. Gill's release was rebuilt, and the other 13 release jobs were resubmitted (table above). No other queued job
+    has an outdated script: the stored scripts of the scoring, tests, cross-model, TF-MoDISco and training jobs match
+    the repository.
+  - The Synchrosmolt eQTL results stay out of releases (config.yaml `release.include_eqtl: false`): AGENTS.md keeps
+    them an internal test until the authors agree. They stay in `<results>/benchmark/results/Gill/`.
+  - The card is public: no notes from `models.tsv` (they quote internal decisions) and no Orion paths. The `|logFC|`
+    row had broken its table (pipes now escaped). The Ss4R columns show LORe, AORe and no homeologous block, with a
+    note on how to read them. Tables with no rows (Gill's caQTL) are left out.
+- **Dry run** of `scripts/08_salmobase_sync.sh Gill` (login-03, 04:29): checksums OK; 20 files, 521 MB, all new, to
+  `salmobase:datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/`; nothing deleted; the server has 1.2 TB free.
+  The upload waits for G's go-ahead. (The script, and three other `.sh` scripts, weren't executable; now they are.)
 
 ## Licence and serving (G, 2026-11-24)
 
