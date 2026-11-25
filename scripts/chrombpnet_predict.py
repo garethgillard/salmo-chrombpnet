@@ -732,9 +732,7 @@ How to read it
   MODEL_CARD.md.
 
 Licence and citation
-  The models and this scorer: PolyForm Noncommercial 1.0.0, copyright NMBU (the LICENSE file of each release);
-  commercial use needs NMBU's permission. Cite ChromBPNet ({chrombpnet}), AQUA-FAANG ({aquafaang}) and
-  salmo-chrombpnet (NMBU).
+{licence}
 """
 
 
@@ -781,7 +779,11 @@ def write_outputs(out, genome, models, all_rows, args, source, n_in, started):
     (out / "README.txt").write_text(README.format(
         models=names, version=__version__, date=time.strftime("%Y-%m-%d"),
         what=textwrap.fill(what, 116, initial_indent="  ", subsequent_indent="  "),
-        salmosnp_score=args.salmosnp_score, top=args.top, extra=extra, chrombpnet=CHROMBPNET, aquafaang=AQUAFAANG))
+        salmosnp_score=args.salmosnp_score, top=args.top, extra=extra,
+        licence=textwrap.fill(
+            "The models and this scorer: PolyForm Noncommercial 1.0.0, copyright NMBU (the LICENSE file of each "
+            f"release); commercial use needs NMBU's permission. Cite ChromBPNet ({CHROMBPNET}), AQUA-FAANG "
+            f"({AQUAFAANG}) and salmo-chrombpnet (NMBU).", 116, initial_indent="  ", subsequent_indent="  ")))
     run = {"scorer": __version__, "date": time.strftime("%Y-%m-%d %H:%M:%S"), "seconds": round(time.time() - started),
            "input": source, "input_rows": n_in, "genome": str(genome.path), "folds": args.folds,
            "backend": args.backend, "gpu": args.gpu, "threads": models[0].threads if models else None,
