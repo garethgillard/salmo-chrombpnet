@@ -165,3 +165,32 @@ The largest quantile difference, 4.7e-6, is one peak in 212,413 crossed through 
 - **Fix:** a genome without a `.fai` in a read-only folder could not be indexed when no output folder was given
   (`--self-test`). The index now falls back to the user's cache (`~/.cache/salmo-chrombpnet/`, named with the
   FASTA's size). This was tested on a small FASTA in a read-only folder.
+
+## The scorer in the releases (G, 2026-11-25: "Add the scorer script to the releases under the same licence")
+
+- `scripts/chrombpnet_predict.py` (scorer 1.0.1) changes:
+  - its header carries the release LICENSE's `Required Notice:` line (Copyright 2026 NMBU), PolyForm Noncommercial
+    1.0.0, as PolyForm asks of every copy;
+  - it credits variant-scorer (MIT License, Copyright (c) 2022 Kundaje Lab) for the scoring rules it reimplements;
+  - its docstring is written for users of a release: install, then run from the release folder.
+- Each model's `scorer/` now carries `chrombpnet_predict.py`, the version that passed that model's checks.
+  - `scorer_bundle.py` copies it in. The queued scorer jobs (Liver, Brain, Testis, Ovary, Muscle) read that file
+    when they start, so they needed no resubmission.
+  - For Gill it was copied into `<results>/scorer/v1/Gill/` directly.
+- The card points to `scorer/chrombpnet_predict.py` with install and run commands. Its licence section covers the
+  models and the scorer, with the variant-scorer credit. The scorer's README.txt now wraps its licence and citation
+  paragraph.
+
+| Job | What | Outcome |
+|---|---|---|
+| 1547401, 1547403, 1547408 | `07_release.sbatch Gill` (commits a78e777, bf49db6, da081d9; the last is the release) | Completed in 5-6 s each: 30 files, now with `scorer/chrombpnet_predict.py` |
+| 1547404, 1547409 | The release's own copy of the script, run from the release folder as the card says (Python 3.13 without TensorFlow, Ensembl FASTA) | Completed in 59 s each. Release checksums OK; the copy equals the repository's (da081d9); self-test PASS (logFC within 4.7e-6); the example SNPs give the same scores as before |
+
+Dry run of `scripts/08_salmobase_sync.sh Gill` (login-03, 10:16):
+
+- release checksums OK;
+- one new file (`scorer/chrombpnet_predict.py`), nothing deleted;
+- MODEL_CARD.md and SHA256SUMS change;
+- the other files differ only in their modification times (rsync's `..t`), so their contents aren't sent again.
+
+The upload waits for G's go-ahead.
