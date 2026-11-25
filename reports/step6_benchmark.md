@@ -161,7 +161,7 @@ liver, brain, gonad and muscle).
   variant effects find little signal in these tests. The pilot liver model was similar: caQTL |logFC| AUC 0.54,
   against 0.66 for the region-only control.
 
-## Gill's release (2026-11-25 04:26)
+## Gill's release (built 2026-11-25 04:26; on salmobase 07:39)
 
 `<results>/release/v1/Gill/`: 497 MB, 20 files: the five fold models (bias-free, and with the bias model), the
 training peaks, `qc.tsv`, `motifs_fold4.txt`, `benchmark/`, LICENSE, MODEL_CARD.md and SHA256SUMS.
@@ -183,7 +183,15 @@ training peaks, `qc.tsv`, `motifs_fold4.txt`, `benchmark/`, LICENSE, MODEL_CARD.
     note on how to read them. Tables with no rows (Gill's caQTL) are left out.
 - **Dry run** of `scripts/08_salmobase_sync.sh Gill` (login-03, 04:29): checksums OK; 20 files, 521 MB, all new, to
   `salmobase:datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/`; nothing deleted; the server has 1.2 TB free.
-  The upload waits for G's go-ahead. (The script, and three other `.sh` scripts, weren't executable; now they are.)
+  (The script, and three other `.sh` scripts, weren't executable; now they are.)
+- **Uploaded** (G, 2026-11-25: "You can upload gill release to salmobase"): `MODE=run scripts/08_salmobase_sync.sh
+  Gill` on login-03 as a background task, 07:39 (log `<results>/logs/salmobase_sync_Gill_20261125_0739.log`).
+  - Staged in the salmobase share (`/mnt/project/ELIXIR/salmobase/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/`),
+    then 521 MB sent to the server; its copy matches SHA256SUMS. Files are 644 and directories 755; nothing outside
+    `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/>: MODEL_CARD.md, LICENSE
+    and fold 0's bias-free model, downloaded over HTTPS, match their checksums, and SHA256SUMS is identical to
+    Orion's. A second dry run sends nothing.
 
 ## Licence and serving (G, 2026-11-24)
 

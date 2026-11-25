@@ -833,14 +833,16 @@ Details and job logs: `reports/step0_setup.md`.
     ETS, NFY, grainyhead and p53-family motifs; 3% of seqlets Tn5-like. Releases leave out the Synchrosmolt eQTL
     results (config.yaml `release.include_eqtl: false`, until the authors agree). The queued release jobs were
     resubmitted with the fixed script (1547182-1547194, `chain_jobs.tsv`).
+  - **Gill on salmobase (2026-11-25 07:39, G's go-ahead):**
+    <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/>; the server's copy matches
+    SHA256SUMS (`reports/step6_benchmark.md`).
 - Next:
-  1. Gill's release is built (`<results>/release/v1/Gill/`, 2026-11-25 04:26; dry run OK; told G). Upload it after
-     G's go-ahead: `MODE=run scripts/08_salmobase_sync.sh Gill` on a login node, as a background task;
-  2. then each model as it finishes; the cross-model tables update after each;
-  3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
+  1. each model's tests and release as it finishes (Liver and Brain are training); the cross-model tables update
+     after each;
+  2. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
      the folder is `datasets/chrombpnet/AtlanticSalmon/`);
-  4. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
+  3. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
