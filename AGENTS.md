@@ -743,10 +743,10 @@ Details and job logs: `reports/step0_setup.md`.
     still left 0.14-0.16). Each main-wave task now waits only for its own model's inputs, and Muscle is back at 64 GB.
     Brain fold 0 started at 21:00.
   - **Gill fold 2, the first finished fold model (2026-11-24 22:56):** 14 epochs (early stop), counts r 0.582 in test
-    peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage. Fold 3 (00:53):
-    counts r 0.632, JSD 0.554, no leakage. Fold 4's model was done at 23:54, but its QC (contribution scores) runs
-    until about 03:15, then TF-MoDISco (1-3 h); folds 0 and 1 end training about 01:30 and 02:40 at the earliest. So
-    Gill's tests and release (automatic) come about 04:40-06:30 at the earliest.
+    peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage. Fold 3 (00:53)
+    and fold 0 (02:01): counts r 0.632 and 0.631, JSD 0.554 and 0.553, no leakage. Fold 4's model was done at 23:54,
+    but its QC (contribution scores) runs until about 03:05, then TF-MoDISco (1-3 h); fold 1 ends training about 02:35
+    at the earliest. So Gill's tests and release (automatic) come about 04:30-06:30 at the earliest.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
@@ -821,7 +821,7 @@ Details and job logs: `reports/step0_setup.md`.
   - Tested on the per-condition Liver_Mature_Female scores (results/Liver_Mature_Female_as_Liver): step 4's
     allelic-imbalance counts are reproduced exactly; direction agreement 66.9% over its four folds.
 - Next:
-  1. Gill's release comes about 04:40-06:30 on 2026-11-25 at the earliest (after fold 4's TF-MoDISco); its scoring,
+  1. Gill's release comes about 04:30-06:30 on 2026-11-25 at the earliest (after fold 4's TF-MoDISco); its scoring,
      tests and release follow by themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained
      model is ready");
   2. then each model as it finishes; the cross-model tables update after each;

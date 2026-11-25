@@ -196,7 +196,7 @@ models as we go in steps."
 | 1542670_3, 1542670_4 | Muscle and Ovary inputs | bigwigs and peaks done; background **failed** at 18:10 and 18:00: `prep nonpeaks` stopped after 3 hours (see above) |
 | 1543863 | `05_model_inputs.sbatch` (array 2, 4, 5, 6: Liver, Testis, Ovary, Muscle), background matched to 150,000 peaks, GPU-node CPUs, 32 GB | Liver, Testis, Ovary completed 21:06-21:07; Muscle (_6) cancelled 21:12 after 3 folds (difference 0.14-0.16) |
 | 1543926 | `05_model_inputs.sbatch` (array 6: Muscle), background matched to 60,000 peaks | completed 21:16 (4 min); no background region overlaps a training peak |
-| 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50, about 28 min per epoch (fold 1 31 min). Stopped early (5 epochs without improvement): **fold 2** (task 3, job 1543192) after 14 epochs, model at 22:23, QC done 22:56; **fold 4** (task 5, job 1543176) after 18, model at 23:54, QC with contribution scores until about 03:15; **fold 3** (task 4, job 1543193) after 18, model at 00:17, QC done 00:53 (sections below); **fold 0** (task 1, job 1543190) after 21, model at 01:27, QC until about 02:00. Fold 1 (task 2) had 18 epochs at 01:04, best at 16: it ends after epoch 21 at the earliest, about 02:40 |
+| 1543176 | `05_train.sbatch`, wave gill (5 tasks) | running from 15:50, about 28 min per epoch (fold 1 31 min). Stopped early (5 epochs without improvement): **fold 2** (task 3, job 1543192) after 14 epochs, model at 22:23, QC done 22:56; **fold 4** (task 5, job 1543176) after 18, model at 23:54, QC with contribution scores until about 03:15; **fold 3** (task 4, job 1543193) after 18, model at 00:17, QC done 00:53 (sections below); **fold 0** (task 1, job 1543190) after 21, model at 01:27, QC done 02:01. Fold 1 (task 2) had 20 epochs at 02:04, best at 16: it ends after epoch 21 at the earliest, about 02:35 |
 | 1543178 | `05_train.sbatch`, wave main (63 tasks) | stuck at 18:00 (DependencyNeverSatisfied, after 1542670_4 failed). From 21:00 each model's tasks wait only for their own inputs: Liver (1-5) for 1543863_2, Testis (11-15) _4, Ovary (16-20) _5, Muscle (21-25) 1543926_6 (all done by 21:16); the others none. Since then every task waits only for a GPU slot (at most 1 at once until gill ends). Brain fold 0 (task 6) running from 21:00. From 23:31 the tasks start in `models.tsv` order (Nice per model; last section); limit 2 from 23:36, and Liver fold 0 (task 1, job 1543864) running from 23:37; limit 3 from 01:28 (job 1544874), and Liver fold 1 (task 2, job 1543865) running from 01:28 on gn-3 |
 | 1543201 | `05_throttle.sbatch 1543178 6`, after the gill array | queued |
 | 1543177, 1543184-1543189, 1543194-1543198 | `04_modisco.sbatch` for each model's fold 4 (1543190-1543193 are not among them: they are gill's array tasks 1-4) | queued behind their tasks |
@@ -260,6 +260,7 @@ Each fold's QC as it finishes, beside fold 2's (`<results>/models/tissue/Gill/fo
 |---|---|---|---|---|---|---|---|---|
 | 2 | 2, 10, 14, 18, 25, 27 | 14 (9) | 22:23; 22:56 | 41,693 | 0.582 (0.579) | 0.555 | 0.042 / 0.562 | 0.001-0.002 |
 | 3 | 3, 13, 16, 19, 21, 28 | 18 (13) | 00:17; 00:53 | 44,428 | 0.632 (0.622) | 0.554 | 0.011 / 0.562 | 0.001 |
+| 0 | 1, 4, 8, 20, 22, 24 | 21 (16) | 01:27; 02:01 | 43,839 | 0.631 (0.625) | 0.553 | -0.001 / 0.564 | 0.001-0.002 |
 
 Ss4R leakage: counts r in test peaks, minus that of test peaks with no partner in training (95% CI):
 
@@ -267,6 +268,7 @@ Ss4R leakage: counts r in test peaks, minus that of test peaks with no partner i
 |---|---|---|---|
 | 2 | -0.078 (-0.107 to -0.050) | +0.036 (0.015 to 0.057) | -0.001 (-0.033 to 0.028) |
 | 3 | -0.080 (-0.118 to -0.045) | +0.041 (0.026 to 0.056) | +0.041 (0.014 to 0.065) |
+| 0 | -0.143 (-0.222 to -0.066; only 644 peaks) | +0.031 (0.016 to 0.048) | +0.020 (-0.010 to 0.048) |
 
 - **Fold 3:** no leakage either. LORe peaks with their partner in training again score lower, and AORe peaks with
   their partner in training score no higher than peaks in no homeologous block.
@@ -274,11 +276,13 @@ Ss4R leakage: counts r in test peaks, minus that of test peaks with no partner i
   held-out scoring (1543220) at 01:28 (35 min, 50,636 SNPs). Job 1544874 then gave that GPU to the main wave: limit 3
   (three gill tasks still run), and Liver fold 1 (task 2, job 1543865) started at 01:28 on gn-3.
 - **Fold 4** stopped after 18 epochs (best 13) at 23:54. Its QC includes the contribution scores for TF-MoDISco
-  (30,000 peaks, about 180 a minute from 00:26), so it ends about 03:15. Its TF-MoDISco (1543177, 4 CPUs) follows;
+  (30,000 peaks, about 190 a minute from 00:26; 19,100 done at 02:06), so it ends about 03:05. Its TF-MoDISco (1543177, 4 CPUs) follows;
   the pilot's took 1 h 20 min to 3 h 15 min.
-- **Fold 0** stopped after 21 epochs (best 16) at 01:27; its QC runs until about 02:00, then its scoring. Fold 1 had
-  18 epochs at 01:04, best at 16, so it stops after epoch 21 at the earliest (about 02:40), then about 35 min of QC
-  and 35 min of held-out scoring.
+- **Fold 0** stopped after 21 epochs (best 16) at 01:27, and its QC finished at 02:01: no leakage either (and few of
+  its test peaks are LORe peaks with their partner in training). Its agreement scoring (1543215) finished in 3 min; the
+  held-out scoring (1543214) runs until about 02:37, and then job 1544872 raises the main wave's limit to 4.
+- Fold 1 had 20 epochs at 02:04, best at 16, so it stops after epoch 21 at the earliest (about 02:35), then about
+  35 min of QC and 35 min of held-out scoring.
 - So Gill's release (1543226, after its tests 1543224 and TF-MoDISco 1543177) comes about 04:40-06:30 at the
   earliest. The earlier estimate (03:00-04:00) left out fold 4's contribution scores and TF-MoDISco.
 - Training-set check: ChromBPNet's hyperparameter step reads the peaks on the training and validation chromosomes
