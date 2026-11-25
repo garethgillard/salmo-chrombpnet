@@ -743,10 +743,13 @@ Details and job logs: `reports/step0_setup.md`.
     still left 0.14-0.16). Each main-wave task now waits only for its own model's inputs, and Muscle is back at 64 GB.
     Brain fold 0 started at 21:00.
   - **Gill fold 2, the first finished fold model (2026-11-24 22:56):** 14 epochs (early stop), counts r 0.582 in test
-    peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage. Fold 3 (00:53)
-    and fold 0 (02:01): counts r 0.632 and 0.631, JSD 0.554 and 0.553, no leakage. Fold 4's model was done at 23:54,
-    but its QC (contribution scores) runs until about 03:05, then TF-MoDISco (1-3 h); fold 1's model was done at
-    02:33 (QC until about 03:08). So Gill's tests and release (automatic) come about 04:30-06:30 at the earliest.
+    peaks (bias model alone 0.042), profile JSD 0.555 (bias 0.562), Tn5 corrected, no Ss4R leakage.
+  - **All five gill folds trained and QC'd (2026-11-25 03:07):** counts r 0.58-0.63 in test peaks (bias model alone
+    0.00-0.07), profile JSD 0.553-0.558 (bias 0.562-0.565), Tn5 corrected; fold 4 beats the per-condition pilot
+    gill model on the same chromosomes (r 0.584 against 0.490, JSD 0.558 against 0.616). No leakage seen in LORe;
+    AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
+    higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
+    Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
