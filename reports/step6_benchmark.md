@@ -126,7 +126,39 @@ merged-against-per-condition check.
 | 1543305 | `06_bench_agreement_list.sbatch` (GPU-node CPUs) | completed in 18 s: 11,715 SNPs |
 | 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
 | 1543308 | `06_bench_cross.sbatch` (test) | completed |
-| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) running; then Gill's tests (1543224) |
+| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min) |
+| 1543224 | `06_bench_model.sbatch Gill` | completed 03:45 (1 min 51 s): next section |
+| 1543225 | `06_bench_cross.sbatch` | completed 03:45 (3 s): Gill's rows in `<results>/benchmark/results/cross/`; the merged-against-per-condition table waits for the Liver model |
+| 1543226 | `07_release.sbatch Gill` | queued behind Gill's TF-MoDISco (1543177, running from 03:05) |
+
+## Gill, the first model through the tests (2026-11-25 03:45)
+
+`<results>/benchmark/results/Gill/` (`summary.tsv`, `ai.tsv`, `eqtl.tsv`, `folds.tsv`, `qc.tsv`): 241,881
+benchmark SNPs, each scored by the fold that held its chromosome out. There is no gill caQTL set (the caQTL sets are
+liver, brain, gonad and muscle).
+
+| Test | n | ChromBPNet | Other scores |
+|---|---|---|---|
+| Allelic imbalance, 6 fish: direction agreement at significant fish-sites (q < 0.1) | 10 of 1,899 fish-sites tested | 0.50 (0.24-0.76) | DeepFARM 0.50 |
+| Allelic imbalance: Pearson r with the observed log2 ratio, all tested fish-sites | 1,899 | 0.074 (p 0.001); Spearman 0.060 | |
+| Synchrosmolt eQTL: likely-causal against unlikely SNPs of the same genes, AUC | 765 genes; 2,554 likely, 75,560 unlikely | \|logFC\| 0.523 (0.515-0.534); \|logFC\| x JSD x quantile 0.552 | no-allele control 0.559; DeepFARM 0.547 (gill tracks), 0.563 (largest of 48 ATAC tracks) |
+| the same, in the model's training peaks | 48 genes; 53 likely, 221 unlikely | \|logFC\| 0.641 (0.576-0.719) | control 0.625; DeepFARM 0.712 (0.614-0.784), 0.561 |
+| eQTL cis leads: sign of logFC equals the sign of the slope (slope taken per ALT allele) | 7,425 | 0.493 (0.481-0.504) | |
+| Fold agreement on the 11,715 agreement SNPs: pairwise r of logFC | 11,715 | 0.674 (0.646-0.728) | held-out fold against the mean of the other four: r 0.773, same sign 73% |
+
+- **Allelic imbalance** can't test gill's direction: its libraries are weak (1,935 fish-sites with at least 10 reads,
+  against 140,036 in brain), and only 10 fish-sites are significant. Over all 1,899 tested fish-sites, ChromBPNet's
+  logFC goes with the observed allele ratio, but weakly (r 0.07).
+- **eQTL:** the allele effect (|logFC|) barely ranks the likely-causal SNPs above the unlikely ones of the same gene
+  (AUC 0.52). The no-allele control (predicted openness at the reference allele) does better (0.56), and so does DeepFARM
+  (0.55-0.56). A gene's top-scoring SNP is a likely one in 17.7% of genes, as expected by chance (18.1%).
+  - In the model's training peaks the allele effect separates them better (0.64), but DeepFARM's gill tracks do better
+    still (0.71). These are only 48 genes, so the intervals are wide.
+  - Cis-lead direction is at chance (49.3%; 50.6% of the 346 in training peaks).
+- **Fold agreement** is fair: the five folds' logFC correlate at 0.65-0.73 on the same SNPs.
+- So the gill model predicts accessibility well (counts r 0.60 in test peaks, against 0.03 for the bias model), but its
+  variant effects find little signal in these tests. The pilot liver model was similar: caQTL |logFC| AUC 0.54,
+  against 0.66 for the region-only control.
 
 ## Licence and serving (G, 2026-11-24)
 

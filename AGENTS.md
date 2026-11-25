@@ -823,6 +823,10 @@ Details and job logs: `reports/step0_setup.md`.
     the image has no parquet reader, so the caQTL sets are now read from TSV copies).
   - Tested on the per-condition Liver_Mature_Female scores (results/Liver_Mature_Female_as_Liver): step 4's
     allelic-imbalance counts are reproduced exactly; direction agreement 66.9% over its four folds.
+  - **Gill's tests (2026-11-25 03:45, `reports/step6_benchmark.md`):** too few significant allelic-imbalance sites
+    to test direction (10 of 1,899 fish-sites; r 0.07 over all of them); Synchrosmolt eQTL likely against unlikely SNPs,
+    |logFC| AUC 0.523, below the no-allele control (0.559) and DeepFARM (0.547-0.563), 0.641 in training peaks
+    (DeepFARM 0.712; 48 genes); cis-lead direction at chance (49%); fold agreement r 0.674. No gill caQTL set.
 - Next:
   1. Gill's release comes about 04:30-06:30 on 2026-11-25 at the earliest (after fold 4's TF-MoDISco); its scoring,
      tests and release follow by themselves. Tell G when it is ready (G: "Tell me ... when the first fully trained
