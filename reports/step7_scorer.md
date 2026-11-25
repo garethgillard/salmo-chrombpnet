@@ -193,4 +193,10 @@ Dry run of `scripts/08_salmobase_sync.sh Gill` (login-03, 10:16):
 - MODEL_CARD.md and SHA256SUMS change;
 - the other files differ only in their modification times (rsync's `..t`), so their contents aren't sent again.
 
-The upload waits for G's go-ahead.
+**Uploaded** (G, 2026-11-25: "Yes, upload it"): `MODE=run scripts/08_salmobase_sync.sh Gill` on login-03, as a
+background task, 10:17. The log is `<results>/logs/salmobase_sync_Gill_20261125_1017.log`.
+
+- 452 KB sent (the script, the card, SHA256SUMS, and rsync's delta checks). The server's copy matches SHA256SUMS.
+- All files are 644 and folders 755. A second dry run sends nothing.
+- Over HTTPS, <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scorer/chrombpnet_predict.py>
+  and the card match their checksums, and the public SHA256SUMS is identical to Orion's.
