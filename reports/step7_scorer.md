@@ -92,6 +92,9 @@ Choices made here are technical, not biology. Each is stated in the outputs:
 |---|---|---|
 | 1547329 | `09_scorer_bundle.sbatch Gill` (cn-37, 8 CPUs) | Completed 09:16 in 5 min 27 s; `<results>/scorer/v1/Gill/`, 125 MB. ONNX against Keras, and both backends against variant-scorer: below. onnxruntime's thread-pinning errors in the log are harmless; the script now sets its threads. |
 | 1547332 | `predict_test.sbatch Gill` (cn-37, 16 CPUs) | Completed 09:24 in 5 min 25 s: all four tests pass ("Tests", below) |
+| 1547353 | `07_release.sbatch Gill`: the release rebuilt with `scorer/` and the new card (commit c2ef6e8) | Completed 09:25 in 8 s: 29 files. Against the copy on salmobase, only MODEL_CARD.md changed; the other 19 files are byte-identical, and the 10 scorer files are new. |
+| 1547354 | `predict_test.sbatch Gill` again, on the rebuilt release with the final scorer | Completed 09:31 in 4 min 56 s: all four tests pass; 1,000 SNPs on 16 cores in 160 s |
+| 1547355 | `scripts/predict.sh --top 5 tests/example_snps.tsv <results>/scorer/tests/Gill/wrapper_example` | Completed in 4 s: 9 scored, 4 not scored, each with its reason |
 | 1547333, 1547335, 1547337, 1547339, 1547341 | `09_scorer_bundle.sbatch` for Liver, Brain, Testis, Ovary and Muscle | Queued after each model's five held-out scoring jobs (`chain_jobs.tsv`, column 5) |
 | 1547334, 1547336, 1547338, 1547340, 1547342-1547350 | The 13 release jobs, resubmitted with the new `07_release.sbatch` | They keep their dependencies, plus `afterany` on the model's scorer job. They replace 1547182-1547194, which were cancelled by ID: SLURM keeps a job's script as it was at submission. |
 
@@ -137,3 +140,13 @@ The largest quantile difference, 4.7e-6, is one peak in 212,413 crossed through 
 4. **Speed**, with onnxruntime on cn-37, model loading included:
    - 1,000 random background SNPs on 16 cores: 181 s, about 5.5 SNPs a second;
    - 100 SNPs on 1 core: 94 s, about 1 s per SNP.
+
+## Gill's release with the scorer (2026-11-25 09:25)
+
+- `<results>/release/v1/Gill/scorer/` holds the files above. The card gains "Score your own SNPs" and the published
+  AQUA-FAANG citation.
+- Dry run of `scripts/08_salmobase_sync.sh Gill` (login-03, 09:27):
+  - 11 new entries (`scorer/` and its 10 files), nothing deleted; 651 MB in all.
+  - rsync would also refresh the 20 earlier files, because the rebuild gave them new modification times. Their
+    contents are unchanged, so rsync's delta transfer sends almost nothing for them.
+- The upload waits for G's go-ahead.

@@ -857,12 +857,14 @@ Details and job logs: `reports/step0_setup.md`.
     resubmitted with the new `07_release.sbatch` (1547334-1547350). Head kidney and DevMap have no benchmark scoring,
     so no scorer files yet.
 - Next:
-  1. each model's tests, scorer files and release as it finishes (Liver and Brain are training); the cross-model
+  1. Gill's release now has `scorer/` and the new card (rebuilt 2026-11-25 09:25, job 1547353; dry run OK). Upload
+     it after G's go-ahead: `MODE=run scripts/08_salmobase_sync.sh Gill` (login node, background task);
+  2. each model's tests, scorer files and release as it finishes (Liver and Brain are training); the cross-model
      tables update after each;
-  2. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
+  3. publishing: for each finished release, a dry run of `scripts/08_salmobase_sync.sh` (login node), then the upload
      to the salmobase server's datafiles after G's go-ahead (licence decided: PolyForm Noncommercial, as salmo-snp;
      the folder is `datasets/chrombpnet/AtlanticSalmon/`);
-  3. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
+  4. stop before scoring the public SNPs: G adds to the SNP set first (question 4). After the scoring, the salmo-snp
      integration (Plan step 7; ask question 10 first).
 
 ## Conventions for ChromBPNet inputs (step 2, 2026-11-21)
