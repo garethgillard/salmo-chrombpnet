@@ -433,6 +433,11 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
 - **Testis fold 3** (job 1543872, gn-1) trained 04:10-15:54: it stopped after 21 epochs (best 16), and its QC took 26
   min (done 16:20). Counts r 0.680 in its test peaks (bias model alone 0.118), with Testis fold 0 the best so far;
   profile JSD 0.533 (bias model 0.552); Tn5 corrected (0.002). No sign of leakage: LORe -0.019 (3,645 peaks).
+- **Brain's TF-MoDISco** (fold 4; job 1543185, cn-34, 16:14-17:44, 1 h 30 min): 40 motifs from 21,107 seqlets in
+  30,000 test peaks, 4% of them in a Tn5-like motif (pattern 8; the bias-free model's Tn5 footprint is corrected,
+  0.002). The largest, by their best known match: CTCF (5,165 seqlets), VEZF1/MAZ (1,922), NFY (1,321), NEUROD1
+  (987), a CTCFL-like one (903), RFX (852), SP1 (836), NFI (820), ASCL1 (727, a weak match) and NRF1 (726). NEUROD1,
+  ASCL1 and RFX are the neural regulators expected in brain. Brain's release waits for fold 3 (restarted 14:05).
 - **Running, as of 16:05 on 26 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
