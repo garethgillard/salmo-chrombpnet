@@ -508,7 +508,9 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      - alleles from the Synchrosmolt parents' VCF (ENA PRJEB114348); only 366,437 imputed SNPs were tested, so the
        fine-mapped SNP is often a marker rather than the causal variant;
      - the repository has no licence: an internal test until the authors (Sandve lab) agree to its use.
-  5b. **LD-expanded Synchrosmolt gill eQTLs** (G, 2026-11-26: "Yes, build it"). The fine-mapping saw only the
+  5b. **LD-expanded Synchrosmolt gill eQTLs** (G, 2026-11-26: "Yes, build it"; then, 16:50: "Let's hold off on this
+     test for now. Just record what we can do." **On hold:** the blocks are built, nothing is scored; see "What we
+     can do" in `reports/step6_benchmark.md`). The fine-mapping saw only the
      offspring's 366,437 imputed SNPs; in the chr14 hub region the parents carry 900 SNPs where it saw 53, and 62 of
      the 80 SNPs in strong LD with the top SNP were never tested. So a "likely" SNP is usually a marker for a variant
      the eQTL analysis never saw, and ChromBPNet, which scores the base itself, can't recognise it.

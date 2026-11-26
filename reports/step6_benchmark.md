@@ -272,7 +272,7 @@ folds, qc, summary), `scorer/` (11 files, from job 1547333), LICENSE, MODEL_CARD
     suggestion for large transfers) is untested here: the script only runs on login nodes, and SSH to the salmobase
     servers from that node has not been checked.
 
-## The LD-expanded gill eQTL test (G, 2026-11-26: "Yes, build it")
+## The LD-expanded gill eQTL test (G, 2026-11-26: "Yes, build it"; on hold since 16:50)
 
 Why: the Synchrosmolt cis fine-mapping (github.com/celiand/eQTL_WGD_salmo at 0ecaccd, the source of the current
 eQTL test) saw only the 366,437 SNPs imputed in the offspring, about one per 8 kb. In G's chr14 hub file the parents
@@ -302,9 +302,38 @@ Design (config.yaml `benchmark.eqtl_ld_*`; AGENTS.md, Evaluation 5b):
 
 | Job | Script | Outcome |
 |---|---|---|
-| 1549745 | `04_eqtl_ld_sets.sbatch` (PLINK 1.9, BCFtools 1.18; 8 CPUs) | started 16:48 |
-| 1549750 | `10_predict.sbatch eqtl_ld/sets/candidates.tsv eqtl_ld/scores Gill,Liver --no-plots` (GPU, afterok 1549745) | queued |
-| 1549751 | `06_eqtl_ld_test.sbatch Gill,Liver` (afterok 1549750) | queued |
+| 1549745 | `04_eqtl_ld_sets.sbatch` (PLINK 1.9, BCFtools 1.18; 8 CPUs) | completed 16:49 in 35 s: the blocks (below); its scratch folder with PLINK's genotype files deleted |
+| 1549750 | `10_predict.sbatch eqtl_ld/sets/candidates.tsv eqtl_ld/scores Gill,Liver --no-plots` (GPU, afterok 1549745) | cancelled by ID at 16:50, 40 s in, before any scores were written (G: hold off) |
+| 1549751 | `06_eqtl_ld_test.sbatch Gill,Liver` (afterok 1549750) | cancelled by ID at 16:50, before it started |
+
+The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candidates.tsv, summary.tsv; internal):
+
+- Parents: 3,808,426 SNPs at MAF >= 0.05 (185,523 rarer ones left out). Fine-mapped likely or unlikely SNPs: 67,541,
+  65,816 at the MAF cut; 4,684,927 LD pairs at r2 >= 0.8.
+- 756 genes with likely and unlikely SNPs; 13,811 unlikely SNPs left out as controls for r2 >= 0.2 with a likely SNP
+  of their gene.
+- 1,193 likely blocks in 632 genes have at least one size-matched control (4,795 control blocks). Another 1,158
+  likely blocks found none within 1/2 to 2 times their size, mostly single-SNP or very large blocks.
+- Likely blocks have a median of 9 SNPs (1-235), controls 11 (1-276). Only 43% of the likely blocks' SNPs were in the
+  offspring panel, so 57% of the candidates were never tested by the eQTL analysis.
+- SNPs to score: 60,119.
+
+**What we can do (G, 16:50: "Just record what we can do"):**
+
+1. **Run the built test** (about 1 GPU-hour for Gill and Liver, then minutes on CPU):
+   `scripts/predict.sh --gpu --models Gill,Liver --no-plots <results>/benchmark/eqtl_ld/sets/candidates.tsv
+   <results>/benchmark/eqtl_ld/scores`, then `scripts/submit.sh scripts/06_eqtl_ld_test.sbatch Gill,Liver`.
+   Rerun `04_eqtl_ld_sets.sbatch` first if the fine-mapping, the parents' file or the settings change (it takes a
+   minute).
+2. **Recover the 1,158 unmatched likely blocks** by widening the size ratio (`benchmark.eqtl_ld_size_ratio`) or
+   taking controls from other genes nearby, at the cost of a looser match.
+3. **The better test, the authors' to do:** rerun the fine-mapping on offspring genotypes imputed to the parents'
+   3.99 million SNPs (accurate here, since every offspring's chromosomes are copies of its sequenced parents'). The
+   causal variant would then usually be among the candidates, and the existing within-gene test would become fair.
+   Ask also which allele the eQTL slopes refer to, for a direction test.
+4. Whatever the design, eQTLs stay a secondary test of an accessibility model; the direct test is allelic imbalance
+   in ATAC reads (gill's libraries were too weak for it).
+
 
 ## Licence and serving (G, 2026-11-24)
 
