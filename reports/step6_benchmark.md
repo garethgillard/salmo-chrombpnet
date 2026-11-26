@@ -126,10 +126,12 @@ merged-against-per-condition check.
 | 1543305 | `06_bench_agreement_list.sbatch` (GPU-node CPUs) | completed in 18 s: 11,715 SNPs |
 | 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
 | 1543308 | `06_bench_cross.sbatch` (test) | completed |
-| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) and held-out scoring (1543236) running |
+| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) completed in 3 min, 11,715 SNPs; held-out scoring (1543236) completed 05:04 in 54 min, 43,606 SNPs |
 | 1543224 | `06_bench_model.sbatch Gill` | completed 03:45 (1 min 51 s): next section |
 | 1543225 | `06_bench_cross.sbatch` | completed 03:45 (3 s): Gill's rows in `<results>/benchmark/results/cross/`; the merged-against-per-condition table waits for the Liver model |
 | 1543226 | `07_release.sbatch Gill` | completed 04:17 (6 s), but with the script as it was at submission (15:55): no LICENSE (next section). Rebuilt with the fixed script as 1547180, and after its commit as 1547181 (04:26) |
+| 1543238 | `06_bench_model.sbatch Liver` | completed 05:06 on 26 November (2 min 18 s): "Liver, the second model through the tests" |
+| 1543239 | `06_bench_cross.sbatch` | completed 05:06 (4 s): the merged-against-per-condition table and tissue specificity (Liver section) |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
 
 ## Gill, the first model through the tests (2026-11-25 03:45)
@@ -192,6 +194,49 @@ training peaks, `qc.tsv`, `motifs_fold4.txt`, `benchmark/`, LICENSE, MODEL_CARD.
   - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/>: MODEL_CARD.md, LICENSE
     and fold 0's bias-free model, downloaded over HTTPS, match their checksums, and SHA256SUMS is identical to
     Orion's. A second dry run sends nothing.
+
+## Liver, the second model through the tests (2026-11-26 05:06)
+
+`<results>/benchmark/results/Liver/`: 241,881 benchmark SNPs, each scored by the fold that held its chromosome out
+(tests 1543238, cross-model tables 1543239).
+
+| Test | n | ChromBPNet | Other scores |
+|---|---|---|---|
+| Allelic imbalance, 12 fish: direction agreement at significant fish-sites (q < 0.1) | 2,949 of 55,149 fish-sites tested | 0.701 (0.684-0.717); largest quarter of \|logFC\| 0.885 (0.860-0.906) | DeepFARM (each fish's condition) 0.597 (0.579-0.614); paired, exact McNemar p 8e-20 |
+| the same, chromosomes 21 and 25 (DeepFARM held them out too) | 116 | 0.716 (0.628-0.790) | DeepFARM 0.552 (0.461-0.639); McNemar p 0.011 |
+| Allelic imbalance: Pearson r with the observed log2 ratio | 2,949 significant; 55,149 tested | 0.355; 0.202 | DeepFARM 0.116 (significant) |
+| Liver caQTL leads against matched controls, AUC | 291 leads, 2,910 controls | \|logFC\| 0.574 (0.539-0.611); \|logFC\| x JSD x quantile 0.643 (0.608-0.678) | no-allele control 0.683 (0.650-0.719); DeepFARM 0.635 (the model's tracks), 0.607 (largest of 48) |
+| the same, enrichment in the top 10% | 291 leads, 2,910 controls | \|logFC\| 1.97x (1.50-2.59); \|logFC\| x JSD x quantile 2.53x | control 3.09x; salmo-snp chromatin layer 4.0x, motif change 5.9x, tier <= 1 (liver) 33x |
+| the same, in the model's training peaks | 88 leads, 167 controls | \|logFC\| 0.613 (0.536-0.684); \|logFC\| x JSD x quantile 0.651 | control 0.636; DeepFARM 0.616 |
+| Synchrosmolt eQTL (gill): likely-causal against unlikely SNPs of the same genes, AUC | 765 genes | \|logFC\| 0.524 (0.514-0.535) | control 0.553; DeepFARM 0.559 (liver tracks), 0.563 |
+| eQTL cis leads: sign of logFC equals the sign of the slope | 7,425 | 0.494 (0.483-0.506) | |
+| Fold agreement on the 11,715 agreement SNPs: pairwise r of logFC | 11,715 | 0.749 (0.727-0.772) | held-out fold against the mean of the other four: r 0.834, same sign 73% |
+
+Merged against per-condition (`<results>/benchmark/results/cross/merged_vs_condition.tsv`): the 2,240 significant
+fish-sites on the chromosomes that Liver_Mature_Female's four per-condition folds (0, 1, 2 and 4) held out.
+
+| Model | Direction agreement | Pearson r |
+|---|---|---|
+| merged Liver | 0.708 (0.689-0.727) | 0.370 |
+| per-condition Liver_Mature_Female | 0.669 (0.649-0.688) | 0.346 |
+
+Paired: only the merged model is right at 345 fish-sites, only the per-condition one at 257 (exact McNemar p 0.0004).
+
+- **Allelic imbalance, the primary test, is a clear yes.** The predicted direction is right at 70.1% of the
+  significant fish-sites, and more often the larger the predicted effect: 57.8% in the smallest quarter of |logFC|,
+  88.5% in the largest. It beats DeepFARM (59.7%), also on the two chromosomes DeepFARM held out. The pilot liver
+  model's held-out result was the same (68.8%; largest quarter 89.0%).
+- **Merging the four liver conditions helped:** on the same fish-sites the merged model is right more often than the
+  per-condition Liver_Mature_Female model (70.8% against 66.9%). This supports the per-tissue decision.
+- **The effects are tissue-specific:** on liver's fish-sites the Gill model is right at only 57.5% (r 0.15, against
+  Liver's 0.36; `tissue_specificity.tsv`).
+- **caQTL:** allele effects are only modestly enriched among liver caQTL leads (|logFC| AUC 0.57; with JSD and the
+  active-allele quantile 0.64), as in the pilot (0.56 and 0.64). How open the region is (the no-allele control, 0.68)
+  and salmo-snp's chromatin layer (4.0x in the top 10%) do better. Inside the model's training peaks |logFC| reaches
+  0.61.
+- **Synchrosmolt eQTL** are gill eQTL, so a liver model is not expected to find them: AUC 0.52, cis-lead direction at
+  chance. They stay an internal test (not in releases).
+- **Fold agreement** is good: the five folds' logFC correlate at 0.73-0.77 (Gill 0.65-0.73).
 
 ## Licence and serving (G, 2026-11-24)
 
