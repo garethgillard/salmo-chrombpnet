@@ -770,20 +770,17 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-26 00:20):** Brain fold 0 done 11:04 (22 epochs; counts r 0.651 in test peaks, bias model
-    alone 0.068; no leakage), and its held-out and agreement scoring by 11:45. Liver folds 3 and 2 done 18:03 and
-    20:08 (18 and 20 epochs; counts r 0.651 and 0.634, bias alone 0.134 and 0.164; no leakage), Liver fold 0 at 20:15
-    (24 epochs; r 0.655, bias alone 0.109; no leakage); Brain fold 1 at 20:27 (14 epochs; r 0.637, bias alone 0.070;
-    no leakage), Liver fold 1 at 00:13 on 26 November (25 epochs; r 0.643, bias alone 0.154; no leakage). Liver fold 4,
-    the last, can stop from 00:53 (then about 3 hours of QC); Liver's tests, scorer files and release follow on their
-    own. Brain folds 2 and 4 and Testis folds 0 and 1 are training; Brain fold 3 was requeued (next bullet). Details:
+  - **Main wave (2026-11-26 04:15):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in
+    test peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model,
+    r 0.646 against 0.630, JSD 0.465 against 0.532). TF-MoDISco from 04:04; Liver's tests, scorer files and release
+    follow on their own. Brain folds 0 and 1 done (r 0.651 and 0.637, bias alone 0.068 and 0.070; no leakage); folds
+    2 and 4 training, fold 3 requeued (next bullet). Testis folds 0-3 training. Details:
     `reports/step5_tissue_models.md`.
-  - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"):** another user's job needs two whole GPU nodes
-    (6 GPUs) and has waited since 15:13; our jobs' unlimited run times keep SLURM from planning a start for it. From
-    21:17 all our queued GPU jobs exclude gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts after
-    Testis folds 2-4). gn-1 empties when Liver fold 4 ends (about 04:00 at the earliest); until that job ends we share
-    gn-0 and gn-3 (5 GPUs). Once it has started (or is gone), lift both: `scontrol update jobid=<id> ExcNodeList=` for
-    each queued GPU job (the array as `1543178_[<first>-63]`).
+  - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
+    job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
+    From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
+    after Testis fold 4). The job started at 04:04 when Liver fold 4 ended, and failed after 2 min (its own error);
+    no other job waited, so the exclusions were lifted. If a job like it waits again, the same steps apply.
   - Resume after a failure: `scripts/05_tasks.sh <wave> [models]` (lists only unfinished models), then
     `scripts/05_submit.sh`.
 - **Variant tests (pilot, liver fold 4)**, `<results>/variant_tests/` and `<results>/allelic_imbalance/`:
