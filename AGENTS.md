@@ -770,7 +770,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-26 15:15):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-26 16:05):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -781,8 +781,9 @@ Details and job logs: `reports/step0_setup.md`.
     (next bullet). Testis folds 0 and 1 done 10:51 and 14:01 (24 and 26 epochs; r 0.678 and 0.660, bias alone 0.117 and
     0.136; no leakage); folds 2-4 training. Brain fold 3 restarted 14:05. Brain fold 4 done 15:08 (26 epochs; r 0.650,
     bias alone 0.097), with a weak hint of the Ss4R leakage pattern in peaks only (LORe +0.029, AORe +0.018, no block
-    -0.008; noted, as the pilot recommended; a rerun with LORe partners held out would be G's call). Ovary fold 0
-    started 15:08. Details: `reports/step5_tissue_models.md`.
+    -0.008; noted, as the pilot recommended; a rerun with LORe partners held out would be G's call). Testis fold 2 done
+    15:11 (r 0.661; no leakage); Brain fold 2 done 15:59 (36 epochs; r 0.654, bias alone 0.054), with the same weak LORe
+    pattern in peaks as fold 4 (+0.021). Ovary folds 0-2 started 15:08-15:59. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
