@@ -508,6 +508,22 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      - alleles from the Synchrosmolt parents' VCF (ENA PRJEB114348); only 366,437 imputed SNPs were tested, so the
        fine-mapped SNP is often a marker rather than the causal variant;
      - the repository has no licence: an internal test until the authors (Sandve lab) agree to its use.
+  5b. **LD-expanded Synchrosmolt gill eQTLs** (G, 2026-11-26: "Yes, build it"). The fine-mapping saw only the
+     offspring's 366,437 imputed SNPs; in the chr14 hub region the parents carry 900 SNPs where it saw 53, and 62 of
+     the 80 SNPs in strong LD with the top SNP were never tested. So a "likely" SNP is usually a marker for a variant
+     the eQTL analysis never saw, and ChromBPNet, which scores the base itself, can't recognise it.
+     - Each fine-mapped SNP becomes an LD block: itself and the parent SNPs at r2 >= 0.8 within 1 Mb, from the 112
+       sequenced parents (`MOWI_synchro_phased_parents_wgs.vcf.gz`, 3,993,949 SNPs, in salmo-snp's private data;
+       read in place, PLINK's genotype files deleted after use, results internal; parent MAF >= 0.05).
+     - Likely blocks (PIP >= 0.9) against control blocks of the same gene: unlikely SNPs (PIP < 0.01) with r2 < 0.2
+       to every likely SNP of the gene, sharing no SNP with its likely blocks, of similar size (1/2 to 2 times), up to
+       5 per likely block. Within-gene AUCs (genes resampled): the fine-mapped SNP alone (the current test), the
+       block's largest |logFC| (all SNPs; in gill peaks), the combined score, a size-adjusted largest |logFC|, and
+       openness alone; also the share of blocks with a strong effect (top 1% of random SNPs) in a gill peak.
+     - Gill, with Liver as a wrong-tissue comparison. Scripts: `04_eqtl_ld_sets.sbatch` (`eqtl_ld_sets.py`),
+       `scripts/predict.sh --gpu`, `06_eqtl_ld_test.sbatch` (`eqtl_ld_test.py`); `<results>/benchmark/eqtl_ld/`.
+     - Better still, but the authors' to do: their fine-mapping rerun on offspring genotypes imputed to the parents'
+       SNPs, and which allele their slopes refer to.
   6. **caQTL leads** (brain, gonad, liver, muscle; 1,057): only within peaks and against the region-only controls,
      since genome-wide they mostly measure the region (`reports/step4_deepfarm.md`).
   7. **Baselines on the same sites:** salmo-snp's chromatin and motif layers, the region-only controls (predicted

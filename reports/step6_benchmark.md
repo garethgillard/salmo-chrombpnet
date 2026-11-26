@@ -272,6 +272,40 @@ folds, qc, summary), `scorer/` (11 files, from job 1547333), LICENSE, MODEL_CARD
     suggestion for large transfers) is untested here: the script only runs on login nodes, and SSH to the salmobase
     servers from that node has not been checked.
 
+## The LD-expanded gill eQTL test (G, 2026-11-26: "Yes, build it")
+
+Why: the Synchrosmolt cis fine-mapping (github.com/celiand/eQTL_WGD_salmo at 0ecaccd, the source of the current
+eQTL test) saw only the 366,437 SNPs imputed in the offspring, about one per 8 kb. In G's chr14 hub file the parents
+carry 900 SNPs in 50.0-51.5 Mb where the panel has 53 (58 in its SNP list), and of the 80 SNPs at r2 >= 0.8 with
+the top SNP, 62 were never tested. A "likely causal" SNP (PIP >= 0.9) is therefore usually a marker. ChromBPNet
+scores the base itself, so the current test (likely against unlikely SNPs of the same gene; Gill AUC 0.52) mostly
+measures how often the marker happens to be the cause.
+
+Design (config.yaml `benchmark.eqtl_ld_*`; AGENTS.md, Evaluation 5b):
+
+- LD blocks from the 112 whole-genome sequenced parents (`MOWI_synchro_phased_parents_wgs.vcf.gz`, 3,993,949
+  SNPs, Beagle-phased; salmo-snp's private data, read in place; PLINK's genotype files stay in scratch and are
+  deleted; results internal): each fine-mapped SNP with the parent SNPs at r2 >= 0.8 within 1 Mb (parent MAF >= 0.05).
+  The offspring descend from these parents, so the parents' LD is the right reference.
+- Likely blocks: a gene's PIP >= 0.9 SNPs with their partners (merged when they share a SNP). Controls: PIP < 0.01
+  SNPs of the same gene, at r2 < 0.2 with every likely SNP, sharing no SNP with the likely blocks, with 1/2 to 2
+  times the likely block's SNPs; up to 5 per likely block, the closest in size first.
+- Every block SNP scored with its held-out fold (`scripts/predict.sh --gpu --models Gill,Liver --no-plots`), Liver
+  as a wrong-tissue comparison.
+- Within-gene AUC of the likely block against its controls (genes resampled, 1,000 times) for: the fine-mapped SNP
+  alone (the current test on these genes), the block's largest |logFC| (all SNPs; in gill peaks), the combined score,
+  a size-adjusted largest |logFC| (1 - q^n), openness alone (any SNP in a peak); and the share of blocks with a SNP
+  in a peak whose |logFC| is in the top 1% of 100,000 random public SNPs.
+- Limits: LD from 112 fish is noisy for rare SNPs (hence the MAF cut); a block can't say which SNP is causal; causal
+  variants that are indels or act through coding, splicing or rare cell types are invisible to an accessibility
+  model, so even a perfect test gives a modest result.
+
+| Job | Script | Outcome |
+|---|---|---|
+| 1549745 | `04_eqtl_ld_sets.sbatch` (PLINK 1.9, BCFtools 1.18; 8 CPUs) | started 16:48 |
+| 1549750 | `10_predict.sbatch eqtl_ld/sets/candidates.tsv eqtl_ld/scores Gill,Liver --no-plots` (GPU, afterok 1549745) | queued |
+| 1549751 | `06_eqtl_ld_test.sbatch Gill,Liver` (afterok 1549750) | queued |
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required

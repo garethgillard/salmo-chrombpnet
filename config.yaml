@@ -80,6 +80,15 @@ benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "D
   eqtl_commit: 0ecaccd14836ac25f35c78e520fda3e5d97e9b5c  # github.com/celiand/eQTL_WGD_salmo (Synchrosmolt gill eQTLs; no licence: internal test)
   eqtl_pip_likely: 0.9  # fine-mapped SNPs at least this probable are "likely causal" (the usual high-confidence cut)
   eqtl_pip_unlikely: 0.01  # and below this "unlikely", in the same genes
+  # The LD-expanded eQTL test (AGENTS.md, Evaluation 5b; G 2026-11-26: "Yes, build it"): each fine-mapped SNP with the
+  # parent SNPs in strong LD with it, since the fine-mapping saw only the offspring's 366,437 imputed SNPs.
+  eqtl_ld_vcf: /mnt/project/ELIXIR/salmo-snp/data/private/MOWI_synchro_phased_parents_wgs.vcf.gz  # the 112 Synchrosmolt parents' WGS genotypes (3,993,949 SNPs; private: read in place, genotype files deleted after use, results internal)
+  eqtl_ld_r2: 0.8  # LD partners: parent SNPs at r2 >= this with a fine-mapped SNP
+  eqtl_ld_window_kb: 1000  # within this distance of it
+  eqtl_ld_maf: 0.05  # parent minor allele frequency at least this (r2 from 112 fish is unreliable for rarer SNPs)
+  eqtl_ld_controls: 5  # control blocks per likely block: unlikely SNPs of the same gene with their partners
+  eqtl_ld_control_r2: 0.2  # a control's unlikely SNP has r2 below this with every likely SNP of its gene
+  eqtl_ld_size_ratio: 2  # a control block has between 1/ratio and ratio times the likely block's SNPs
 
 allelic_imbalance:  # step 4 variant tests, in the 12 BodyMap fish (G, 2026-11-24: the recommended settings)
   dir: allelic_imbalance  # under paths.results
