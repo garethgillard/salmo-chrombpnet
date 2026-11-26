@@ -132,6 +132,8 @@ merged-against-per-condition check.
 | 1543226 | `07_release.sbatch Gill` | completed 04:17 (6 s), but with the script as it was at submission (15:55): no LICENSE (next section). Rebuilt with the fixed script as 1547180, and after its commit as 1547181 (04:26) |
 | 1543238 | `06_bench_model.sbatch Liver` | completed 05:06 on 26 November (2 min 18 s): "Liver, the second model through the tests" |
 | 1543239 | `06_bench_cross.sbatch` | completed 05:06 (4 s): the merged-against-per-condition table and tissue specificity (Liver section) |
+| 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
+| 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
 
 ## Gill, the first model through the tests (2026-11-25 03:45)
@@ -237,6 +239,27 @@ Paired: only the merged model is right at 345 fish-sites, only the per-condition
 - **Synchrosmolt eQTL** are gill eQTL, so a liver model is not expected to find them: AUC 0.52, cis-lead direction at
   chance. They stay an internal test (not in releases).
 - **Fold agreement** is good: the five folds' logFC correlate at 0.73-0.77 (Gill 0.65-0.73).
+
+## Liver's release (built 2026-11-26 07:19)
+
+`<results>/release/v1/Liver/` (job 1547334, 10 s, after TF-MoDISco): 627 MB, 32 files: the five fold models (bias-free,
+and with the bias model), the training peaks (392,222), `qc.tsv`, `motifs_fold4.txt`, `benchmark/` (ai, caqtl,
+folds, qc, summary), `scorer/` (11 files, from job 1547333), LICENSE, MODEL_CARD.md and SHA256SUMS.
+
+- **TF-MoDISco** on fold 4 (1543184, 3 h 15 min on cn-37, against Gill's 1 h 12 min): 67 motifs from 34,769 seqlets in
+  30,000 test peaks, 3% of them in Tn5-like motifs. The largest, by their best known match: CTCF (4,382 seqlets), NFY
+  (1,578; and a weaker NFY-like one, 1,704), HNF4 (1,454), SP/KLF (1,422), FOXA (1,230), NFI (1,164), MAZ (1,100) and
+  ETS (958). HNF4 and FOXA are the hepatocyte regulators expected in liver. Patterns 1 and 10 (4,153 and 910
+  seqlets) have no good match.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names in the tables, card or manifest; LICENSE
+  equals `LICENSE_MODELS`, and `scorer/chrombpnet_predict.py` equals the repository's copy. The card lists the four
+  merged conditions with their fish, the five folds' quality and the benchmark (allelic imbalance, caQTL, fold
+  agreement).
+- **Scorer tests on the release** (`predict_test.sbatch Liver`, job 1548096, 5 min 30 s): all four pass (self-test in
+  Python 3.13 without TensorFlow; table and VCF give the same scores; salmo-snp's reader; 1,000 SNPs on 16 cores in
+  167 s). Details in `reports/step7_scorer.md`.
+- **Dry run** of `scripts/08_salmobase_sync.sh Liver` (login-03, 07:25): checksums OK; 32 files, 657 MB, all new, to
+  `salmobase:datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Liver/`; nothing deleted; the server has 1.2 TB free.
 
 ## Licence and serving (G, 2026-11-24)
 

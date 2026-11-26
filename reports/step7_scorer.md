@@ -147,6 +147,15 @@ The scorer against variant-scorer's benchmark scores on the 200 test SNPs:
 | JSD | 3.7e-7 | 3.7e-7 | 1e-3 |
 | active-allele quantile | 7.7e-6 | 7.7e-6 | 1e-3 |
 
+Tests on Liver's release (`scripts/predict_test.sbatch Liver`, job 1548096, cn-31, 07:25-07:31, 5 min 30 s):
+
+| Test | Outcome |
+|---|---|
+| 1. `--self-test` in Python 3.13 with numpy and onnxruntime only | PASS (logFC within 1.1e-5) |
+| 2. `tests/example_snps.tsv` as a table and as a VCF | 13 shared rows, 0 differ; the edge cases are refused with their reasons |
+| 3. salmo-snp's reader (`read_variant_scores`) on the salmo-snp file | OK: 8 rows |
+| 4. speed | 1,000 SNPs on 16 cores in 167 s; 100 SNPs on 1 core in 96 s (with model loading) |
+
 ## Tests (job 1547332, `scripts/predict_test.sbatch Gill`)
 
 1. **Self-test in Python 3.13.1** with numpy 2.2.6 and onnxruntime 1.22.0 only (no TensorFlow installed), as salmo-snp
