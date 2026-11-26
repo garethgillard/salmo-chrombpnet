@@ -313,7 +313,7 @@ The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candid
 - 756 genes with likely and unlikely SNPs; 13,811 unlikely SNPs left out as controls for r2 >= 0.2 with a likely SNP
   of their gene.
 - 1,193 likely blocks in 632 genes have at least one size-matched control (4,795 control blocks). Another 1,158
-  likely blocks found none within 1/2 to 2 times their size, mostly single-SNP or very large blocks.
+  likely blocks found none within 1/2 to 2 times their size and were left out (the builder does not keep them).
 - Likely blocks have a median of 9 SNPs (1-235), controls 11 (1-276). Only 43% of the likely blocks' SNPs were in the
   offspring panel, so 57% of the candidates were never tested by the eQTL analysis.
 - SNPs to score: 60,119.
