@@ -770,15 +770,16 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-26 10:55):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-26 11:25):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
     fish-sites (70.8% against 66.9%, p 0.0004); caQTL |logFC| AUC 0.57. Scorer files pass (05:10). TF-MoDISco (3 h 15
-    min: HNF4 and FOXA among the largest motifs), then the release, built 07:19 (627 MB, 32 files; dry run OK): waiting
-    for G's go-ahead to upload. Brain folds 0 and 1 done (r 0.651 and 0.637, bias alone 0.068 and 0.070; no leakage);
-    folds 2 and 4 training, fold 3 requeued (next bullet). Testis fold 0 done 10:51 (24 epochs; r 0.678, bias alone
-    0.117; no leakage); folds 1-4 training. Details: `reports/step5_tissue_models.md`.
+    min: HNF4 and FOXA among the largest motifs), then the release, built 07:19 (627 MB, 32 files; dry run OK): on
+    salmobase from 11:20 (G: "Yes upload it"; the server's copy and public downloads match SHA256SUMS). Brain folds 0
+    and 1 done (r 0.651 and 0.637, bias alone 0.068 and 0.070; no leakage); folds 2 and 4 training, fold 3 requeued
+    (next bullet). Testis fold 0 done 10:51 (24 epochs; r 0.678, bias alone 0.117; no leakage); folds 1-4 training.
+    Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
