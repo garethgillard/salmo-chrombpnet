@@ -788,7 +788,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-26 23:25):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-27 00:20):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -802,9 +802,14 @@ Details and job logs: `reports/step0_setup.md`.
     -0.008; noted, as the pilot recommended; a rerun with LORe partners held out would be G's call). Testis fold 2 done
     15:11 (r 0.661; no leakage); Brain fold 2 done 15:59 (36 epochs; r 0.654, bias alone 0.054), with the same weak LORe
     pattern in peaks as fold 4 (+0.021). Testis fold 3 done 16:20 (r 0.680; no leakage) and fold 4 23:18 (16 epochs; r
-    0.653; no leakage): Testis's tests, scorer files and release follow its held-out scoring and TF-MoDISco (started
-    23:18). Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1,
-    RFX, ASCL1 among the largest); Brain's release waits for fold 3. Details: `reports/step5_tissue_models.md`.
+    0.653; no leakage): Testis's tests (00:00): allelic-imbalance direction only 53.1% (largest quarter 62.6%; DeepFARM
+    55.4%), caQTL |logFC| AUC 0.47. Fish A22's testis library (`AtlanticSalmon_ATAC_Gonad_Mature_Male_R3`) gives 1,043
+    of the 1,494 significant fish-sites and matches none of the 12 fish's genotypes (one allele only at 49% of its het
+    sites; every other gonad and liver library 0.3-4.2%): probably another fish's library. Without it 53.9% (largest
+    quarter 68.1%), so Testis is weaker than Liver anyway. Leaving it out of the test (and rerunning Testis's tests and
+    release) is G's call. Scorer files pass (00:03); TF-MoDISco from 23:18, then the release. Ovary folds 0-3 started
+    15:08-16:20, fold 4 23:18. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest);
+    Brain's release waits for fold 3. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

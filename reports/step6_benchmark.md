@@ -126,12 +126,14 @@ merged-against-per-condition check.
 | 1543305 | `06_bench_agreement_list.sbatch` (GPU-node CPUs) | completed in 18 s: 11,715 SNPs |
 | 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
 | 1543308 | `06_bench_cross.sbatch` (test) | completed |
-| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) completed in 3 min, 11,715 SNPs; held-out scoring (1543236) completed 05:04 in 54 min, 43,606 SNPs. Testis fold 0's from 10:51: agreement scoring (1543255) completed in 4 min, 11,715 SNPs; held-out scoring (1543254) completed 11:32 in 40 min, 52,923 SNPs. Testis fold 1's from 14:01: agreement scoring (1543257) completed in 3 min, 11,715 SNPs; held-out scoring (1543256) completed 14:42 in 40 min, 49,499 SNPs. Brain fold 4's from 15:08: agreement scoring (1543250) completed in 3 min, 11,715 SNPs; held-out scoring (1543249) completed 15:49 in 41 min, 43,606 SNPs. Testis fold 2's from 15:11: agreement scoring (1543259) completed in 3 min, 11,715 SNPs; held-out scoring (1543258) completed 15:51 in 40 min, 45,217 SNPs. Brain fold 2's from 15:59: agreement scoring (1543246) completed in 3 min, 11,715 SNPs; held-out scoring (1543245) completed 16:40 in 41 min, 45,217 SNPs. Testis fold 3's from 16:20: agreement scoring (1543261) completed in 3 min, 11,715 SNPs; held-out scoring (1543260) completed 17:00 in 40 min, 50,636 SNPs. Testis fold 4's from 23:18: agreement scoring (1543263) completed in 3 min, 11,715 SNPs; held-out scoring (1543262, 43,606 SNPs) running |
+| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) completed in 3 min, 11,715 SNPs; held-out scoring (1543236) completed 05:04 in 54 min, 43,606 SNPs. Testis fold 0's from 10:51: agreement scoring (1543255) completed in 4 min, 11,715 SNPs; held-out scoring (1543254) completed 11:32 in 40 min, 52,923 SNPs. Testis fold 1's from 14:01: agreement scoring (1543257) completed in 3 min, 11,715 SNPs; held-out scoring (1543256) completed 14:42 in 40 min, 49,499 SNPs. Brain fold 4's from 15:08: agreement scoring (1543250) completed in 3 min, 11,715 SNPs; held-out scoring (1543249) completed 15:49 in 41 min, 43,606 SNPs. Testis fold 2's from 15:11: agreement scoring (1543259) completed in 3 min, 11,715 SNPs; held-out scoring (1543258) completed 15:51 in 40 min, 45,217 SNPs. Brain fold 2's from 15:59: agreement scoring (1543246) completed in 3 min, 11,715 SNPs; held-out scoring (1543245) completed 16:40 in 41 min, 45,217 SNPs. Testis fold 3's from 16:20: agreement scoring (1543261) completed in 3 min, 11,715 SNPs; held-out scoring (1543260) completed 17:00 in 40 min, 50,636 SNPs. Testis fold 4's from 23:18: agreement scoring (1543263) completed in 3 min, 11,715 SNPs; held-out scoring (1543262) completed 23:57 in 40 min, 43,606 SNPs |
 | 1543224 | `06_bench_model.sbatch Gill` | completed 03:45 (1 min 51 s): next section |
 | 1543225 | `06_bench_cross.sbatch` | completed 03:45 (3 s): Gill's rows in `<results>/benchmark/results/cross/`; the merged-against-per-condition table waits for the Liver model |
 | 1543226 | `07_release.sbatch Gill` | completed 04:17 (6 s), but with the script as it was at submission (15:55): no LICENSE (next section). Rebuilt with the fixed script as 1547180, and after its commit as 1547181 (04:26) |
 | 1543238 | `06_bench_model.sbatch Liver` | completed 05:06 on 26 November (2 min 18 s): "Liver, the second model through the tests" |
 | 1543239 | `06_bench_cross.sbatch` | completed 05:06 (4 s): the merged-against-per-condition table and tissue specificity (Liver section) |
+| 1543264 | `06_bench_model.sbatch Testis` | completed 00:00 on 27 November (1 min 54 s): "Testis, the third model through the tests" |
+| 1543265 | `06_bench_cross.sbatch` | completed 00:00 (4 s): Testis's rows in tissue specificity (Testis section) |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -334,6 +336,53 @@ The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candid
 4. Whatever the design, eQTLs stay a secondary test of an accessibility model; the direct test is allelic imbalance
    in ATAC reads (gill's libraries were too weak for it).
 
+
+## Testis, the third model through the tests (2026-11-27 00:00)
+
+`<results>/benchmark/results/Testis/`: 241,881 benchmark SNPs, each scored by the fold that held its chromosome out
+(tests 1543264, 00:00, 2 min; held-out scoring done 23:57). The allelic-imbalance test uses the six male gonad fish.
+
+| Test | n | ChromBPNet | Other scores |
+|---|---|---|---|
+| Allelic imbalance, 6 fish: direction agreement at significant fish-sites (q < 0.1) | 1,494 of 14,295 fish-sites tested | 0.531 (0.505-0.556); largest quarter of \|logFC\| 0.626 (0.576-0.673) | DeepFARM (each fish's condition) 0.554 (0.528-0.579); paired, exact McNemar p 0.18 |
+| the same, chromosomes 21 and 25 (DeepFARM held them out too) | 101 | 0.525 (0.428-0.619) | DeepFARM 0.574 (0.477-0.666); McNemar p 0.53 |
+| Allelic imbalance: Pearson r with the observed log2 ratio | 1,494 significant; 14,295 tested | 0.084; 0.063 | DeepFARM 0.080 (significant) |
+| Gonad caQTL leads against matched controls, AUC | 208 leads, 2,080 controls | \|logFC\| 0.466 (0.423-0.508); \|logFC\| x JSD x quantile 0.563 (0.521-0.603) | no-allele control 0.646 (0.602-0.686); DeepFARM 0.631 (the model's tracks), 0.622 (largest of 48) |
+| the same, enrichment in the top 10% | 208 leads, 2,080 controls | \|logFC\| 0.69x (0.41-1.16); \|logFC\| x JSD x quantile 1.61x | control 2.65x; salmo-snp chromatin layer 3.1x, motif change 3.6x, tier <= 1 (gonad) 6.7x |
+| the same, in the model's training peaks | 44 leads, 93 controls | \|logFC\| 0.436 (0.323-0.547); \|logFC\| x JSD x quantile 0.483 | control 0.657; DeepFARM 0.561 |
+| Synchrosmolt eQTL (gill): likely-causal against unlikely SNPs of the same genes, AUC | 765 genes | \|logFC\| 0.521 (0.511-0.530) | control 0.555; DeepFARM 0.557 (gonad tracks), 0.563 |
+| eQTL cis leads: sign of logFC equals the sign of the slope | 7,425 | 0.497 (0.486-0.508) | |
+| Fold agreement on the 11,715 agreement SNPs: pairwise r of logFC | 11,715 | 0.666 (0.649-0.680) | held-out fold against the mean of the other four: r 0.752, same sign 71% |
+
+- **Allelic imbalance is weak in Testis: 53.1%, against Liver's 70.1%.** It rises with the predicted effect (50.0% in
+  the smallest quarter of |logFC|, 62.6% in the largest), and DeepFARM is about as weak (55.4%).
+- **One library does not match its fish.** Fish A22's testis library (`AtlanticSalmon_ATAC_Gonad_Mature_Male_R3`)
+  gives 1,043 of the 1,494 significant fish-sites. Most of them are not allele effects.
+  - At A22's heterozygous sites (DR2 >= 0.8, GP het >= 0.9, at least 10 reads), the reads show only one allele at 49%
+    of them, against 0.3-4.2% in every other gonad and liver library (A22's own liver: 2.9%). A22's testis reads are
+    also 64.8% reference, against 51-55% elsewhere.
+  - Its reads fit none of the 12 genotyped fish: at these 2,195 sites, each fish's imputed genotype matches the reads
+    at 39-54% of them, A22's at 51%. A20's testis library, checked the same way, matches A20 at 96% (72 sites). So
+    the library most likely comes from a fish outside the 12, or the fish was mislabelled.
+  - The check is mine (allele counts in `<results>/allelic_imbalance/Gonad/counts/` and the 12 fish's genotypes),
+    not part of the pipeline. The ovary libraries (J8, J9, J10, A14, A15, A24) pass it.
+- **Without A22 (the same check's numbers, not a pipeline result), Testis is still weaker than Liver:** 0.539
+  (0.492-0.586) at 451 significant fish-sites of 12,183, and 0.681 (0.587-0.766) in the largest quarter of |logFC|
+  (Liver 0.885); r 0.133 (Liver 0.355); DeepFARM 0.559.
+- **The library was also in training and in salmo-snp's gonad caQTL.** In training it only adds testis reads from
+  another fish, so the model is unlikely to suffer; the QC is good (counts r 0.653-0.680). salmo-snp's caQTL were called
+  by nf-RASQUAL on the 12 BodyMap fish, which reads allele-specific reads at each fish's heterozygous sites, so its
+  gonad caQTL probably used this library with A22's genotypes.
+- **caQTL:** allele effects are not enriched among gonad caQTL leads (|logFC| AUC 0.47, below Liver's 0.57). How open
+  the region is (the no-allele control, 0.65), DeepFARM (0.63) and salmo-snp's layers do better.
+- **Synchrosmolt eQTL** (gill eQTL; internal only): AUC 0.52, cis-lead direction at chance, as for Liver.
+- **Fold agreement** 0.65-0.68, like Gill's (0.65-0.73) and below Liver's (0.73-0.77).
+- **Tissue specificity** (`cross/tissue_specificity.tsv`, job 1543265): on Liver's fish-sites the Testis model is
+  right at 58.2% (Gill 57.5%, Liver 70.1%). On Testis's fish-sites Gill and Liver do as well as Testis (53.6% and
+  52.9%), so these sites do not separate the models.
+- **Testis's release** (job 1547338) follows TF-MoDISco (job 1543186, cn-33, from 23:18) and the scorer files (job
+  1547337). Its `benchmark/` tables include A22's fish-sites as they are. Whether to leave this library out of the
+  allelic-imbalance test, and so rerun Testis's tests (2 min) and the release, is G's call.
 
 ## Licence and serving (G, 2026-11-24)
 
