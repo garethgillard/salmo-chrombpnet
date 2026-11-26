@@ -240,7 +240,7 @@ Paired: only the merged model is right at 345 fish-sites, only the per-condition
   chance. They stay an internal test (not in releases).
 - **Fold agreement** is good: the five folds' logFC correlate at 0.73-0.77 (Gill 0.65-0.73).
 
-## Liver's release (built 2026-11-26 07:19)
+## Liver's release (built 2026-11-26 07:19; on salmobase 11:20)
 
 `<results>/release/v1/Liver/` (job 1547334, 10 s, after TF-MoDISco): 627 MB, 32 files: the five fold models (bias-free,
 and with the bias model), the training peaks (392,222), `qc.tsv`, `motifs_fold4.txt`, `benchmark/` (ai, caqtl,
@@ -260,6 +260,17 @@ folds, qc, summary), `scorer/` (11 files, from job 1547333), LICENSE, MODEL_CARD
   167 s). Details in `reports/step7_scorer.md`.
 - **Dry run** of `scripts/08_salmobase_sync.sh Liver` (login-03, 07:25): checksums OK; 32 files, 657 MB, all new, to
   `salmobase:datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Liver/`; nothing deleted; the server has 1.2 TB free.
+- **Uploaded** (G, 2026-11-26: "Yes upload it"): `MODE=run scripts/08_salmobase_sync.sh Liver` on login-03, as a
+  background task in its own session (`setsid -w`, so a hang-up can't cut rsync off), 11:19-11:20. The log is
+  `<results>/logs/salmobase_sync_Liver_20261126_1119.log`.
+  - Staged in the salmobase share, then 657 MB sent (57 MB/s); the server's copy matches SHA256SUMS. Files are 644
+    and directories 755; nothing outside `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Liver/>: MODEL_CARD.md, LICENSE,
+    `scorer/manifest.json` and fold 0's bias-free model, downloaded over HTTPS, match their checksums, and SHA256SUMS
+    is identical to Orion's. A second dry run sends nothing.
+  - The upload ran from the login node, as Gill's did. The file-transfer node `filemanager.orion.nmbu.no` (G's
+    suggestion for large transfers) is untested here: the script only runs on login nodes, and SSH to the salmobase
+    servers from that node has not been checked.
 
 ## Licence and serving (G, 2026-11-24)
 
