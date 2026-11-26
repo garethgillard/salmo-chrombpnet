@@ -438,18 +438,19 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   0.002). The largest, by their best known match: CTCF (5,165 seqlets), VEZF1/MAZ (1,922), NFY (1,321), NEUROD1
   (987), a CTCFL-like one (903), RFX (852), SP1 (836), NFI (820), ASCL1 (727, a weak match) and NRF1 (726). NEUROD1,
   ASCL1 and RFX are the neural regulators expected in brain. Brain's release waits for fold 3 (restarted 14:05).
-- **Running, as of 16:05 on 26 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 21:50 on 26 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | Brain 3 | 9, 1543882, gn-0 | 14:05 (restart) | 2 (2) | 46 | can stop from 19:30 |
-  | Testis 3 | 14, 1543872, gn-1 | 04:10 | stopped 15:54 | - | done 16:20; Ovary fold 3 (task 19, job 1543877) took its GPU |
-  | Testis 4 | 15, 1543873, gn-2 | 10:51 | 8 (8) | 36 | can stop from 18:35, then about 3 h of QC |
-  | Ovary 0 | 16, 1543874, gn-2 | 15:08 | 0 | - | starting |
-  | Ovary 1 | 17, 1543875, gn-2 | 15:14 | 0 | - | starting |
-  | Ovary 2 | 18, 1543876, gn-0 | 15:59 | 0 | - | starting |
+  | Brain 3 | 9, 1543882, gn-0 | 14:05 (restart) | 11 (9) | 40 | can stop from 23:20 |
+  | Testis 4 | 15, 1543873, gn-2 | 10:51 | stopped 20:08 | - | QC with contribution scores, until about 23:15 |
+  | Ovary 0 | 16, 1543874, gn-2 | 15:08 | 6 (6) | 60 | can stop from 02:06 |
+  | Ovary 1 | 17, 1543875, gn-2 | 15:14 | 6 (5) | 62 | can stop from 01:31 |
+  | Ovary 2 | 18, 1543876, gn-0 | 15:59 | 5 (4) | 60 | can stop from 01:00 |
+  | Ovary 3 | 19, 1543877, gn-1 | 16:20 | 5 (5) | 59 | can stop from 02:07 |
 
+  - Ovary trains slowest so far, about 60 min an epoch (Testis 34-41, Brain 35-40, Liver 50-54).
   - The QC takes 25-45 min (Liver folds 3 and 2: 28 and 26 min; Brain fold 0: 46 min). Fold 4's takes about 3 hours,
     since it also computes contribution scores (Gill fold 4: 3 h 10 min), so Liver fold 4 ends no earlier than about
     04:00.
