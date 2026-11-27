@@ -171,6 +171,16 @@ Not part of this work:
   - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task.
   - rsync -rlt --chmod=D755,F644, never --delete; staged in the salmobase share on Orion; the server's copy checked
     against each release's SHA256SUMS.
+- **Fish A22's testis library is left out of the tests** (G, 2026-11-27: "Rerun the tests without the A22 testis
+  sample, then upload that"): `AtlanticSalmon_ATAC_Gonad_Mature_Male_R3`, labelled fish A22, matches none of the 12
+  fish's genotypes (Testis's tests, `reports/step6_benchmark.md`). The benchmark's allelic-imbalance test skips it
+  (config.yaml `allelic_imbalance.exclude_libraries`; the summary table and the card name it). Training keeps it: its
+  reads are still testis ATAC.
+- **Warnings, not retraining** (G, 2026-11-27: "We'll just give warnings for how well the models work in the end, how
+  much they can be trusted"): when all the models are done, each model card gets a section on how far to trust the
+  model, from its QC and benchmark (for example Testis's weak allelic imbalance, Ovary's Tn5 check, Brain's weak LORe
+  hint, caQTL and eQTL results near chance). Weak spots found along the way are recorded for it, not fixed by
+  retraining. The uploaded releases are then updated with the new cards (same upload rules).
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
@@ -788,7 +798,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-27 06:05):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-27 09:10):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -806,21 +816,24 @@ Details and job logs: `reports/step0_setup.md`.
     55.4%), caQTL |logFC| AUC 0.47. Fish A22's testis library (`AtlanticSalmon_ATAC_Gonad_Mature_Male_R3`) gives 1,043
     of the 1,494 significant fish-sites and matches none of the 12 fish's genotypes (one allele only at 49% of its het
     sites; every other gonad and liver library 0.3-4.2%): probably another fish's library. Without it 53.9% (largest
-    quarter 68.1%), so Testis is weaker than Liver anyway. Leaving it out of the test (and rerunning Testis's tests and
-    release) is G's call. Scorer files pass (00:03). TF-MoDISco done 01:31 (54 motifs; DMRT1 and NR5A2 among them), and
-    the release built 01:31 (624 MB, 32 files; checks, scorer tests and dry run OK); not uploaded, waiting for G's
-    go-ahead and the A22 call. Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r
+    quarter 68.1%), so Testis is weaker than Liver anyway. G (08:58): leave it out of the tests, then upload Testis; its
+    tests, release and scorer tests rerun without it (jobs 1554256-1554259; config.yaml
+    `allelic_imbalance.exclude_libraries`). Scorer files pass (00:03). TF-MoDISco done 01:31 (54 motifs; DMRT1 and NR5A2
+    among them), and the release built 01:31 (624 MB, 32 files; checks, scorer tests and dry run OK), being rebuilt
+    without A22 in its tests. Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r
     0.645, bias alone 0.024; no leakage) but it is the first fold of any model to fail ChromBPNet's Tn5 check: largest
     response 0.005 (needs < 0.003; every other fold 0.001-0.002, including the other tissues' fold 2 with the same bias
-    model), with a sharp Tn5 footprint in its plot. Waiting for Ovary's other folds and TF-MoDISco before taking it to
-    G. Muscle fold 1 started 05:59. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the
-    largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five
-    Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain
-    libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r
-    0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill (61.9% against
-    56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32 files; checks,
-    scorer tests and dry run OK); not uploaded, waiting for G's go-ahead. Muscle fold 0 started 04:27 on its GPU.
-    Details: `reports/step5_tissue_models.md`.
+    model), with a sharp Tn5 footprint in its plot. Ovary fold 0 done 08:58 (18 epochs; r 0.672; no leakage) fails it
+    too, narrowly: four motifs at 0.003 (ChromBPNet rounds before comparing, so a motif fails from 0.0025). G (08:58):
+    "We'll just give warnings for how well the models work in the end, how much they can be trusted": no retraining; it
+    goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59. Brain's TF-MoDISco done 17:44 (40 motifs;
+    CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe
+    +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9%
+    (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele
+    control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver
+    and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14
+    (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
+    HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
