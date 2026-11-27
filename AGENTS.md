@@ -805,7 +805,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-27 10:10):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-27 12:40):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -834,17 +834,18 @@ Details and job logs: `reports/step0_setup.md`.
     0.005 (needs < 0.003; every other fold 0.001-0.002, including the other tissues' fold 2 with the same bias model),
     with a sharp Tn5 footprint in its plot. Ovary fold 0 done 08:58 (18 epochs; r 0.672; no leakage) fails it too,
     narrowly: four motifs at 0.003 (ChromBPNet rounds before comparing, so a motif fails from 0.0025), and fold 3 done
-    09:41 (18 epochs; r 0.673; no leakage) fails it with 0.004: three of four so far, always worst on the first Tn5
+    09:41 (18 epochs; r 0.673; no leakage) fails it with 0.004, and fold 1 done 12:31 (21 epochs; r 0.657; LORe no
+    excess, AORe +0.046, the highest so far) with 0.005: all four finished folds fail, always worst on the first Tn5
     motif. G (08:58): "We'll just give warnings for how well the models work in the end, how much they can be trusted":
-    no retraining; it goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41. Brain's
-    TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs;
-    r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10):
-    allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included),
-    caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites
-    the Brain model beats Testis, Liver and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass
-    (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase
-    at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details:
-    `reports/step5_tissue_models.md`.
+    no retraining; it goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41, fold 4
+    12:31 (about 90 min an epoch). Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the
+    largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five
+    Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain
+    libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r
+    0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill (61.9% against
+    56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32 files; checks,
+    scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0
+    started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
