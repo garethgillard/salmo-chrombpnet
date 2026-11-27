@@ -188,6 +188,8 @@ Tests on Testis's release (`scripts/predict_test.sbatch Testis`, job 1552972, cn
 | 3. salmo-snp's reader (`read_variant_scores`) on the salmo-snp file | OK: 8 rows |
 | 4. speed | 1,000 SNPs on 16 cores in 182 s; 100 SNPs on 1 core in 95 s (with model loading) |
 
+Again on the release rebuilt without A22's testis library in its tests (job 1554259, cn-32, 10:41-10:49, 7 min 16 s; the same scorer files): all four pass, with the same results (logFC within 4.7e-6; 13 shared rows, 0 differ; 8 rows read), and 1,000 SNPs on 16 cores in 229 s, 100 on 1 core in 126 s (a busier node).
+
 ## Brain's scorer files (job 1547335, 2026-11-27)
 
 Built at 05:09-05:14 (5 min 15 s, cn-37), right after Brain's last held-out scoring: `<results>/scorer/v1/Brain/`,

@@ -828,9 +828,9 @@ Details and job logs: `reports/step0_setup.md`.
     336 significant fish-sites of 12,183 (largest quarter 65.5%; DeepFARM 54.2%), so Testis stays the weakest. Scorer
     files pass (00:03). TF-MoDISco done 01:31 (54 motifs; DMRT1 and NR5A2 among them), and the release rebuilt 10:04
     without A22 in its tests (624 MB, 32 files; checks and dry run OK; its scorer files are the ones that passed at
-    01:41) and uploaded to salmobase at 10:06 (checked over HTTPS); the scorer tests on the new folder (1554259) wait
-    for memory. Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r 0.645, bias
-    alone 0.024; no leakage) but it is the first fold of any model to fail ChromBPNet's Tn5 check: largest response
+    01:41) and uploaded to salmobase at 10:06 (checked over HTTPS); the scorer tests on the new folder pass too
+    (1554259, 10:49). Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r 0.645,
+    bias alone 0.024; no leakage) but it is the first fold of any model to fail ChromBPNet's Tn5 check: largest response
     0.005 (needs < 0.003; every other fold 0.001-0.002, including the other tissues' fold 2 with the same bias model),
     with a sharp Tn5 footprint in its plot. Ovary fold 0 done 08:58 (18 epochs; r 0.672; no leakage) fails it too,
     narrowly: four motifs at 0.003 (ChromBPNet rounds before comparing, so a motif fails from 0.0025), and fold 3 done
