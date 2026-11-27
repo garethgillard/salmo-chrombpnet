@@ -95,7 +95,7 @@ Choices made here are technical, not biology. Each is stated in the outputs:
 | 1547353 | `07_release.sbatch Gill`: the release rebuilt with `scorer/` and the new card (commit c2ef6e8) | Completed 09:25 in 8 s: 29 files. Against the copy on salmobase, only MODEL_CARD.md changed; the other 19 files are byte-identical, and the 10 scorer files are new. |
 | 1547354 | `predict_test.sbatch Gill` again, on the rebuilt release with the final scorer | Completed 09:31 in 4 min 56 s: all four tests pass; 1,000 SNPs on 16 cores in 160 s |
 | 1547355 | `scripts/predict.sh --top 5 tests/example_snps.tsv <results>/scorer/tests/Gill/wrapper_example` | Completed in 4 s: 9 scored, 4 not scored, each with its reason |
-| 1547333, 1547335, 1547337, 1547339, 1547341 | `09_scorer_bundle.sbatch` for Liver, Brain, Testis, Ovary and Muscle | Queued after each model's five held-out scoring jobs (`chain_jobs.tsv`, column 5). Liver's (1547333) completed 05:10 on 26 November in 6 min 34 s: "Liver's scorer files". Testis's (1547337) completed 00:03 on 27 November in 4 min 56 s: "Testis's scorer files" |
+| 1547333, 1547335, 1547337, 1547339, 1547341 | `09_scorer_bundle.sbatch` for Liver, Brain, Testis, Ovary and Muscle | Queued after each model's five held-out scoring jobs (`chain_jobs.tsv`, column 5). Liver's (1547333) completed 05:10 on 26 November in 6 min 34 s: "Liver's scorer files". Testis's (1547337) completed 00:03 on 27 November in 4 min 56 s: "Testis's scorer files". Brain's (1547335) completed 05:14 on 27 November in 5 min 15 s: "Brain's scorer files" |
 | 1547334, 1547336, 1547338, 1547340, 1547342-1547350 | The 13 release jobs, resubmitted with the new `07_release.sbatch` | They keep their dependencies, plus `afterany` on the model's scorer job. They replace 1547182-1547194, which were cancelled by ID: SLURM keeps a job's script as it was at submission. |
 
 ## Gill's scorer files (job 1547329)
@@ -187,6 +187,31 @@ Tests on Testis's release (`scripts/predict_test.sbatch Testis`, job 1552972, cn
 | 2. `tests/example_snps.tsv` as a table and as a VCF | 13 shared rows, 0 differ; the edge cases are refused with their reasons |
 | 3. salmo-snp's reader (`read_variant_scores`) on the salmo-snp file | OK: 8 rows |
 | 4. speed | 1,000 SNPs on 16 cores in 182 s; 100 SNPs on 1 core in 95 s (with model loading) |
+
+## Brain's scorer files (job 1547335, 2026-11-27)
+
+Built at 05:09-05:14 (5 min 15 s, cn-37), right after Brain's last held-out scoring: `<results>/scorer/v1/Brain/`,
+126 MB. ONNX against Keras, on 104 windows per fold:
+
+| Fold | Largest difference, profile logits | Largest difference, log counts |
+|---|---|---|
+| 0 | 3.8e-6 | 3.8e-6 |
+| 1 | 3.3e-6 | 2.4e-6 |
+| 2 | 1.9e-6 | 3.8e-6 |
+| 3 | 3.8e-6 | 3.8e-6 |
+| 4 | 2.9e-6 | 5.7e-6 |
+
+The scorer against variant-scorer's benchmark scores on the 200 test SNPs: PASS with both backends.
+
+| Score | onnxruntime | Keras | Allowed |
+|---|---|---|---|
+| ref counts | 5.7e-6 | 4.2e-6 | 1e-3 |
+| alt counts | 5.9e-6 | 3.6e-6 | 1e-3 |
+| logFC | 8.2e-6 | 7.1e-6 | 1e-3 |
+| JSD | 2.7e-7 | 2.9e-7 | 1e-3 |
+| active-allele quantile | 7.3e-6 | 7.3e-6 | 1e-3 |
+
+Tests on Brain's release (`scripts/predict_test.sbatch Brain`, job 1553650): running.
 
 ## Tests (job 1547332, `scripts/predict_test.sbatch Gill`)
 

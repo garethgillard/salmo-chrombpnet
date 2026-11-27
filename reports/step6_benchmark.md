@@ -139,6 +139,8 @@ merged-against-per-condition check.
 | 1552972 | `predict_test.sbatch Testis` | completed 01:41 (5 min 39 s, cn-33): all four scorer tests pass ("Testis's release") |
 | 1543251 | `06_bench_model.sbatch Brain` | completed 05:10 on 27 November (1 min 33 s, cn-37): "Brain, the fourth model through the tests" |
 | 1543252 | `06_bench_cross.sbatch` | completed 05:11 (5 s): Brain's rows in tissue specificity (Brain section) |
+| 1547336 | `07_release.sbatch Brain` | completed 05:14 (7 s): "Brain's release" |
+| 1553650 | `predict_test.sbatch Brain` | running ("Brain's release") |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -451,8 +453,26 @@ here.
 - **Tissue specificity** (`cross/tissue_specificity.tsv`, job 1543252): on Brain's fish-sites the Brain model is
   right at 61.9%, against Testis 58.0%, Liver 56.2% and Gill 56.1%, so the brain-specific model helps here. On
   Liver's fish-sites Brain gives 56.8% (Liver 70.1%).
-- **Brain's release** (job 1547336) follows the scorer files (job 1547335, running from 05:09 on cn-37); TF-MoDISco
-  (fold 4) was done at 17:44 on 26 November.
+
+## Brain's release (built 2026-11-27 05:14; not uploaded)
+
+`<results>/release/v1/Brain/` (job 1547336, 7 s, after the scorer files, job 1547335): 624 MB, 32 files: the five
+fold models (bias-free, and with the bias model), the training peaks (275,643), `qc.tsv`, `motifs_fold4.txt`,
+`benchmark/` (ai, caqtl, folds, qc, summary), `scorer/` (11 files), LICENSE, MODEL_CARD.md and SHA256SUMS.
+
+- **TF-MoDISco** on fold 4 (job 1543185, cn-34, 16:14-17:44 on 26 November, 1 h 30 min): 40 motifs from 21,107
+  seqlets in 30,000 test peaks, 4% in a Tn5-like motif. The largest, by their best known match: CTCF, VEZF1/MAZ, NFY,
+  NEUROD1, a CTCFL-like one, RFX, SP1, NFI, ASCL1 (a weak match) and NRF1. NEUROD1, ASCL1 and RFX are the neural
+  regulators expected in brain (`reports/step5_tissue_models.md`).
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names in the tables, card or manifest; LICENSE
+  equals `LICENSE_MODELS`, and `scorer/chrombpnet_predict.py` equals the repository's copy. The card lists the four
+  merged brain conditions with their fish (all 12, each library matching its fish; Brain's tests section), the five
+  folds' quality and the benchmark (allelic imbalance 0.619, caQTL, fold agreement).
+- **Scorer files** (job 1547335): ONNX within 5.7e-6 of Keras, and the self-test passes with both backends (logFC
+  within 8.2e-6; `reports/step7_scorer.md`). Scorer tests on the release: job 1553650, running.
+- **Dry run** (`scripts/08_salmobase_sync.sh Brain`, 05:20): 32 files, 654 MB, to
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Brain/`; nothing deleted; the server's disk has 1.2 TB free.
+  Not uploaded: it waits for G's go-ahead.
 
 ## Licence and serving (G, 2026-11-24)
 
