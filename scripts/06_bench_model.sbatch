@@ -2,7 +2,7 @@
 #SBATCH --job-name=bench_model
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=24G
+#SBATCH --mem=8G  # at most 1 GB used so far (2026-11-27: was 24G; the CPU nodes' memory is often fully booked)
 #SBATCH --time=1:00:00  # short (longest run so far 2 min): a limit lets SLURM backfill it (G, 2026-11-27)
 # Step 6, benchmark: the tests of one model (scripts/bench_model.py: allelic imbalance, caQTL leads, Synchrosmolt eQTLs,
 # DeepFARM on the same sites, fold agreement, per-fold QC), from its held-out scores in <results>/<benchmark.dir>/scores/.

@@ -2,7 +2,7 @@
 #SBATCH --job-name=release
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=8G
+#SBATCH --mem=4G  # was 8G; it only copies files (2026-11-27)
 #SBATCH --time=1:00:00  # short (longest run so far 10 s): a limit lets SLURM backfill it (G, 2026-11-27)
 # Step 7, release (G, 2026-11-24: "publish the models as we go in steps"): one model's release folder,
 # <results>/release/<release.version>/<model>/, once its five folds are trained:
