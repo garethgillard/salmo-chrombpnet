@@ -140,7 +140,7 @@ merged-against-per-condition check.
 | 1543251 | `06_bench_model.sbatch Brain` | completed 05:10 on 27 November (1 min 33 s, cn-37): "Brain, the fourth model through the tests" |
 | 1543252 | `06_bench_cross.sbatch` | completed 05:11 (5 s): Brain's rows in tissue specificity (Brain section) |
 | 1547336 | `07_release.sbatch Brain` | completed 05:14 (7 s): "Brain's release" |
-| 1553650 | `predict_test.sbatch Brain` | running ("Brain's release") |
+| 1553650 | `predict_test.sbatch Brain` | completed 05:21 (6 min 3 s, cn-37): all four scorer tests pass ("Brain's release") |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -469,7 +469,10 @@ fold models (bias-free, and with the bias model), the training peaks (275,643), 
   merged brain conditions with their fish (all 12, each library matching its fish; Brain's tests section), the five
   folds' quality and the benchmark (allelic imbalance 0.619, caQTL, fold agreement).
 - **Scorer files** (job 1547335): ONNX within 5.7e-6 of Keras, and the self-test passes with both backends (logFC
-  within 8.2e-6; `reports/step7_scorer.md`). Scorer tests on the release: job 1553650, running.
+  within 8.2e-6; `reports/step7_scorer.md`).
+- **Scorer tests on the release** (`predict_test.sbatch Brain`, job 1553650, 6 min 3 s): all four pass (self-test
+  in Python 3.13 without TensorFlow; table and VCF give the same scores; salmo-snp's reader; 1,000 SNPs on 16 cores in
+  174 s).
 - **Dry run** (`scripts/08_salmobase_sync.sh Brain`, 05:20): 32 files, 654 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Brain/`; nothing deleted; the server's disk has 1.2 TB free.
   Not uploaded: it waits for G's go-ahead.
