@@ -3,6 +3,7 @@
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=32G
+#SBATCH --time=1:00:00  # short (longest run so far 6 min): a limit lets SLURM backfill it (G, 2026-11-27)
 # Tests of the scorer of your own SNPs (scripts/chrombpnet_predict.py) with one model's scorer files:
 #   1. --self-test (the files' test SNPs against variant-scorer's scores) in a Python 3.13 venv with numpy and
 #      onnxruntime only (config.yaml tools.scorer_venv), as salmo-snp would run it, without TensorFlow;

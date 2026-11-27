@@ -3,6 +3,7 @@
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
+#SBATCH --time=1:00:00  # short (longest run so far 7 min): a limit lets SLURM backfill it (G, 2026-11-27)
 # Step 9, the scorer files of one model (AGENTS.md Plan step 7; "What to hand back to salmo-snp", items 6, 8, 9):
 # ONNX copies of its five bias-free fold models, the reference distributions (peak predictions per fold, held-out
 # scores of 100,000 random public SNPs), test SNPs with variant-scorer's scores, and a manifest, for

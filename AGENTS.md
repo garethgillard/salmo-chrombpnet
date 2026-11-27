@@ -203,8 +203,15 @@ Not part of this work:
   - Commit to main and push at the end of each step.
   - Ask the questions for G when they come up, not all at once: the bias models before step 3, gill before step 4,
     the variant set and layers before step 5.
-  - Never set a SLURM time limit (`--time`, `-t`): G's rule for all Orion work since 2026-11-20. The `orion` and `GPU`
-    partitions have no default or maximum time, so jobs run to the end.
+  - SLURM time limits (G, 2026-11-27: "You can add time to jobs where appropriate to fit them in the queue faster.
+    But for long jobs where we don't want to risk them stopping, leave out the time"; it replaces G's 2026-11-20
+    rule of no time limits at all). The `orion` and `GPU` partitions have no default or maximum time, and SLURM
+    can backfill only jobs with a limit:
+    - short jobs with a known run time get `--time`, well above their longest run: tests, cross tables, releases,
+      scorer files and scorer tests 30 min-1 h (in their `#SBATCH` lines); held-out scoring 6 h (at most 1 h so
+      far) and agreement scoring 1 h (`06_bench_submit.sh`);
+    - long jobs, or any without a known run time, get none: training (`05_train.sbatch`), TF-MoDISco, and
+      one-off jobs. A job cut off by its limit breaks the `afterok` chain behind it.
 
 ## Questions for G
 
@@ -670,7 +677,7 @@ Details and job logs: `reports/step0_setup.md`.
   `config.yaml` (`cfg section.key`), sets `RESULTS`, `SCRATCH`, `SIF` and puts `TMPDIR` and Apptainer's cache on
   scratch.
 - **Partitions:** `orion` for CPU jobs (6 nodes); `GPU` for GPU jobs: 4 nodes `gn-[0-3]`, 3 × Quadro RTX 8000 (48 GB,
-  Turing sm_75) each. No time limits anywhere, and no per-user GPU limit.
+  Turing sm_75) each. No partition time limit (no default, no maximum), and no per-user GPU limit.
 - **GPU availability** (sacct, 2026-08-21 to 11-21):
   - On average 1.7 of 12 GPUs were booked, and 9.5 were free on a node with free CPUs.
   - Only 4% of hours had none free. The last month was busier: 5.8 free on average, 9% of hours with none.

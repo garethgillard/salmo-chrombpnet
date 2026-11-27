@@ -3,6 +3,7 @@
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
+#SBATCH --time=0:30:00  # short (longest run so far 5 s): a limit lets SLURM backfill it (G, 2026-11-27)
 # Step 6, benchmark across models (scripts/bench_cross.py): headline numbers, tissue specificity, merged against
 # per-condition liver, and the QC of every model so far. Cheap, so it reruns after every model's benchmark.
 # Output: <results>/<benchmark.dir>/results/cross/

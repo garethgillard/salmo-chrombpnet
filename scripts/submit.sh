@@ -5,7 +5,9 @@
 # account in config.yaml (slurm.account),
 # writes its log to <results>/logs/<job name>-<job id>.out, adds a line to
 # <results>/logs/jobs.tsv (time, job id, command) and prints the job id.
-# Never add a time limit (G's rule): the orion and GPU partitions have none.
+# Time limits (G, 2026-11-27): short jobs with a known run time carry one (--time, about 10x their longest run),
+# so SLURM can backfill them into gaps; long jobs that must not be cut off (training, TF-MoDISco, anything
+# without a known run time) carry none. The orion and GPU partitions have no default or maximum.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/lib.sh

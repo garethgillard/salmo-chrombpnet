@@ -54,10 +54,13 @@ for m in "${models[@]}"; do
     heldout_jobs=""
     for k in 0 1 2 3 4; do
       t=$(task_of "$m" "$k"); d=""; [ -n "$t" ] && d=":$t"
-      j=$(scripts/submit.sh $(dep_opt "$d") --job-name="bench_${m}_$k" scripts/04_vt_score.sbatch "$m" "$k" "$run" \
-          "$b/lists/fold_$k.variants.tsv" "$b/scores/$m/fold_$k")
-      a=$(scripts/submit.sh $(dep_opt "$d$(pending "$agree_job")") --job-name="agree_${m}_$k" --export=ALL,VT_PEAKS=0 \
-          scripts/04_vt_score.sbatch "$m" "$k" "$run" "$b/lists/agreement.variants.tsv" "$b/scores_allfolds/$m/fold_$k")
+      # time limits (G, 2026-11-27: short jobs carry one, so SLURM can backfill them): held-out scoring took at most
+      # 1 h so far, agreement scoring 4 min
+      j=$(scripts/submit.sh $(dep_opt "$d") --job-name="bench_${m}_$k" --time=6:00:00 scripts/04_vt_score.sbatch \
+          "$m" "$k" "$run" "$b/lists/fold_$k.variants.tsv" "$b/scores/$m/fold_$k")
+      a=$(scripts/submit.sh $(dep_opt "$d$(pending "$agree_job")") --job-name="agree_${m}_$k" --time=1:00:00 \
+          --export=ALL,VT_PEAKS=0 scripts/04_vt_score.sbatch "$m" "$k" "$run" "$b/lists/agreement.variants.tsv" \
+          "$b/scores_allfolds/$m/fold_$k")
       score_jobs+=":$j:$a"
       heldout_jobs+=":$j"
     done
