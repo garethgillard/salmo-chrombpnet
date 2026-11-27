@@ -18,6 +18,9 @@ Tests:
 
 Usage (ChromBPNet image): python bench_model.py <results dir> <model> <out dir> [--scores <dir>] [--as-model <model>]
   [--min-reads 10] [--fdr 0.1] [--likely 0.9] [--unlikely 0.01] [--run tissue] [--bench benchmark] [--ai allelic_imbalance]
+  [--ai-exclude <condition:replicate=reason,...>]
+  --ai-exclude: libraries left out of the allelic-imbalance test (config.yaml allelic_imbalance.exclude_libraries),
+  such as one whose reads do not match its fish's genotypes; 'none' or empty for none.
   --scores <dir>: held-out scores in <dir>/fold_<k>/<name>.variant_scores.tsv instead of <bench>/scores/<model>/;
   --as-model: take the fish, tissue and peaks of this models.tsv model (to test another model's scores on them, such as
   a per-condition model against the merged one).
@@ -47,6 +50,7 @@ ap.add_argument("--unlikely", type=float, default=0.01)
 ap.add_argument("--run", default="tissue")
 ap.add_argument("--bench", default="benchmark")
 ap.add_argument("--ai", default="allelic_imbalance")
+ap.add_argument("--ai-exclude", default="")
 ap.add_argument("--repo", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 a = ap.parse_args()
 res, model = a.results, a.model
@@ -167,6 +171,15 @@ if os.path.isfile(os.path.join(ai_dir, "fish.tsv")):
     fish = pd.read_csv(os.path.join(ai_dir, "fish.tsv"), sep="\t", header=None,
                        names=["fish", "sample", "condition", "replicate", "bam"])
     fish = fish[fish["condition"].isin(members)]
+    excluded = []  # (condition, replicate, fish, reason)
+    for e in [x.strip() for x in a.ai_exclude.split(",") if x.strip() and x.strip().lower() != "none"]:
+        lib, _, why = e.partition("=")
+        cond, _, rep = lib.partition(":")
+        hit = (fish["condition"] == cond) & (fish["replicate"] == rep)
+        excluded += [(cond, rep, f, why.strip()) for f in fish.loc[hit, "fish"]]
+        fish = fish[~hit]
+    for cond, rep, f, why in excluded:
+        print(f"allelic imbalance: {cond} {rep} (fish {f}) left out: {why}")
     keep = pd.read_csv(os.path.join(ai_dir, "mappability.tsv"), sep="\t", dtype={"chrom": str})
     keep = keep.loc[keep["keep"] == 1, ["chrom", "pos"]]
     d = []
@@ -198,6 +211,8 @@ if os.path.isfile(os.path.join(ai_dir, "fish.tsv")):
     d["in_peak"] = peaks.inside(d["chrom"].to_numpy(), d["pos"].to_numpy())
     d.to_csv(os.path.join(a.out, "ai_sites.tsv.gz"), sep="\t", index=False, compression="gzip")
     n_sig = int(d["significant"].sum())
+    summary += [("allelic imbalance: libraries left out", len(excluded),
+                 "; ".join(f"{c} {r} (fish {f}): {w}" for c, r, f, w in excluded))] if excluded else []
     summary += [("allelic imbalance: fish", len(fish), ", ".join(fish["fish"])),
                 ("allelic imbalance: fish-sites tested", len(d), f"reference read share {d['ref_reads'].sum() / d['n'].sum():.4f}"),
                 ("allelic imbalance: significant fish-sites", n_sig, f"q < {a.fdr}")]

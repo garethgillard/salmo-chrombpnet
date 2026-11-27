@@ -97,6 +97,7 @@ allelic_imbalance:  # step 4 variant tests, in the 12 BodyMap fish (G, 2026-11-2
   min_gp_het: 0.9  # G: a confident heterozygous call in that fish (GP of 0/1)
   min_reads: 10  # G: reads of the two alleles together at a het site in one fish
   fdr: 0.10  # G: Benjamini-Hochberg over every fish and site, binomial test against 50:50
+  exclude_libraries: Gonad_Mature_Male:R3=its reads do not match fish A22's genotypes  # G, 2026-11-27: "Rerun the tests without the A22 testis sample"; left out of the benchmark's allelic-imbalance test only (training keeps it). Entries condition:replicate=reason, comma-separated; none for no entry
   mapq: 20  # technical: mapping quality of the reads counted, and of the in-silico check
   baseq: 20  # technical: base quality of the bases counted
   read_length: 150  # the libraries' read length: the in-silico check's reads (one per offset of the SNP in the read)
