@@ -126,7 +126,7 @@ merged-against-per-condition check.
 | 1543305 | `06_bench_agreement_list.sbatch` (GPU-node CPUs) | completed in 18 s: 11,715 SNPs |
 | 1543210, 1543306 | `06_bench_model.sbatch Liver_Mature_Female --as-model Liver --run main` (test) | failed on the parquet read; then completed in 17 s |
 | 1543308 | `06_bench_cross.sbatch` (test) | completed |
-| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) completed in 3 min, 11,715 SNPs; held-out scoring (1543236) completed 05:04 in 54 min, 43,606 SNPs. Testis fold 0's from 10:51: agreement scoring (1543255) completed in 4 min, 11,715 SNPs; held-out scoring (1543254) completed 11:32 in 40 min, 52,923 SNPs. Testis fold 1's from 14:01: agreement scoring (1543257) completed in 3 min, 11,715 SNPs; held-out scoring (1543256) completed 14:42 in 40 min, 49,499 SNPs. Brain fold 4's from 15:08: agreement scoring (1543250) completed in 3 min, 11,715 SNPs; held-out scoring (1543249) completed 15:49 in 41 min, 43,606 SNPs. Testis fold 2's from 15:11: agreement scoring (1543259) completed in 3 min, 11,715 SNPs; held-out scoring (1543258) completed 15:51 in 40 min, 45,217 SNPs. Brain fold 2's from 15:59: agreement scoring (1543246) completed in 3 min, 11,715 SNPs; held-out scoring (1543245) completed 16:40 in 41 min, 45,217 SNPs. Testis fold 3's from 16:20: agreement scoring (1543261) completed in 3 min, 11,715 SNPs; held-out scoring (1543260) completed 17:00 in 40 min, 50,636 SNPs. Testis fold 4's from 23:18: agreement scoring (1543263) completed in 3 min, 11,715 SNPs; held-out scoring (1543262) completed 23:57 in 40 min, 43,606 SNPs. Brain fold 3's from 04:27 on gn-3: held-out scoring (1543247) and agreement scoring (1543248) running |
+| 1543214-1543300 | the queued chain (`06_bench_submit.sh 1543203 1542971`; agreement jobs moved to 1543305) | waiting for training. First to start, 22:56: Gill fold 2's agreement scoring (1543219, completed in 3 min, 11,715 SNPs) and held-out scoring (1543218, completed 23:30 in 34 min, 45,217 SNPs). Gill fold 3's from 00:53: agreement scoring (1543221) completed in 3 min; held-out scoring (1543220) completed 01:28 in 35 min, 50,636 SNPs. Gill fold 0's from 02:01: agreement scoring (1543215) completed in 3 min; held-out scoring (1543214) completed 02:36 in 35 min, 52,923 SNPs. Gill folds 4 and 1 from 03:05 and 03:07: agreement scoring (1543223, 1543217) completed in 3 min each; held-out scoring (1543222, 1543216) completed 03:37 and 03:43 (32 and 36 min). Brain fold 0's from 11:04: agreement scoring (1543242) completed in 3 min, 11,715 SNPs; held-out scoring (1543241) completed 11:45 in 42 min, 52,923 SNPs. Liver fold 3's from 18:03: agreement scoring (1543235) completed in 3 min, 11,715 SNPs; held-out scoring (1543234) completed 18:57 in 53 min, 50,636 SNPs. Liver fold 2's from 20:08: agreement scoring (1543233) completed in 3 min, 11,715 SNPs; held-out scoring (1543231) completed 21:01 in 52 min, 45,217 SNPs. Liver fold 0's from 20:15: agreement scoring (1543228) completed in 3 min, 11,715 SNPs; held-out scoring (1543227) completed 21:09 in 54 min, 52,923 SNPs. Brain fold 1's from 20:29: held-out scoring (1543243) completed 21:12 in 44 min, 49,499 SNPs; agreement scoring (1543244), which waited for a GPU outside gn-2, completed 21:04 in 3 min, 11,715 SNPs. Liver fold 1's from 00:13 on 26 November: held-out scoring (1543229) completed 01:08 in 54 min, 49,499 SNPs; agreement scoring (1543230) completed 01:11 in 3 min, 11,715 SNPs. Liver fold 4's from 04:10: agreement scoring (1543237) completed in 3 min, 11,715 SNPs; held-out scoring (1543236) completed 05:04 in 54 min, 43,606 SNPs. Testis fold 0's from 10:51: agreement scoring (1543255) completed in 4 min, 11,715 SNPs; held-out scoring (1543254) completed 11:32 in 40 min, 52,923 SNPs. Testis fold 1's from 14:01: agreement scoring (1543257) completed in 3 min, 11,715 SNPs; held-out scoring (1543256) completed 14:42 in 40 min, 49,499 SNPs. Brain fold 4's from 15:08: agreement scoring (1543250) completed in 3 min, 11,715 SNPs; held-out scoring (1543249) completed 15:49 in 41 min, 43,606 SNPs. Testis fold 2's from 15:11: agreement scoring (1543259) completed in 3 min, 11,715 SNPs; held-out scoring (1543258) completed 15:51 in 40 min, 45,217 SNPs. Brain fold 2's from 15:59: agreement scoring (1543246) completed in 3 min, 11,715 SNPs; held-out scoring (1543245) completed 16:40 in 41 min, 45,217 SNPs. Testis fold 3's from 16:20: agreement scoring (1543261) completed in 3 min, 11,715 SNPs; held-out scoring (1543260) completed 17:00 in 40 min, 50,636 SNPs. Testis fold 4's from 23:18: agreement scoring (1543263) completed in 3 min, 11,715 SNPs; held-out scoring (1543262) completed 23:57 in 40 min, 43,606 SNPs. Brain fold 3's from 04:27 on gn-3: agreement scoring (1543248) completed in 3 min, 11,715 SNPs; held-out scoring (1543247) completed 05:09 in 42 min, 50,636 SNPs |
 | 1543224 | `06_bench_model.sbatch Gill` | completed 03:45 (1 min 51 s): next section |
 | 1543225 | `06_bench_cross.sbatch` | completed 03:45 (3 s): Gill's rows in `<results>/benchmark/results/cross/`; the merged-against-per-condition table waits for the Liver model |
 | 1543226 | `07_release.sbatch Gill` | completed 04:17 (6 s), but with the script as it was at submission (15:55): no LICENSE (next section). Rebuilt with the fixed script as 1547180, and after its commit as 1547181 (04:26) |
@@ -137,6 +137,8 @@ merged-against-per-condition check.
 | 1543186 | `04_modisco.sbatch Testis` (fold 4) | completed 01:31 (2 h 12 min, cn-33): "Testis's release" |
 | 1547338 | `07_release.sbatch Testis` | completed 01:31 (8 s): "Testis's release" |
 | 1552972 | `predict_test.sbatch Testis` | completed 01:41 (5 min 39 s, cn-33): all four scorer tests pass ("Testis's release") |
+| 1543251 | `06_bench_model.sbatch Brain` | completed 05:10 on 27 November (1 min 33 s, cn-37): "Brain, the fourth model through the tests" |
+| 1543252 | `06_bench_cross.sbatch` | completed 05:11 (5 s): Brain's rows in tissue specificity (Brain section) |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -409,6 +411,48 @@ qc, summary), `scorer/` (11 files, from job 1547337), LICENSE, MODEL_CARD.md and
 - **Dry run** (`scripts/08_salmobase_sync.sh Testis`, 01:40): 32 files, 653 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/`; nothing deleted; the server's disk has 1.2 TB free.
   Not uploaded: it waits for G's go-ahead, and for G's call on the A22 library.
+
+## Brain, the fourth model through the tests (2026-11-27 05:10)
+
+`<results>/benchmark/results/Brain/`: 241,881 benchmark SNPs, each scored by the fold that held its chromosome out
+(tests 1543251, 05:10, 1 min 33 s; held-out scoring done 05:09). The allelic-imbalance test uses all 12 fish's brain
+libraries. DeepFARM has no brain tracks (its 48 ATAC tracks are gill, gonad, liver and muscle), so it has no column
+here.
+
+| Test | n | ChromBPNet | Other scores |
+|---|---|---|---|
+| Allelic imbalance, 12 fish: direction agreement at significant fish-sites (q < 0.1) | 5,769 of 134,748 fish-sites tested | 0.619 (0.606-0.631); largest quarter of \|logFC\| 0.798 (0.776-0.818) | |
+| the same, chromosomes 21 and 25 | 234 | 0.586 (0.522-0.647) | |
+| the same, per site (reads pooled over fish) | 3,671 | 0.622 (0.607-0.638) | |
+| Allelic imbalance: Pearson r with the observed log2 ratio | 5,769 significant; 134,748 tested | 0.205; 0.142 | |
+| Brain caQTL leads against matched controls, AUC | 469 leads, 4,690 controls | \|logFC\| 0.499 (0.470-0.524); \|logFC\| x JSD x quantile 0.634 (0.606-0.662) | no-allele control 0.682 (0.655-0.709) |
+| the same, enrichment in the top 10% | 469 leads, 4,690 controls | \|logFC\| 1.15x (0.89-1.49); \|logFC\| x JSD x quantile 2.57x | control 3.23x; salmo-snp chromatin layer 3.3x, motif change 4.3x, tier <= 1 (brain) 7.5x |
+| the same, in the model's training peaks | 126 leads, 264 controls | \|logFC\| 0.519 (0.454-0.579); \|logFC\| x JSD x quantile 0.551 | control 0.580 |
+| Synchrosmolt eQTL (gill): likely-causal against unlikely SNPs of the same genes, AUC | 765 genes | \|logFC\| 0.521 (0.509-0.530); in training peaks 0.586 (0.536-0.637; 157 genes) | control 0.561 |
+| eQTL cis leads: sign of logFC equals the sign of the slope | 7,425 | 0.488 (0.476-0.499) | |
+| Fold agreement on the 11,715 agreement SNPs: pairwise r of logFC | 11,715 | 0.774 (0.751-0.799) | held-out fold against the mean of the other four: r 0.840, same sign 75% |
+
+- **Allelic imbalance: 61.9%, between Liver (70.1%) and Testis (53.1%).** It rises steeply with the predicted effect:
+  53.2% and 54.1% in the two smallest quarters of |logFC|, 60.5% in the third and 79.8% in the largest (Liver 88.5%).
+  Brain has the most fish-sites of any model so far (134,748 tested; Liver 55,149), and the 12 fish range from 58.3%
+  to 65.5%.
+- **All 12 brain libraries match their fish.** With the check used for Testis (mine, not part of the pipeline), the
+  reads show only one allele at 1.0-1.6% of each fish's tested heterozygous sites, and are 51.6-52.1% reference. That
+  includes A22's brain library (1.6%; 821 significant fish-sites, 62.1% right), so A22's mismatch is in its testis
+  library only.
+- **caQTL:** the allele effect alone is not enriched among brain caQTL leads (|logFC| AUC 0.50, Liver 0.57). With
+  the effect weighted by how open the active allele is (|logFC| x JSD x quantile), the AUC is 0.63, but the no-allele
+  control does better (0.68), as do salmo-snp's layers in the top 10%. As with Liver and Testis, these leads mostly
+  mark open regions.
+- **Synchrosmolt eQTL** (gill eQTL; internal only): AUC 0.52 overall and 0.59 in Brain's training peaks (Liver 0.61,
+  Testis 0.55); cis-lead direction at chance (48.8%).
+- **Fold agreement is the highest so far:** pairwise r 0.75-0.80 (Liver 0.73-0.77, Testis 0.65-0.68, Gill
+  0.65-0.73).
+- **Tissue specificity** (`cross/tissue_specificity.tsv`, job 1543252): on Brain's fish-sites the Brain model is
+  right at 61.9%, against Testis 58.0%, Liver 56.2% and Gill 56.1%, so the brain-specific model helps here. On
+  Liver's fish-sites Brain gives 56.8% (Liver 70.1%).
+- **Brain's release** (job 1547336) follows the scorer files (job 1547335, running from 05:09 on cn-37); TF-MoDISco
+  (fold 4) was done at 17:44 on 26 November.
 
 ## Licence and serving (G, 2026-11-24)
 
