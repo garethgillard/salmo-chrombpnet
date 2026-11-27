@@ -136,6 +136,7 @@ merged-against-per-condition check.
 | 1543265 | `06_bench_cross.sbatch` | completed 00:00 (4 s): Testis's rows in tissue specificity (Testis section) |
 | 1543186 | `04_modisco.sbatch Testis` (fold 4) | completed 01:31 (2 h 12 min, cn-33): "Testis's release" |
 | 1547338 | `07_release.sbatch Testis` | completed 01:31 (8 s): "Testis's release" |
+| 1552972 | `predict_test.sbatch Testis` | completed 01:41 (5 min 39 s, cn-33): all four scorer tests pass ("Testis's release") |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -402,6 +403,9 @@ qc, summary), `scorer/` (11 files, from job 1547337), LICENSE, MODEL_CARD.md and
   agreement).
 - **The A22 library is in it as it stands.** The card's data table gives Gonad_Mature_Male R3 as fish A22, and its
   benchmark (allelic imbalance 0.531) includes A22's fish-sites (Testis's tests section).
+- **Scorer tests on the release** (`predict_test.sbatch Testis`, job 1552972, 5 min 39 s): all four pass (self-test
+  in Python 3.13 without TensorFlow; table and VCF give the same scores; salmo-snp's reader; 1,000 SNPs on 16 cores in
+  182 s). Details in `reports/step7_scorer.md`.
 - **Dry run** (`scripts/08_salmobase_sync.sh Testis`, 01:40): 32 files, 653 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/`; nothing deleted; the server's disk has 1.2 TB free.
   Not uploaded: it waits for G's go-ahead, and for G's call on the A22 library.

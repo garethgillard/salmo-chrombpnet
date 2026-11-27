@@ -179,6 +179,15 @@ The scorer against variant-scorer's benchmark scores on the 200 test SNPs: PASS 
 | JSD | 3.4e-7 | 3.4e-7 | 1e-3 |
 | active-allele quantile | 3.8e-6 | 3.8e-6 | 1e-3 |
 
+Tests on Testis's release (`scripts/predict_test.sbatch Testis`, job 1552972, cn-33, 01:35-01:41, 5 min 39 s):
+
+| Test | Outcome |
+|---|---|
+| 1. `--self-test` in Python 3.13 with numpy and onnxruntime only | PASS (logFC within 4.7e-6) |
+| 2. `tests/example_snps.tsv` as a table and as a VCF | 13 shared rows, 0 differ; the edge cases are refused with their reasons |
+| 3. salmo-snp's reader (`read_variant_scores`) on the salmo-snp file | OK: 8 rows |
+| 4. speed | 1,000 SNPs on 16 cores in 182 s; 100 SNPs on 1 core in 95 s (with model loading) |
+
 ## Tests (job 1547332, `scripts/predict_test.sbatch Gill`)
 
 1. **Self-test in Python 3.13.1** with numpy 2.2.6 and onnxruntime 1.22.0 only (no TensorFlow installed), as salmo-snp
