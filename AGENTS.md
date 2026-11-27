@@ -805,7 +805,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-27 09:45):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-27 10:10):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -823,16 +823,18 @@ Details and job logs: `reports/step0_setup.md`.
     55.4%), caQTL |logFC| AUC 0.47. Fish A22's testis library (`AtlanticSalmon_ATAC_Gonad_Mature_Male_R3`) gives 1,043
     of the 1,494 significant fish-sites and matches none of the 12 fish's genotypes (one allele only at 49% of its het
     sites; every other gonad and liver library 0.3-4.2%): probably another fish's library. Without it 53.9% (largest
-    quarter 68.1%), so Testis is weaker than Liver anyway. G (08:58): leave it out of the tests, then upload Testis; its
-    tests, release and scorer tests rerun without it (jobs 1554256-1554259; config.yaml
-    `allelic_imbalance.exclude_libraries`). Scorer files pass (00:03). TF-MoDISco done 01:31 (54 motifs; DMRT1 and NR5A2
-    among them), and the release built 01:31 (624 MB, 32 files; checks, scorer tests and dry run OK), being rebuilt
-    without A22 in its tests. Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r
-    0.645, bias alone 0.024; no leakage) but it is the first fold of any model to fail ChromBPNet's Tn5 check: largest
-    response 0.005 (needs < 0.003; every other fold 0.001-0.002, including the other tissues' fold 2 with the same bias
-    model), with a sharp Tn5 footprint in its plot. Ovary fold 0 done 08:58 (18 epochs; r 0.672; no leakage) fails it
-    too, narrowly: four motifs at 0.003 (ChromBPNet rounds before comparing, so a motif fails from 0.0025), and fold 3
-    done 09:41 (18 epochs; r 0.673; no leakage) fails it with 0.004: three of four so far, always worst on the first Tn5
+    quarter 68.1%), so Testis is weaker than Liver anyway. G (08:58): leave it out of the tests, then upload Testis.
+    Rerun without it (config.yaml `allelic_imbalance.exclude_libraries`; jobs 1554256-1554258, 10:01-10:04): 54.5% at
+    336 significant fish-sites of 12,183 (largest quarter 65.5%; DeepFARM 54.2%), so Testis stays the weakest. Scorer
+    files pass (00:03). TF-MoDISco done 01:31 (54 motifs; DMRT1 and NR5A2 among them), and the release rebuilt 10:04
+    without A22 in its tests (624 MB, 32 files; checks and dry run OK; its scorer files are the ones that passed at
+    01:41) and uploaded to salmobase at 10:06 (checked over HTTPS); the scorer tests on the new folder (1554259) wait
+    for memory. Ovary folds 0-3 started 15:08-16:20, fold 4 23:18. Ovary fold 2 done 05:59 (14 epochs; r 0.645, bias
+    alone 0.024; no leakage) but it is the first fold of any model to fail ChromBPNet's Tn5 check: largest response
+    0.005 (needs < 0.003; every other fold 0.001-0.002, including the other tissues' fold 2 with the same bias model),
+    with a sharp Tn5 footprint in its plot. Ovary fold 0 done 08:58 (18 epochs; r 0.672; no leakage) fails it too,
+    narrowly: four motifs at 0.003 (ChromBPNet rounds before comparing, so a motif fails from 0.0025), and fold 3 done
+    09:41 (18 epochs; r 0.673; no leakage) fails it with 0.004: three of four so far, always worst on the first Tn5
     motif. G (08:58): "We'll just give warnings for how well the models work in the end, how much they can be trusted":
     no retraining; it goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41. Brain's
     TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs;

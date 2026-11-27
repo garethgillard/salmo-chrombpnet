@@ -141,7 +141,7 @@ merged-against-per-condition check.
 | 1543252 | `06_bench_cross.sbatch` | completed 05:11 (5 s): Brain's rows in tissue specificity (Brain section) |
 | 1547336 | `07_release.sbatch Brain` | completed 05:14 (7 s): "Brain's release" |
 | 1553650 | `predict_test.sbatch Brain` | completed 05:21 (6 min 3 s, cn-37): all four scorer tests pass ("Brain's release") |
-| 1554256-1554259 | Testis without A22's testis library (G, 2026-11-27): `06_bench_model.sbatch Testis`, `06_bench_cross.sbatch`, `07_release.sbatch Testis`, `predict_test.sbatch Testis`, chained | submitted 09:02; the first waited for a CPU slot behind larger jobs (none can be backfilled without a time limit). Limits set at 10:00 (next row), but it still could not start: every CPU node's memory was fully booked (0-19 GB unallocated each) and it asked for 24 GB. Its memory request was lowered to 8 GB (it used at most 1 GB in five runs), and it started at 10:01 on cn-34 |
+| 1554256-1554259 | Testis without A22's testis library (G, 2026-11-27): `06_bench_model.sbatch Testis`, `06_bench_cross.sbatch`, `07_release.sbatch Testis`, `predict_test.sbatch Testis`, chained | submitted 09:02; the first waited for a CPU slot behind larger jobs (none can be backfilled without a time limit). Limits set at 10:00 (next row), but it still could not start: every CPU node's memory was fully booked (0-19 GB unallocated each) and it asked for 24 GB. Its memory request was lowered to 8 GB (it used at most 1 GB in five runs), and it started at 10:01 on cn-34. Tests done 10:03 (1 min 58 s), cross tables 10:03 (8 s), release 10:04 (21 s); scorer tests queued for memory ("Testis without A22's testis library") |
 | 34 queued jobs | time limits (G, 2026-11-27 about 09:55: "You can add time to jobs where appropriate to fit them in the queue faster. But for long jobs where we don't want to risk them stopping, leave out the time"), `scontrol update jobid=<id> TimeLimit=<t>` at 10:00 | tests (`bench_model`) 1 h, cross tables 30 min, releases (11) 1 h, scorer files (2) 1 h, scorer tests 1 h, held-out scoring (7) 6 h, agreement scoring (7) 1 h: each well above its longest run so far (2 min, 5 s, 10 s, 7 min, 6 min, 1 h, 4 min). TF-MoDISco (8 jobs) and training stay without a limit. The scripts carry the same limits from now on (AGENTS.md, How to work). Memory requests lowered at the same time, in the queued jobs and the scripts: tests 24 to 8 GB (at most 1 GB used), cross tables and releases 8 to 4 GB |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
@@ -393,7 +393,7 @@ The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candid
   1547337). Its `benchmark/` tables include A22's fish-sites as they are. Whether to leave this library out of the
   allelic-imbalance test, and so rerun Testis's tests (2 min) and the release, is G's call.
 
-## Testis's release (built 2026-11-27 01:31; not uploaded)
+## Testis's release (built 2026-11-27 01:31; replaced at 10:04 by the release without A22, next section)
 
 `<results>/release/v1/Testis/` (job 1547338, 8 s, after TF-MoDISco): 624 MB, 32 files: the five fold models (bias-free,
 and with the bias model), the training peaks (263,642), `qc.tsv`, `motifs_fold4.txt`, `benchmark/` (ai, caqtl, folds,
@@ -414,7 +414,56 @@ qc, summary), `scorer/` (11 files, from job 1547337), LICENSE, MODEL_CARD.md and
   182 s). Details in `reports/step7_scorer.md`.
 - **Dry run** (`scripts/08_salmobase_sync.sh Testis`, 01:40): 32 files, 653 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/`; nothing deleted; the server's disk has 1.2 TB free.
-  Not uploaded: it waits for G's go-ahead, and for G's call on the A22 library.
+  Not uploaded: G chose to leave the A22 library out of the tests first (next section).
+
+## Testis without A22's testis library (G, 2026-11-27; uploaded 10:06)
+
+G (08:58): "Rerun the tests without the A22 testis sample, then upload that. We'll just give warnings for how well the
+models work in the end, how much they can be trusted."
+
+- **How:** config.yaml `allelic_imbalance.exclude_libraries` lists `Gonad_Mature_Male:R3` with its reason. With it,
+  `bench_model.py --ai-exclude` drops that library from the test's fish and adds an "allelic imbalance: libraries left
+  out" row to `summary.tsv`, so the card's benchmark table names it. Training keeps the library: its reads are still
+  testis ATAC. Only the allelic-imbalance test changes; the caQTL (AUC 0.466), eQTL (0.521), fold agreement (0.666)
+  and QC rows are as before.
+- **Jobs:** tests 1554256 (cn-34, 10:01-10:03, 1 min 58 s, after the wait for memory in the jobs table); cross tables
+  1554257 (8 s); release 1554258 (21 s); scorer tests 1554259 (queued for 32 GB of memory).
+
+| Allelic imbalance, Testis | With A22's library (00:00) | Without it (10:03) |
+|---|---|---|
+| Fish | 6 | 5: J15, J16, J18, A19, A20 |
+| Fish-sites tested | 14,295 (reference read share 0.532) | 12,183 (0.516) |
+| Significant fish-sites (q < 0.1) | 1,494 (1,043 of them A22's) | 336 |
+| ChromBPNet direction agreement | 0.531 (0.505-0.556) | 0.545 (0.491-0.597) |
+| the same, by quarter of \|logFC\|, smallest to largest | 0.500, 0.448, 0.550, 0.626 | 0.488, 0.500, 0.536, 0.655 (0.548-0.748) |
+| Pearson r with the observed log2 ratio, significant | 0.084 | 0.135 |
+| DeepFARM direction agreement (same fish-sites) | 0.554 | 0.542; McNemar p 1 (71 against 70) |
+
+- **Testis is still the weakest model on this test.** 54.5%, and its interval includes 50%; only the largest quarter
+  of |logFC| is clearly above chance (65.5%; Liver 88.5%, Brain 79.8%). DeepFARM does the same (54.2%).
+- My earlier check without A22 (451 significant fish-sites, 0.539) kept the q-values of the run with A22. A22's many
+  small p-values loosened Benjamini-Hochberg's threshold for every fish-site; computed without them, 336 pass.
+- **Tissue specificity** (`cross/tissue_specificity.tsv`, job 1554257): on Testis's 336 fish-sites, Brain is right at
+  57.7%, Testis 54.5%, Gill 53.0% and Liver 51.8%, all with overlapping intervals. These sites still do not separate
+  the models.
+- **The release** (`<results>/release/v1/Testis/`, job 1554258, rebuilt 10:04): 624 MB, 32 files, as before except
+  `benchmark/` and the card. Checks: checksums OK; no eQTL results and no Orion paths or user names in the tables,
+  card or manifest; LICENSE equals `LICENSE_MODELS`; `scorer/chrombpnet_predict.py` equals the repository's copy; the
+  card's benchmark table names the library left out and the 5 fish (code commit fbf4197). The card's data table still
+  gives Gonad_Mature_Male as R1-R3 (fish A19, A20, A22): the training data, which keep the library under its AQUA-FAANG
+  label. The trust warnings that G asked for at the end will say what is known about it.
+- **Scorer files:** `scorer/` is identical (`diff -r`) to the files that passed all four scorer tests in job 1552972
+  (01:35-01:41). The release changed only in `benchmark/`, the card and SHA256SUMS, so it was uploaded without waiting
+  for job 1554259, which is queued for memory and repeats the tests on the new folder.
+- **Dry run** (10:05): 32 files, 653 MB, all new, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/`;
+  nothing deleted.
+- **Uploaded** (G: "then upload that"): `MODE=run scripts/08_salmobase_sync.sh Testis` on login-03, as a background
+  task in its own session (`setsid -w`), 10:05-10:06. The log is `<results>/logs/salmobase_sync_Testis_20261127_1005.log`.
+  - 653 MB sent (69 MB/s); the server's copy matches SHA256SUMS; its 32 files are 644 and its directories 755.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/>: MODEL_CARD.md, LICENSE,
+    `scorer/manifest.json`, `benchmark/summary.tsv` (with the "libraries left out" row) and fold 0's bias-free model,
+    downloaded over HTTPS, match their checksums, and SHA256SUMS is identical to Orion's. A second dry run sends
+    nothing.
 
 ## Brain, the fourth model through the tests (2026-11-27 05:10)
 
