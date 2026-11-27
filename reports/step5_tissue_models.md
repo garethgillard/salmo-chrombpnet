@@ -448,17 +448,20 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   - All five Testis folds are done. At 23:18 its held-out scoring (bench_Testis_4, job 1543262, gn-3), agreement
     scoring (1543263, done 23:21) and TF-MoDISco (job 1543186, cn-33) started; its tests (1543264), scorer files
     (1547337) and release (1547338) follow. Ovary fold 4 (task 20, job 1543878) took the GPU at once, on gn-0.
-- **Running, as of 23:25 on 26 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Testis's TF-MoDISco** (fold 4; job 1543186, cn-33, 23:18-01:31, 2 h 12 min): 54 motifs from 28,565 seqlets,
+  2% in Tn5-like motifs; SP/KLF, CTCF, NFY, NR5A2 and DMRT1 among the largest (DMRT1 and the NR5A family are the gonad
+  regulators expected in testis). Testis's release was built at 01:31 (`reports/step6_benchmark.md`).
+- **Running, as of 01:45 on 27 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | Brain 3 | 9, 1543882, gn-0 | 14:05 (restart) | 14 (13) | 39 | can stop from about 01:50 |
-  | Ovary 0 | 16, 1543874, gn-2 | 15:08 | 8 (8) | 60 | can stop from 04:00 |
-  | Ovary 1 | 17, 1543875, gn-2 | 15:14 | 7 (5) | 62 | can stop from 01:30 |
-  | Ovary 2 | 18, 1543876, gn-0 | 15:59 | 7 (7) | 60 | can stop from 03:53 |
-  | Ovary 3 | 19, 1543877, gn-1 | 16:20 | 7 (7) | 59 | can stop from 03:59 |
-  | Ovary 4 | 20, 1543878, gn-0 | 23:18 | 0 | - | first epoch about 00:20 |
+  | Brain 3 | 9, 1543882, gn-0 | 14:05 (restart) | 17 (16) | 39 | can stop from about 03:45 |
+  | Ovary 0 | 16, 1543874, gn-2 | 15:08 | 10 (10) | 60 | can stop from 05:54 |
+  | Ovary 1 | 17, 1543875, gn-2 | 15:14 | 10 (9) | 62 | can stop from 05:27 |
+  | Ovary 2 | 18, 1543876, gn-0 | 15:59 | 9 (9) | 60 | can stop from 05:46 |
+  | Ovary 3 | 19, 1543877, gn-1 | 16:20 | 9 (8) | 59 | can stop from 04:50 |
+  | Ovary 4 | 20, 1543878, gn-0 | 23:18 | 2 (2) | 60 | can stop from about 06:30 |
 
   - Ovary trains slowest so far, about 60 min an epoch (Testis 34-41, Brain 35-40, Liver 50-54).
   - The QC takes 25-45 min (Liver folds 3 and 2: 28 and 26 min; Brain fold 0: 46 min). Fold 4's takes about 3 hours,

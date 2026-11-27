@@ -134,6 +134,8 @@ merged-against-per-condition check.
 | 1543239 | `06_bench_cross.sbatch` | completed 05:06 (4 s): the merged-against-per-condition table and tissue specificity (Liver section) |
 | 1543264 | `06_bench_model.sbatch Testis` | completed 00:00 on 27 November (1 min 54 s): "Testis, the third model through the tests" |
 | 1543265 | `06_bench_cross.sbatch` | completed 00:00 (4 s): Testis's rows in tissue specificity (Testis section) |
+| 1543186 | `04_modisco.sbatch Testis` (fold 4) | completed 01:31 (2 h 12 min, cn-33): "Testis's release" |
+| 1547338 | `07_release.sbatch Testis` | completed 01:31 (8 s): "Testis's release" |
 | 1543184 | `04_modisco.sbatch Liver` (fold 4) | completed 07:19 (3 h 15 min, cn-37): "Liver's release" |
 | 1547334 | `07_release.sbatch Liver` | completed 07:19 (10 s): "Liver's release" |
 | 1547182-1547194 | `07_release.sbatch <model>` for the other 13 models, resubmitted with the fixed script and the same dependencies (`chain_jobs.tsv`); their old jobs 1543240, 1543253, 1543266, 1543279, 1543292, 1543293, 1543294, 1543295, 1543296, 1543297, 1543298, 1543299 and 1543300 cancelled | queued |
@@ -383,6 +385,26 @@ The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candid
 - **Testis's release** (job 1547338) follows TF-MoDISco (job 1543186, cn-33, from 23:18) and the scorer files (job
   1547337). Its `benchmark/` tables include A22's fish-sites as they are. Whether to leave this library out of the
   allelic-imbalance test, and so rerun Testis's tests (2 min) and the release, is G's call.
+
+## Testis's release (built 2026-11-27 01:31; not uploaded)
+
+`<results>/release/v1/Testis/` (job 1547338, 8 s, after TF-MoDISco): 624 MB, 32 files: the five fold models (bias-free,
+and with the bias model), the training peaks (263,642), `qc.tsv`, `motifs_fold4.txt`, `benchmark/` (ai, caqtl, folds,
+qc, summary), `scorer/` (11 files, from job 1547337), LICENSE, MODEL_CARD.md and SHA256SUMS.
+
+- **TF-MoDISco** on fold 4 (1543186, 2 h 12 min on cn-33): 54 motifs from 28,565 seqlets in 30,000 test peaks, 2% of
+  them in Tn5-like motifs. The largest, by their best known match: SP/KLF (6,291 seqlets), CTCF (3,808), SP2 (2,282),
+  NFY (1,947), NR5A2 (1,552) and DMRT1 (829, q 2e-6). Pattern 2 (3,187 seqlets) has no good match (NRF1 at q 1).
+  DMRT1 and the NR5A family (SF-1, LRH-1) are the gonad regulators expected in testis.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names in the tables, card or manifest; LICENSE
+  equals `LICENSE_MODELS`, and `scorer/chrombpnet_predict.py` equals the repository's copy. The card lists the two
+  merged conditions with their fish, the five folds' quality and the benchmark (allelic imbalance, caQTL, fold
+  agreement).
+- **The A22 library is in it as it stands.** The card's data table gives Gonad_Mature_Male R3 as fish A22, and its
+  benchmark (allelic imbalance 0.531) includes A22's fish-sites (Testis's tests section).
+- **Dry run** (`scripts/08_salmobase_sync.sh Testis`, 01:40): 32 files, 653 MB, to
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Testis/`; nothing deleted; the server's disk has 1.2 TB free.
+  Not uploaded: it waits for G's go-ahead, and for G's call on the A22 library.
 
 ## Licence and serving (G, 2026-11-24)
 
