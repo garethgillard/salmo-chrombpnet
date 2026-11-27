@@ -529,19 +529,19 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 18:45 on 27 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 00:50 on 28 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | Ovary 4 | 20, 1543878, gn-0 | 23:18 | 20 (18) | 56 | can stop from about 20:55, then 3 h of QC |
-  | Muscle 0 | 21, 1543179, gn-0 | 04:27 | 9 (9) | 88 | |
-  | Muscle 1 | 22, 1543180, gn-0 | 05:59 | 9 (7) | 84 | |
-  | Muscle 2 | 23, 1543181, gn-1 | 08:59 | 6 (6) | 85 | |
-  | Muscle 3 | 24, 1543182, gn-2 | 09:41 | 6 (5) | 83 | |
-  | Muscle 4 | 25, 1543183, gn-1 | 12:31 | 4 (3) | 82 | |
+  | Ovary 4 | 20, 1543878, gn-0 | 23:18 | 26 (21), done 23:40 | 56 | QC (with contribution scores) from 23:41, ends about 03:00; Tn5 check already done: 0.005, not corrected |
+  | Muscle 0 | 21, 1543179, gn-0 | 04:27 | 14 (14) | 87 | |
+  | Muscle 1 | 22, 1543180, gn-0 | 05:59 | 13 (13) | 83 | |
+  | Muscle 2 | 23, 1543181, gn-1 | 08:59 | 11 (10) | 84 | |
+  | Muscle 3 | 24, 1543182, gn-2 | 09:41 | 11 (11) | 82 | |
+  | Muscle 4 | 25, 1543183, gn-1 | 12:31 | 9 (7) | 80 | can stop from about 04:30, then 3 h of QC |
 
-  - Muscle trains slowest so far, 82-88 min an epoch; Ovary 56-63 (Testis 34-41, Brain
+  - Muscle trains slowest so far, 80-87 min an epoch; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).
   - The QC takes 25-45 min (Liver folds 3 and 2: 28 and 26 min; Brain folds 0 and 3: 45 min each). Fold 4's takes
     about 3 hours, since it also computes contribution scores (Liver, Brain and Testis fold 4: 3 h 9 min, 3 h 23 min
