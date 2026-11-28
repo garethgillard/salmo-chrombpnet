@@ -843,18 +843,18 @@ Details and job logs: `reports/step0_setup.md`.
     DeepFARM on the same sites (52.4%, McNemar p 0.029); gonad caQTL |logFC| AUC 0.54; fold agreement r 0.716. Scorer
     files pass (03:53). TF-MoDISco done 04:18: 43 motifs, 22% of seqlets in Tn5-like motifs (the second-largest pattern
     among them; other models 2-4%), so the bias-free model kept part of Tn5's preference; NR5A2 and GATA4 among the
-    rest. Release built 04:19 (629 MB, 32 files; checks, scorer tests and dry run OK; card has no warning yet, as for the others). Not
-    uploaded: waiting for G. Head kidney (pbs) fold 0 (task 26) started 02:53 on gn-0. G (08:58): "We'll just give
-    warnings for how well the models work in the end, how much they can be trusted": no retraining; it goes into Ovary's
-    card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41, fold 4 12:31 (80-87 min an epoch; 10-15
-    epochs done by 02:50; fold 4 can stop from about 04:25). Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1,
-    RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within
-    noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter
-    79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68),
-    fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill
-    (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32
-    files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over HTTPS).
-    Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
+    rest. Release built 04:19 (629 MB, 32 files; checks, scorer tests and dry run OK; card has no warning yet, as for
+    the others). Not uploaded: waiting for G. Head kidney (pbs) fold 0 (task 26) started 02:53 on gn-0. G (08:58):
+    "We'll just give warnings for how well the models work in the end, how much they can be trusted": no retraining; it
+    goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41, fold 4 12:31 (80-87 min an
+    epoch; 10-15 epochs done by 02:50; fold 4 can stop from about 04:25). Brain's TF-MoDISco done 17:44 (40 motifs;
+    CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe
+    +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9%
+    (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele
+    control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver
+    and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14
+    (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
+    HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
