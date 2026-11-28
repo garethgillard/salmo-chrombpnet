@@ -678,7 +678,7 @@ muscle libraries.
   muscle-specific model helps here. On the other tissues' fish-sites it gives 57.1% (Brain's), 59.3% (Liver's), 57.1%
   (Testis's; Testis itself 54.5%) and 56.1% (Ovary's).
 
-## Muscle's release (built 2026-11-28 21:05; not uploaded)
+## Muscle's release (built 2026-11-28 21:05; uploaded 2026-11-29 00:18)
 
 `<results>/release/v1/Muscle/` (job 1547342, 8 s, after the tests and the scorer files): 634 MB, 32 files: the five
 fold models (bias-free, and with the bias model), the training peaks (624,196), `qc.tsv`, `motifs_fold4.txt`,
@@ -703,6 +703,16 @@ SHA256SUMS.
   151 s). Details in `reports/step7_scorer.md`.
 - **Dry run** (`scripts/08_salmobase_sync.sh Muscle`, 21:08): 32 files, 664 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Muscle/`; nothing deleted.
+- **Uploaded** (G, 2026-11-28: "Yes, upload it"): `MODE=run scripts/08_salmobase_sync.sh Muscle` on login-03, as a
+  background task in its own session (`setsid -w`), 00:18 on 29 November (21 s). The output is in
+  `<results>/logs/salmobase_sync_Muscle_20261129_0018.log`.
+  - Staged in the salmobase share, then 664 MB sent (63 MB/s); the server's copy matches SHA256SUMS. Nothing outside
+    `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Muscle/>: MODEL_CARD.md, LICENSE,
+    `scorer/manifest.json` and fold 0's bias-free model, downloaded over HTTPS, match their checksums, and SHA256SUMS is
+    identical to Orion's. A second dry run sends nothing.
+  - As with Ovary, it went up with the card as built: its Tn5 warning, weak accuracy and fold agreement go into the
+    trust section at the end.
 
 ## Licence and serving (G, 2026-11-24)
 
