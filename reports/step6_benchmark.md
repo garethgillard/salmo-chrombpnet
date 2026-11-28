@@ -578,7 +578,7 @@ libraries (Gonad_Immature_Female J8, J9, J10; Gonad_Mature_Female A14, A15, A24)
   tissues' fish-sites Ovary is second to the tissue's own model on Brain's (58.3% against 61.9%) and Liver's (58.9%
   against 70.1%), and on Testis's it gives 55.4% (Testis 54.5%, Brain 57.7%).
 
-## Ovary's release (built 2026-11-28 04:19; not uploaded)
+## Ovary's release (built 2026-11-28 04:19; uploaded 18:29)
 
 `<results>/release/v1/Ovary/` (job 1547340, 9 s, after TF-MoDISco): 629 MB, 32 files: the five fold models (bias-free,
 and with the bias model), the training peaks (441,527), `qc.tsv`, `motifs_fold4.txt`, `benchmark/` (ai, caqtl, folds,
@@ -601,8 +601,18 @@ qc, summary), `scorer/` (11 files, from job 1547339), LICENSE, MODEL_CARD.md and
   168 s). Details in `reports/step7_scorer.md`.
 - **Dry run** (`scripts/08_salmobase_sync.sh Ovary`, 04:25): 32 files, 658 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Ovary/`; nothing deleted.
+- **Uploaded** (G, 2026-11-28: "Upload both", Ovary and head kidney (pbs)): `MODE=run scripts/08_salmobase_sync.sh
+  Ovary` on login-03, as a background task in its own session (`setsid -w`), 18:29 (20 s). The output is in
+  `<results>/logs/salmobase_sync_Ovary_HeadKidney_invivo_pbs_20261128_1828.log`.
+  - Staged in the salmobase share, then 658 MB (63 MB/s) sent; the server's copy matches SHA256SUMS. Nothing outside
+    `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Ovary/>: MODEL_CARD.md, LICENSE,
+    `scorer/manifest.json` and fold 0's bias-free model, downloaded over HTTPS, match their checksums, and SHA256SUMS is
+    identical to Orion's. A second dry run sends nothing.
+  - It went up with the card as built, without a Tn5 warning yet: G chose to upload it after the TF-MoDISco result (22%
+    Tn5-like seqlets), so the warning comes with the other cards' trust sections at the end.
 
-## Head kidney (pbs)'s release (built 2026-11-28 16:44; not uploaded)
+## Head kidney (pbs)'s release (built 2026-11-28 16:44; uploaded 18:29)
 
 `<results>/release/v1/HeadKidney_invivo_pbs/` (job 1547343, 6 s, after its last fold): 496 MB, 16 files: the five fold
 models (bias-free, and with the bias model; fold 4 is the pilot's), the training peaks (144,326), `qc.tsv`,
@@ -617,8 +627,15 @@ genotyped fish or caQTL, and scorer files need the benchmark's held-out scores.
 - **Card wording to fix at the end:** its licence line says "The models and the scorer", but this release has no
   scorer.
 - **Dry run** (`scripts/08_salmobase_sync.sh HeadKidney_invivo_pbs`, 16:50): 16 files, 519 MB, to
-  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_pbs/`; nothing deleted. Not uploaded: waiting for
-  G.
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_pbs/`; nothing deleted.
+- **Uploaded** (G, 2026-11-28: "Upload both", Ovary and head kidney (pbs)): `MODE=run scripts/08_salmobase_sync.sh
+  HeadKidney_invivo_pbs` on login-03, as a background task in its own session (`setsid -w`), 18:29, after Ovary (13 s).
+  The output is in `<results>/logs/salmobase_sync_Ovary_HeadKidney_invivo_pbs_20261128_1828.log`.
+  - Staged in the salmobase share, then 519 MB (80 MB/s) sent; the server's copy matches SHA256SUMS. Nothing outside
+    `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_pbs/>:
+    MODEL_CARD.md, LICENSE and the bias-free models of folds 0 and 4, downloaded over HTTPS, match their checksums, and
+    SHA256SUMS is identical to Orion's. A second dry run sends nothing.
 
 ## Licence and serving (G, 2026-11-24)
 

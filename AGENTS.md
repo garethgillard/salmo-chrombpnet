@@ -180,7 +180,9 @@ Not part of this work:
   much they can be trusted"): when all the models are done, each model card gets a section on how far to trust the
   model, from its QC and benchmark (for example Testis's weak allelic imbalance, Ovary's Tn5 check, Brain's weak LORe
   hint, caQTL and eQTL results near chance). Weak spots found along the way are recorded for it, not fixed by
-  retraining. The uploaded releases are then updated with the new cards (same upload rules).
+  retraining. The uploaded releases are then updated with the new cards (same upload rules). G kept this after
+  TF-MoDISco found 22% (Ovary) and 30% (Muscle) of seqlets in Tn5-like motifs: "Upload both" (2026-11-28, Ovary and
+  head kidney (pbs)), so Ovary went up with its Tn5 warning still to come.
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
@@ -805,7 +807,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-28 18:10):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-28 18:35):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -844,34 +846,35 @@ Details and job logs: `reports/step0_setup.md`.
     files pass (03:53). TF-MoDISco done 04:18: 43 motifs, 22% of seqlets in Tn5-like motifs (the second-largest pattern
     among them; other models 2-4%), so the bias-free model kept part of Tn5's preference; NR5A2 and GATA4 among the
     rest. Release built 04:19 (629 MB, 32 files; checks, scorer tests and dry run OK; card has no warning yet, as for
-    the others). Not uploaded: waiting for G. Head kidney (pbs) fold 0 (task 26) started 02:53 on gn-0. G (08:58):
-    "We'll just give warnings for how well the models work in the end, how much they can be trusted": no retraining; it
-    goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41, fold 4 12:31 (80-87 min an
-    epoch; 10-15 epochs done by 02:50; fold 4 can stop from about 04:25). Muscle fold 4 done 07:17 (12 epochs, best 7;
-    Tn5 corrected; no leakage) but with the lowest counts r of any fold so far, 0.562 (bias alone -0.065; others
-    0.58-0.68); its scoring and Muscle's TF-MoDISco (1543188) started 07:17. Muscle's TF-MoDISco (08:32): 30% of seqlets
-    in Tn5-like motifs (more than Ovary's 22%), although fold 4 passes the Tn5 footprint check; MYOG, MEF2 and SIX1
-    among the rest. Muscle fold 3 done 08:57 (17 epochs; r 0.614; no leakage) narrowly fails the Tn5 check (0.003). Head
-    kidney (pbs) fold 2 (task 28) started 08:57. Head kidney (pbs) fold 0 done 10:24 (23 epochs at about 20 min; r
-    0.681, the highest fold so far; Tn5 corrected; no leakage); fold 3 (task 29) started 10:24; its release (1547343)
-    waits for folds 1-3 (fold 4 is the pilot's). Fold 1 done 13:52 (19 epochs; r 0.664; Tn5 corrected; no clear
-    leakage); head kidney (polyIC) fold 0 (task 30) started 13:52. Fold 2 done 15:23 (19 epochs; r 0.645; Tn5 corrected;
-    no leakage); head kidney (polyIC) fold 1 (task 31) started 15:23; Head kidney (pbs) fold 3 done 16:44 (r 0.674): all
-    five folds done (r 0.645-0.681; Tn5 corrected; 1% Tn5-like in TF-MoDISco); release built 16:44 (496 MB, 16 files, no
-    benchmark or scorer; checks and dry run OK; not uploaded, waiting for G). Muscle fold 0 done 16:44 (25 epochs; r
-    0.628; no leakage), Tn5 narrowly not corrected (0.003); its scoring started 16:44; head kidney (polyIC) fold 2 (task
-    32) started 16:48. Muscle fold 1 done 18:04 (26 epochs; r 0.601; no leakage), Tn5 narrowly not corrected (0.003):
-    three of Muscle's four finished folds fail narrowly. Head kidney (polyIC) fold 3 (task 33) started 18:03. Muscle
-    fold 2, the last, can stop from about 19:20; then Muscle's tests, scorer files and release. Muscle folds 0-2 still
-    improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50 and 19:25. Head kidney (pbs) fold 1
-    (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1,
-    RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within
-    noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter
-    79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68),
-    fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill
-    (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32
-    files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over HTTPS).
-    Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
+    the others). Uploaded to salmobase 18:29 (G, 2026-11-28: "Upload both"; checked over HTTPS). Head kidney (pbs) fold
+    0 (task 26) started 02:53 on gn-0. G (08:58): "We'll just give warnings for how well the models work in the end, how
+    much they can be trusted": no retraining; it goes into Ovary's card warning. Muscle fold 1 started 05:59, fold 2
+    08:59, fold 3 09:41, fold 4 12:31 (80-87 min an epoch; 10-15 epochs done by 02:50; fold 4 can stop from about
+    04:25). Muscle fold 4 done 07:17 (12 epochs, best 7; Tn5 corrected; no leakage) but with the lowest counts r of any
+    fold so far, 0.562 (bias alone -0.065; others 0.58-0.68); its scoring and Muscle's TF-MoDISco (1543188) started
+    07:17. Muscle's TF-MoDISco (08:32): 30% of seqlets in Tn5-like motifs (more than Ovary's 22%), although fold 4
+    passes the Tn5 footprint check; MYOG, MEF2 and SIX1 among the rest. Muscle fold 3 done 08:57 (17 epochs; r 0.614; no
+    leakage) narrowly fails the Tn5 check (0.003). Head kidney (pbs) fold 2 (task 28) started 08:57. Head kidney (pbs)
+    fold 0 done 10:24 (23 epochs at about 20 min; r 0.681, the highest fold so far; Tn5 corrected; no leakage); fold 3
+    (task 29) started 10:24; its release (1547343) waits for folds 1-3 (fold 4 is the pilot's). Fold 1 done 13:52 (19
+    epochs; r 0.664; Tn5 corrected; no clear leakage); head kidney (polyIC) fold 0 (task 30) started 13:52. Fold 2 done
+    15:23 (19 epochs; r 0.645; Tn5 corrected; no leakage); head kidney (polyIC) fold 1 (task 31) started 15:23; Head
+    kidney (pbs) fold 3 done 16:44 (r 0.674): all five folds done (r 0.645-0.681; Tn5 corrected; 1% Tn5-like in
+    TF-MoDISco); release built 16:44 (496 MB, 16 files, no benchmark or scorer; checks and dry run OK; uploaded 18:29
+    with Ovary, checked over HTTPS). Muscle fold 0 done 16:44 (25 epochs; r 0.628; no leakage), Tn5 narrowly not
+    corrected (0.003); its scoring started 16:44; head kidney (polyIC) fold 2 (task 32) started 16:48. Muscle fold 1
+    done 18:04 (26 epochs; r 0.601; no leakage), Tn5 narrowly not corrected (0.003): three of Muscle's four finished
+    folds fail narrowly. Head kidney (polyIC) fold 3 (task 33) started 18:03. Muscle fold 2, the last, can stop from
+    about 19:20; then Muscle's tests, scorer files and release. Muscle folds 0-2 still improving at 13:30-13:55 (best
+    epochs 20-21): can stop from about 16:25, 17:50 and 19:25. Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0
+    trains at 19 min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest);
+    Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five Brain folds
+    are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain libraries
+    match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r 0.774, the
+    highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill (61.9% against 56-58%). No
+    DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer
+    tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started
+    04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
