@@ -843,7 +843,7 @@ Details and job logs: `reports/step0_setup.md`.
     DeepFARM on the same sites (52.4%, McNemar p 0.029); gonad caQTL |logFC| AUC 0.54; fold agreement r 0.716. Scorer
     files pass (03:53). TF-MoDISco done 04:18: 43 motifs, 22% of seqlets in Tn5-like motifs (the second-largest pattern
     among them; other models 2-4%), so the bias-free model kept part of Tn5's preference; NR5A2 and GATA4 among the
-    rest. Release built 04:19 (629 MB, 32 files; checks and dry run OK; card has no warning yet, as for the others). Not
+    rest. Release built 04:19 (629 MB, 32 files; checks, scorer tests and dry run OK; card has no warning yet, as for the others). Not
     uploaded: waiting for G. Head kidney (pbs) fold 0 (task 26) started 02:53 on gn-0. G (08:58): "We'll just give
     warnings for how well the models work in the end, how much they can be trusted": no retraining; it goes into Ovary's
     card warning. Muscle fold 1 started 05:59, fold 2 08:59, fold 3 09:41, fold 4 12:31 (80-87 min an epoch; 10-15
