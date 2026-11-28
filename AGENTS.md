@@ -805,7 +805,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-28 09:05):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-28 10:30):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -852,7 +852,9 @@ Details and job logs: `reports/step0_setup.md`.
     0.58-0.68); its scoring and Muscle's TF-MoDISco (1543188) started 07:17. Muscle's TF-MoDISco (08:32): 30% of seqlets
     in Tn5-like motifs (more than Ovary's 22%), although fold 4 passes the Tn5 footprint check; MYOG, MEF2 and SIX1
     among the rest. Muscle fold 3 done 08:57 (17 epochs; r 0.614; no leakage) narrowly fails the Tn5 check (0.003). Head
-    kidney (pbs) fold 2 (task 28) started 08:57. Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0 trains at 19
+    kidney (pbs) fold 2 (task 28) started 08:57. Head kidney (pbs) fold 0 done 10:24 (23 epochs at about 20 min; r
+    0.681, the highest fold so far; Tn5 corrected; no leakage); fold 3 (task 29) started 10:24; its release (1547343)
+    waits for folds 1-3 (fold 4 is the pilot's). Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0 trains at 19
     min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3
     done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five Brain folds are done;
     Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain libraries match their
