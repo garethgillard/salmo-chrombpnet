@@ -528,7 +528,8 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   - At 12:31 its held-out scoring (bench_Ovary_1, job 1543269) started on gn-3, and its agreement scoring (1543270)
     was done at 12:34. Muscle fold 4 (task 25, job 1543183) started at 12:31 on gn-1.
 - **Ovary fold 4** (job 1543878, gn-0) trained from 23:18 on 26 November to 23:40 on 27 November: it stopped after 26
-  epochs (best 21). Its QC, with contribution scores on 30,000 peaks for TF-MoDISco, took 3 h 9 min (done 02:49 on 28 November).
+  epochs (best 21). Its QC, with contribution scores on 30,000 peaks for TF-MoDISco, took 3 h 9 min (done 02:49 on
+  28 November).
   - Counts r 0.662 in its test peaks (Spearman 0.629; bias model alone 0.047); profile JSD 0.540 (bias model 0.555);
     89,091 test peaks.
   - **Tn5 not fully removed: 0.005**, this time on the fourth motif (0.004, 0.004, 0.002, 0.005 and 0.002); its plot
