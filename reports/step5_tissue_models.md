@@ -544,6 +544,13 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
     (1543278), scorer files (1547339) and release (1547340) follow. The GPU it freed went to the agreement scoring;
     head kidney (pbs) fold 0 (task 26, job 1543884) started when that ended, at 02:53 on gn-0. Ovary's tests (03:50):
     allelic-imbalance direction 67.1% on 82 significant fish-sites (`reports/step6_benchmark.md`).
+- **Ovary's TF-MoDISco** (fold 4; job 1543187, cn-37, 02:49-04:18 on 28 November, 1 h 29 min): 43 motifs from
+  22,622 seqlets, **22% in Tn5-like motifs**, against 2-4% for Gill, Liver, Brain and Testis. The second-largest
+  pattern (3,809 seqlets; best match TN5_2, q 0.09) and the sixth (1,159; TN5_1, q 0.009) are Tn5-like. So the
+  failed Tn5 check is not marginal: the bias-free model has learnt part of Tn5's preference as if it were a
+  regulatory motif. The others, by their best known match: SP/VEZF1 (3,818), a pattern with no good match (3,320;
+  CEBPE and NRF1 at q 1), CTCF (3,064), NR5A2 (1,873), NFY (784), GATA4/TAL1 (713), ETS (400), ONECUT (360) and NFI
+  (274). NR5A2 and GATA4 are gonad regulators.
 - **G's decision (2026-11-27, 08:58): "We'll just give warnings for how well the models work in the end, how much
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
