@@ -736,7 +736,9 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for head kidn
 - **Dry run** (`scripts/08_salmobase_sync.sh HeadKidney_invivo_polyIC`, 08:06): 16 files, 519 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_polyIC/`; nothing deleted. The salmobase share
   has 1.2 TB free (89% used).
-- **Upload:** waiting for G's go-ahead.
+- **Upload:** G (09:45): "Wait till all head kidney results are ready, then upload them". So it goes up with head
+  kidney (vibrio)'s release, once that is built, checked and dry-run (the vibrio fold 4 QC, its TF-MoDISco and the
+  release job 1547345 come first). If vibrio's checks find a problem, G is asked again before anything is uploaded.
 
 ## Licence and serving (G, 2026-11-24)
 
