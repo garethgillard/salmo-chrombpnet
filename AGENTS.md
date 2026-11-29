@@ -914,7 +914,7 @@ Details and job logs: `reports/step0_setup.md`.
     EarlySomitogenesis fold 3 (task 52) started 20:20 on gn-1. Only MidGastrulation fold 3 is left of MidGastrulation
     (can stop from about 20:45), then its release (1547347). MidGastrulation fold 3 done 20:59 (21 epochs; r 0.652; Tn5
     corrected; no leakage): all five MidGastrulation folds done (r 0.629-0.653; the pilot's fold 4 has a weak LORe hint,
-    +0.035); release built 20:59 (495 MB, 16 files, no benchmark or scorer; checks and dry run OK). G (21:12): "Wait for
+    +0.035); release built 20:59 (495 MB, 16 files, no benchmark or scorer; checks and dry run OK). G (21:09): "Wait for
     all DevMap": the five DevMap releases go up together once all are built, checked and dry-run (as head kidney's); ask
     G again if a check fails. Its GPU went to the significance pilot (job 1559124; `reports/step11_significance.md`).
     Head kidney (polyIC) fold 4 (task 34) started 19:26. Muscle folds 0-2 still improving at 13:30-13:55 (best epochs

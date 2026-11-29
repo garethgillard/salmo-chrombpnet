@@ -788,7 +788,7 @@ and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models
 - **Card wording to fix at the end:** as for the head kidney models, its licence line says "The models and the
   scorer", but this release has no scorer.
 - **Dry run** (21:03): 16 files, 518 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/MidGastrulation/`; nothing
-  deleted. G (21:12), asked whether to upload it now: "Wait for all DevMap". So the five DevMap releases go up together
+  deleted. G (21:09), asked whether to upload it now: "Wait for all DevMap". So the five DevMap releases go up together
   once all five are built, checked and dry-run, as head kidney's did; ask G again if a check fails.
 
 ## Licence and serving (G, 2026-11-24)
