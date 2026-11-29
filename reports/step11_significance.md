@@ -23,5 +23,32 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 ## Pilot
 
 - Gill fold 0 with `--total_shuf 10000`: job 1559124, submitted 20:49 on 29 November
-  (`scripts/submit.sh --nice=1000 scripts/11_null.sbatch Gill 0 10000 <results>/null/pilot/Gill`). It waits for a
-  GPU: the six usable ones run our training.
+  (`scripts/submit.sh --nice=1000 scripts/11_null.sbatch Gill 0 10000 <results>/null/pilot/Gill`), ran 20:59-21:48 on
+  gn-0 (48 min 48 s; peak memory 7.0 GB), on the GPU MidGastrulation fold 3 freed. Output in `<results>/null/pilot/Gill/`.
+- Its phases, from the log's time stamps:
+
+  | Phase | Items | Time | Rate |
+  |---|---|---|---|
+  | Null variants: shuffle and predict (both alleles, both strands) | 10,000 | 155 s | 65 a second (258 predictions) |
+  | Peaks, for the active-allele quantiles | 212,432 | 1,370 s | 155 a second (310 predictions) |
+  | Null scores (JSD, quantiles) | 10,000 | 7 s | |
+  | The random SNPs: predict and score | 100,000 | 1,385 s | 72 a second (289 predictions) |
+
+- Checks: the random SNPs' scores equal the benchmark's fold 0 scores of the same SNPs (20,627 held out by fold 0) to
+  3e-6 in logFC and 7e-7 in JSD (GPU rounding). The null's 10,000 variants come from 10,000 different random SNPs.
+- With only 10,000 null variants (smallest p 1e-4), the random SNPs' shares: |logFC| P < 0.01 2.6%, P < 0.05 9.7%;
+  JSD 1.1% and 5.7%; signed logFC 2.7% and 9.7%. The null's |logFC| is smaller than the random SNPs' (median 0.015
+  against 0.019; 99th percentile 0.121 against 0.189), its JSD about the same (0.0093 against 0.0095).
+
+## Estimate of the full run (21:55 on 29 November, for G)
+
+- A fold: 1,000,000 null variants at 65 a second (4.3 h), their scores (about 15 min), the model's peaks at 155 a
+  second, and the 100,000 random SNPs (23 min): 5.3 h for Gill (212,433 peaks), 5.4-5.5 h for Brain and Testis
+  (275,643 and 263,642), 5.7 h for Liver (392,222) and 5.8 h for Ovary (441,527).
+- All 25 folds: about 139 GPU-hours. The gill layer's 216,592 SNPs against each fold's null: about 1.3 h a fold, 6
+  GPU-hours. Together about 145 GPU-hours: about 24 h on six GPUs, 72 h on two.
+- Memory: about 50 GB a null job (variant-scorer keeps both alleles' 1,000-bp profiles of all 1,000,000 null variants,
+  on both strands, before averaging), so the full runs ask for 80 GB. Disk: about 400 MB a fold for the null table,
+  12 GB in all; `scorer/null.npz` about 60 MB a model.
+- The GPUs: our training holds the six usable ones (gn-0, gn-1) until about Monday afternoon to Tuesday. The two
+  can't both have them.

@@ -3,7 +3,7 @@
 #SBATCH --partition=GPU
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=32G
+#SBATCH --mem=80G  # about 50 GB expected for a 1,000,000-variant null (reports/step11_significance.md); the pilot (10,000) used 7 GB
 # Significance (G, 2026-11-29; salmo-snp docs/CHROMBPNET.md, "Significance: p-values against a shuffled null"): one
 # fold model's empirical null, made as Marderstein, Kundu et al. 2025 made it, with variant-scorer itself (config.yaml
 # tools.variant_scorer, pinned commit) and the released files:
