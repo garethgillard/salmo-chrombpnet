@@ -71,3 +71,29 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - The gill layer's SNPs: salmo-snp's `chrombpnet_gill/variants.tsv` (the 216,592 SNPs behind the published
   `chrombpnet_gill.tsv.gz`), in variant-scorer's list format at `<results>/null/v1/Gill/gill_layer.variants.tsv`. All
   of them are scored by all five folds, so the held-out fold's scores and the mean of five come from the same runs.
+
+## The steps after the nulls
+
+- `scripts/12_null_summary.sbatch <model> [<layer> <published score file>]` (CPU): variant-scorer's
+  `variant_summary_across_folds.py` over the five folds' scores (mean scores, geometric-mean p-values) of the random
+  SNPs and of the layer's SNPs; then `scripts/null_summary.py`: each SNP's held-out p-values
+  (`heldout.variant_scores.tsv.gz`), the shares with P < 0.01 and P < 0.05, the null's quantiles beside the random
+  SNPs' (`summary.md`, `summary.json`), and the published score file again with `pvalue` (abs_logfc.pval) and
+  `jsd_pvalue` (jsd.pval) from the held-out fold, as its score is, checked against that score.
+- `scripts/13_null_scorer.sbatch <model>` (CPU): variant-scorer scores the release's 200 test SNPs again with `-sh`
+  <the fold's null> (Keras on CPU, no peaks: the p-values of logFC, |logFC| and JSD don't use them); then
+  `scripts/null_bundle.py` writes `scorer/null.npz`, `manifest.json` with a `null` block, `test_variants.tsv` with
+  logfc_pval, abs_logfc_pval and jsd_pval, and `chrombpnet_predict.py` 1.1.0, into `<results>/null/v1/<model>/scorer/`.
+  It fails unless the scorer's rule on `null.npz`, applied to variant-scorer's own scores, gives variant-scorer's
+  p-values within one null variant a tail (the null rounded to float32 and to text), and unless the staged release
+  passes `--self-test` with onnxruntime and Keras: the scores as before, and each p-value, the scorer's and
+  variant-scorer's, inside the range the null gives the SNP's score moved by 1e-4.
+- `chrombpnet_predict.py` 1.1.0: `logfc_pval`, `abs_logfc_pval` and `jsd_pval` in scores.tsv (variant-scorer's
+  get_pvals against the fold's null; with `--folds all`, the geometric mean over the five folds), and `pvalue` and
+  `jsd_pvalue` in its salmo-snp file, when the release has `scorer/null.npz`; releases without it score as before.
+- Tested on the pilot's null (10,000 variants, used for all five folds; `<results>/null/pilot/test_Gill/`): the
+  summary (job 1559136) and the scorer files (job 1559137: both backends PASS; the rule on `null.npz` within 2, 1
+  and 0 null variants of variant-scorer's logFC, |logFC| and JSD p-values; the p-value run's scores within 5e-6 of
+  the release's test scores).
+- Gill's, queued behind its five null tasks (1559129_1-5): the summary with the gill layer and the published
+  `chrombpnet_gill.tsv.gz` (sha256 88007cf6..., the salmobase copy), job 1559138; the scorer files, job 1559139.

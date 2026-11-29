@@ -17,7 +17,11 @@ chrombpnet/AtlanticSalmon/<version>/<model>/; this script is in the release's sc
   - logFC = log2(alt / ref predicted counts); JSD = Jensen-Shannon distance between the two predicted profiles; the
     active allele's quantile among the model's predictions over its own training peaks; |logFC| x JSD x that quantile;
   - percentiles of |logFC| and JSD among 100,000 random public SNPs scored the same way, so a score reads as "top 1%
-    genome-wide" (the release's scorer/background.npz).
+    genome-wide" (the release's scorer/background.npz);
+  - empirical p-values of logFC, |logFC| and JSD against each fold model's null of 1,000,000 dinucleotide-shuffled
+    variants, as Marderstein, Kundu et al. 2025 made them with variant-scorer (its get_pvals: right tail for |logFC|
+    and JSD, both tails for logFC; with all five folds, the geometric mean of their p-values), when the release has
+    scorer/null.npz.
 It runs the ONNX copies of the fold models with onnxruntime (CPU, or GPU with --gpu; needs only Python 3.9 or newer,
 numpy and onnxruntime; matplotlib for the plots), or the Keras models with TensorFlow (--backend keras). Both were
 checked equal to variant-scorer's scores on the release's test SNPs; --self-test repeats that check on your computer.
@@ -54,7 +58,7 @@ from pathlib import Path
 
 import numpy as np
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 CHROMS = [str(i) for i in range(1, 30)]
 CHROM_SET = set(CHROMS)
 BASES = "ACGT"
@@ -63,7 +67,9 @@ AQUAFAANG = ("Baudement M-O, Perojil Morata D, Gillard GB, ..., Kent MP, Lien S,
              "2026;10:1959-1981, doi:10.1038/s41559-026-03171-6")
 CHROMBPNET = "Pampari A et al. ChromBPNet. bioRxiv 2024, doi:10.1101/2024.12.25.630221"
 SCORE_COLUMNS = ["ref_counts", "alt_counts", "logfc", "abs_logfc", "jsd", "active_allele_quantile",
-                 "abs_logfc_x_jsd_x_active_allele_quantile", "abs_logfc_percentile", "jsd_percentile"]
+                 "abs_logfc_x_jsd_x_active_allele_quantile", "abs_logfc_percentile", "jsd_percentile",
+                 "logfc_pval", "abs_logfc_pval", "jsd_pval"]
+PVALS = {"logfc_pval": ("logfc", "both"), "abs_logfc_pval": ("abs_logfc", "right"), "jsd_pval": ("jsd", "right")}
 COLUMNS = (["id", "chrom", "pos", "ref", "alt", "model", "fold", "scored", "note"] + SCORE_COLUMNS
            + ["in_peak", "nearest_summit_bp"])
 
@@ -299,6 +305,13 @@ class Model:
             self.peak_counts = {int(k.split("_")[1]): np.sort(z[k].astype(np.float64)) for k in z.files}
         with np.load(self.folder / m["background"]["file"]) as z:
             self.background = {k: np.sort(z[k].astype(np.float64)) for k in z.files}
+        self.null = None  # {fold: {score: sorted null scores}}, from scorer/null.npz (releases from 2026-11-30 on)
+        if "null" in m:
+            self.null = {}
+            with np.load(self.folder / m["null"]["file"]) as z:
+                for k in z.files:
+                    fold, score = k.split("_", 2)[1], k.split("_", 2)[2]
+                    self.null.setdefault(int(fold), {})[score] = np.sort(z[k].astype(np.float64))
         self.backend, self.gpu = backend, gpu
         self.threads = int(threads or os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1)
         self.runners = {}
@@ -390,6 +403,17 @@ class Model:
         ref = self.peak_counts[fold]
         return np.maximum(np.searchsorted(ref, counts, side="left") / len(ref), 1 / len(ref))
 
+    def pvalue(self, fold, score, values, tail):
+        """variant-scorer's get_pvals against the fold's null: right tail (null scores at least the value + 1) / (N + 1);
+        left tail the same with at most; both tails twice the smaller of the two."""
+        bg = self.null[fold][score]
+        n = len(bg)
+        right = (n - np.searchsorted(bg, values, side="left") + 1) / (n + 1)
+        if tail == "right":
+            return right
+        left = (np.searchsorted(bg, values, side="right") + 1) / (n + 1)
+        return 2 * np.minimum(left, right)
+
     def percentile(self, key, values):
         """The share of the background SNPs (random public SNPs, held-out scores) with a lower value."""
         ref = self.background[key]
@@ -465,9 +489,13 @@ def fold_scores(model, fold, ref_counts, alt_counts, ref_logits, alt_logits):
     logfc = np.log2(alt_counts / ref_counts)
     jsd = js_distance(softmax(alt_logits), softmax(ref_logits))
     active = np.maximum(model.quantile(fold, ref_counts), model.quantile(fold, alt_counts))
-    return {"ref_counts": ref_counts, "alt_counts": alt_counts, "logfc": logfc, "abs_logfc": np.abs(logfc),
-            "jsd": jsd, "active_allele_quantile": active,
-            "abs_logfc_x_jsd_x_active_allele_quantile": np.abs(logfc) * jsd * active}
+    out = {"ref_counts": ref_counts, "alt_counts": alt_counts, "logfc": logfc, "abs_logfc": np.abs(logfc),
+           "jsd": jsd, "active_allele_quantile": active,
+           "abs_logfc_x_jsd_x_active_allele_quantile": np.abs(logfc) * jsd * active}
+    if model.null is not None:
+        for name, (score, tail) in PVALS.items():
+            out[name] = model.pvalue(fold, score, out[score], tail)
+    return out
 
 
 def score_variants(genome, model, variants, folds="heldout", batch=32, progress=True):
@@ -504,7 +532,9 @@ def score_variants(genome, model, variants, folds="heldout", batch=32, progress=
                     f"(fold {f}) in {(time.time() - t0) / 60:.1f} min")
     for k, by_fold in per_fold.items():
         if folds == "all":
-            r = {name: float(np.mean([by_fold[f][name] for f in model.folds])) for name in by_fold[model.folds[0]]}
+            # scores: the mean over the folds; p-values: their geometric mean (variant_summary_across_folds.py)
+            r = {name: float(np.exp(np.mean(np.log([by_fold[f][name] for f in model.folds]))) if name in PVALS
+                             else np.mean([by_fold[f][name] for f in model.folds])) for name in by_fold[model.folds[0]]}
             r["logfc_sd"] = float(np.std([by_fold[f]["logfc"] for f in model.folds], ddof=1))
             r["fold"] = "all"
         else:
@@ -578,9 +608,16 @@ def write_salmosnp(out, model, rows, score, source, folds):
         key = (r["_chrom"], r["_pos"], r["ref"].upper(), r["alt"].upper())
         if r["scored"] and key not in seen:
             seen.add(key)
-            keep.append({"chrom": r["_chrom"], "pos": r["_pos"], "ref": r["ref"].upper(), "alt": r["alt"].upper(),
-                         "score": r[score]})
-    write_table(d / f"{name}.tsv.gz", keep, ["chrom", "pos", "ref", "alt", "score"])
+            row = {"chrom": r["_chrom"], "pos": r["_pos"], "ref": r["ref"].upper(), "alt": r["alt"].upper(),
+                   "score": r[score]}
+            if model.null is not None:  # the empirical p-values of the score and of the JSD (salmo-snp's columns)
+                row["pvalue"] = r.get(f"{score}_pval", "")
+                row["jsd_pvalue"] = r["jsd_pval"]
+            keep.append(row)
+    columns = ["chrom", "pos", "ref", "alt", "score"]
+    if model.null is not None:
+        columns += (["pvalue"] if score in ("abs_logfc", "jsd") else []) + ["jsd_pvalue"]
+    write_table(d / f"{name}.tsv.gz", keep, columns)
     what = {"abs_logfc": "|log2 fold change| of the predicted counts, alt over ref",
             "jsd": "Jensen-Shannon distance between the ref and alt predicted profiles",
             "abs_logfc_x_jsd_x_active_allele_quantile": "|logFC| x JSD x active-allele quantile (variant-scorer)"}[score]
@@ -696,7 +733,8 @@ What was done
 
 Files
   scores.tsv              one row per input variant and model (all rows, also those not scored); columns below
-  salmo-snp/              <model>.tsv.gz (chrom pos ref alt score; score = {salmosnp_score}) and layers.yaml, the
+  salmo-snp/              <model>.tsv.gz (chrom pos ref alt score [pvalue jsd_pvalue]; score = {salmosnp_score}; the
+                          p-values when the release has a null) and layers.yaml, the
                           entry that adds it to salmo-snp as a variant-score layer (portal table, card, locus browser)
   variants.<model>.bed    the scored SNPs for a genome browser (IGV, JBrowse; chromosomes 1-29): red = alt predicted
                           more accessible, blue = less; BED score = the |logFC| percentile x 1000
@@ -723,6 +761,10 @@ Columns of scores.tsv
   abs_logfc_percentile, jsd_percentile       the share of 100,000 random public Atlantic salmon SNPs (salmo-snp's
                          public pool, scored the same way) with a lower value: 0.99 = top 1% genome-wide. Empty with
                          --folds all (the background was scored with held-out folds only)
+  logfc_pval, abs_logfc_pval, jsd_pval       empirical p-values against the fold model's null of 1,000,000
+                         dinucleotide-shuffled variants (Marderstein, Kundu et al. 2025; variant-scorer's get_pvals):
+                         (null scores at least as extreme + 1) / (N + 1), both tails for logfc; with --folds all, the
+                         geometric mean of the five folds' p-values. Empty for a release without scorer/null.npz
   in_peak                inside one of the model's training peaks (MACS2 peaks of the model's ATAC data)
   nearest_summit_bp      distance to the nearest training-peak summit
 {extra}
@@ -827,6 +869,39 @@ def self_test(genome, model, args):
         bad += [] if ok else [f"{k}: {worst[k]:.3g} > {tol[k]}"]
         lines.append(f"  {k:<24} largest difference {worst[k]:.3g} ({'relative' if k.endswith('counts') else 'absolute'}"
                      f"; allowed {tol[k]}) {'OK' if ok else 'FAIL'}")
+    pcols = [k for k in PVALS if k in head]
+    if model.null is not None and not pcols:
+        bad.append("the release has a null but its test SNPs have no variant-scorer p-values")
+    if pcols:
+        # Each p-value, the scorer's and variant-scorer's, must lie in the range the null gives the test SNP's score
+        # moved by at most the p-value check's tolerance (the two scorers' scores differ by up to about 1e-6).
+        ptol = float(t.get("pvalue_score_tolerance", 1e-4))
+        worst_p = {k: 0.0 for k in pcols}
+        n_bad = {k: 0 for k in pcols}
+        for r, e in zip(rows, test):
+            if not r["scored"] or r["fold"] != e["fold"]:
+                continue
+            f = int(e["fold"])
+            for k in pcols:
+                score, tail = PVALS[k]
+                x = abs(float(e["logfc"])) if score == "abs_logfc" else float(e[score])
+                if tail == "right":
+                    lo, hi = model.pvalue(f, score, x + ptol, "right"), model.pvalue(f, score, x - ptol, "right")
+                else:
+                    bg, n = model.null[f][score], len(model.null[f][score])
+                    right = lambda v: (n - np.searchsorted(bg, v, side="left") + 1) / (n + 1)  # noqa: E731
+                    left = lambda v: (np.searchsorted(bg, v, side="right") + 1) / (n + 1)  # noqa: E731
+                    lo = 2 * min(right(x + ptol), left(x - ptol))
+                    hi = 2 * min(right(x - ptol), left(x + ptol))
+                expected = float(e[k])
+                worst_p[k] = max(worst_p[k], abs(r[k] - expected))
+                if not (lo - 1e-12 <= r[k] <= hi + 1e-12 and lo - 1e-12 <= expected <= hi + 1e-12):
+                    n_bad[k] += 1
+        for k in pcols:
+            ok = n_bad[k] == 0
+            bad += [] if ok else [f"{k}: {n_bad[k]} SNPs outside the null's range"]
+            lines.append(f"  {k:<24} largest difference {worst_p[k]:.3g} (absolute); every SNP within the null's range "
+                         f"for a score change of {ptol:g}: {'OK' if ok else 'FAIL'}")
     lines.append("PASS" if not bad else "FAIL: " + "; ".join(bad[:5]))
     print("\n".join(lines))
     return not bad
