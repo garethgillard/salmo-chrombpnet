@@ -808,7 +808,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-29 22:20):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-29 23:25):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -923,17 +923,19 @@ Details and job logs: `reports/step0_setup.md`.
     216,592 SNPs) takes the next two GPUs freed; when training ends, the null array may take six. LateBlastulation fold
     4 done 22:13 (19 epochs; r 0.641; Tn5 corrected; LORe +0.027, level with no block, no clear leakage): all five
     LateBlastulation folds done (r 0.615-0.641); its TF-MoDISco (1543195) from 22:13, then its release (1547346). Its
-    GPU went to the first null task (1559129_1, Gill fold 0, done about 03:30). Head kidney (polyIC) fold 4 (task 34)
-    started 19:26. Muscle folds 0-2 still improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50
-    and 19:25. Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco
-    done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666,
-    bias alone 0.065; LORe +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10):
-    allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included),
-    caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites
-    the Brain model beats Testis, Liver and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass
-    (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase
-    at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details:
-    `reports/step5_tissue_models.md`.
+    GPU went to the first null task (1559129_1, Gill fold 0, done about 03:30). EarlySomitogenesis fold 0 done 23:20 (22
+    epochs; r 0.638; profile JSD 0.600, the highest so far, its bias model's too; Tn5 corrected; no leakage); its GPU
+    went to the second null task (1559129_2, Gill fold 1). Four training tasks run (EarlySomitogenesis 1-4), the limit;
+    MidSomitogenesis fold 0 (task 54) is next. Head kidney (polyIC) fold 4 (task 34) started 19:26. Muscle folds 0-2
+    still improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50 and 19:25. Head kidney (pbs)
+    fold 1 (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF,
+    NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013,
+    within noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest
+    quarter 79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control
+    0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and
+    Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624
+    MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
+    HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
   - **Significance (2026-11-29 23:15; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
