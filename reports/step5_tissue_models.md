@@ -739,8 +739,9 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   no block +0.057 (0.023 to 0.087).
   - Its profile JSD is the highest of any fold so far (the others 0.46-0.56), and so is its bias model's (0.619; the
     others up to 0.565), so the embryo profiles are harder to predict for both models, not only for this one.
-  - Its GPU went to the other user's nf-core/rnaseq run at 06:20, as the last three did: that job needs 12 CPUs, and
-    the only free GPU was on gn-1. Our training tasks have no time limit, so SLURM can't fit them in ahead of it.
+  - Its GPU went to the other user's nf-core/rnaseq run at 06:20, as the last three did. Those tasks have a much
+    higher priority, so SLURM holds a freed GPU for the next one. Our training tasks have no time limit, so SLURM
+    can't fit them in before it.
 - **G's decision (2026-11-27, 08:58): "We'll just give warnings for how well the models work in the end, how much
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
