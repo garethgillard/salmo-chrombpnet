@@ -767,18 +767,29 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
     user's nf-core/rnaseq queue has drained. Task 41's pending reason was JobArrayTaskLimit although none of the
     array's tasks ran (SLURM evaluated it at 11:16), but it started at 11:24 on gn-0 when a GPU freed, so that label
     was stale; the remaining tasks now show Resources.
+- **Estimate of the rest (14:15 on 29 November, for G).** Left: LateBlastulation folds 1-3 (running) and 4,
+  MidGastrulation folds 0-3 (its fold 4 is the pilot's), and Early-, Mid- and LateSomitogenesis folds 0-4: 20 tasks
+  still to start.
+  - Minutes an epoch scale with the number of peaks: about 12 for LateBlastulation (91,294 peaks) now, so about 12 for
+    MidGastrulation (87,681) and 17 for the three somitogenesis models (about 124,000-126,000 each). With 16-25
+    epochs, 20 min of QC, and 3 h more for each fold 4's contribution scores: 100-146 GPU-hours for the 20 tasks.
+  - The GPUs: only gn-0 and gn-1's six are usable (a long job of another user on each of gn-2 and gn-3 holds all their
+    CPUs), and other users' jobs, at higher priority, have held about half of those today.
+  - So training ends about Tuesday 1 December, 01:30-11:00, with 3-4 GPUs and 20 epochs (Monday evening to Tuesday
+    evening over 16-25 epochs); about 15:00 on Monday with all six. The last models' TF-MoDISco and releases add
+    about 3 h after that.
 - **G's decision (2026-11-27, 08:58): "We'll just give warnings for how well the models work in the end, how much
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 11:40 on 29 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 14:15 on 29 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | LateBlastulation 1 | 41, 1543902, gn-0 | 11:24 | 0 | about 13 (fold 0) | can stop from about 14:00 at the earliest (fold 0 took 16 epochs) |
-  | LateBlastulation 2 | 42, 1543903, gn-1 | 11:32 | 0 | about 13 (fold 0) | can stop from about 14:10 at the earliest |
-  | LateBlastulation 3 | 43, 1543904, gn-1 | 11:38 | 0 | about 13 (fold 0) | can stop from about 14:15 at the earliest |
+  | LateBlastulation 1 | 41, 1543902, gn-0 | 11:24 | 13 (12) | 12 | can stop from about 14:50 |
+  | LateBlastulation 2 | 42, 1543903, gn-1 | 11:32 | 13 (13) | 12 | can stop from about 15:05 |
+  | LateBlastulation 3 | 43, 1543904, gn-1 | 11:38 | 12 (9) | 12 | can stop from about 14:20 |
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).

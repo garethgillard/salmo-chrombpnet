@@ -714,7 +714,7 @@ SHA256SUMS.
   - As with Ovary, it went up with the card as built: its Tn5 warning, weak accuracy and fold agreement go into the
     trust section at the end.
 
-## Head kidney (polyIC)'s release (built 2026-11-29 07:59)
+## Head kidney (polyIC)'s release (built 2026-11-29 07:59; uploaded 14:10)
 
 `<results>/release/v1/HeadKidney_invivo_polyIC/` (job 1547344, 7 s, after its TF-MoDISco): 496 MB, 16 files: the five
 fold models (bias-free, and with the bias model), the training peaks (149,491), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
@@ -736,9 +736,40 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for head kidn
 - **Dry run** (`scripts/08_salmobase_sync.sh HeadKidney_invivo_polyIC`, 08:06): 16 files, 519 MB, to
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_polyIC/`; nothing deleted. The salmobase share
   has 1.2 TB free (89% used).
-- **Upload:** G (09:45): "Wait till all head kidney results are ready, then upload them". So it goes up with head
-  kidney (vibrio)'s release, once that is built, checked and dry-run (the vibrio fold 4 QC, its TF-MoDISco and the
-  release job 1547345 come first). If vibrio's checks find a problem, G is asked again before anything is uploaded.
+- **Upload:** G (09:45): "Wait till all head kidney results are ready, then upload them". So it went up with head
+  kidney (vibrio)'s release at 14:10, once that was built, checked and dry-run (next section).
+
+## Head kidney (vibrio)'s release (built 2026-11-29 14:07; uploaded 14:10)
+
+`<results>/release/v1/HeadKidney_invivo_vibrio/` (job 1547345, 6 s, after its TF-MoDISco): 496 MB, 16 files: the five
+fold models (bias-free, and with the bias model), the training peaks (130,987), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other head kidney models.
+
+- **Quality:** counts r 0.653-0.674 in test peaks (bias model alone 0.203-0.244), profile JSD 0.519-0.523, Tn5
+  corrected in all five folds (at most 0.002), no sign of Ss4R leakage.
+- **TF-MoDISco** (fold 4, job 1543194, 2 h 52 min on cn-37): 50 motifs from 35,896 seqlets, none in Tn5-like motifs.
+  - ETS is the largest (7,331 seqlets); ATF/CREB, SP/KLF, CTCF and NFY are among the next, as in pbs and polyIC.
+  - IRF: two patterns (best matches IRF8 and IRF1; 379 and 190 seqlets, 1.6% together), between pbs (1.3%) and
+    polyIC (2.0%). CEBP: three patterns (736 seqlets, 2%).
+  - One large pattern (2,690 seqlets) matches no known motif well (best HTF4, q 1).
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (ImmunoMap, Aberdeen, R1-R6; 220,176,668 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for pbs and polyIC, its licence line says "The models and the scorer", but
+  this release has no scorer.
+- **Dry run** (with polyIC's, 14:09): 16 files, 519 MB, to
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_vibrio/`; nothing deleted.
+- **Uploaded with polyIC's** (G, 09:45: "Wait till all head kidney results are ready, then upload them"): `MODE=run
+  scripts/08_salmobase_sync.sh HeadKidney_invivo_polyIC HeadKidney_invivo_vibrio` on login-03, as a background task
+  in its own session (`setsid -w`), 14:10 (done 14:10:41). The output is in
+  `<results>/logs/salmobase_sync_HeadKidney_invivo_polyIC_HeadKidney_invivo_vibrio_20261129_1410.log`.
+  - Each staged in the salmobase share, then 519 MB sent (55 and 69 MB/s); both server copies match their SHA256SUMS.
+    Nothing outside `datasets/chrombpnet/` was touched, and nothing was deleted.
+  - Public at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_polyIC/> and
+    <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_vibrio/>: for each,
+    MODEL_CARD.md, LICENSE and the bias-free models of folds 0 and 4, downloaded over HTTPS, match their checksums,
+    and SHA256SUMS is identical to Orion's. A second dry run sends nothing.
+  - All three head kidney models (pbs, polyIC, vibrio) are now on salmobase, with Gill, Liver, Brain, Testis, Ovary
+    and Muscle: 9 of the 14 models. The five DevMap models are left.
 
 ## Licence and serving (G, 2026-11-24)
 
