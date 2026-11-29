@@ -791,6 +791,25 @@ and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models
   deleted. G (21:09), asked whether to upload it now: "Wait for all DevMap". So the five DevMap releases go up together
   once all five are built, checked and dry-run, as head kidney's did; ask G again if a check fails.
 
+## LateBlastulation's release (built 2026-11-29 23:45)
+
+`<results>/release/v1/LateBlastulation/` (job 1547346, 5 s, after its TF-MoDISco): 495 MB, 16 files: the five fold
+models (bias-free, and with the bias model), the training peaks (91,294), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models.
+
+- **Quality:** counts r 0.615-0.641 in test peaks (bias model alone 0.230-0.290), profile JSD 0.580-0.586, Tn5
+  corrected in all five folds (at most 0.002). No clear sign of Ss4R leakage: fold 4's LORe +0.027 (0.005 to 0.048)
+  is about level with its no-block +0.022.
+- **TF-MoDISco** (fold 4, job 1543195, 1 h 33 min on cn-37): 39 motifs from 24,200 seqlets, none in Tn5-like motifs.
+  SP/KLF is the largest (4,891 seqlets), then CTCF, a pattern that matches ZIC only weakly (2,618; q 0.7), NFY, AP-1,
+  T-box (TBX, 701), HOX/ISL, ETS, NRF1 and SOX.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (DevMap, Roslin, R1-R3 embryo pools; 80,369,576 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for MidGastrulation and the head kidney models, its licence line says "The
+  models and the scorer", but this release has no scorer.
+- **Dry run** (23:50): 16 files, 518 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/LateBlastulation/`;
+  nothing deleted. It goes up with the other DevMap releases (G, 21:09: "Wait for all DevMap").
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
