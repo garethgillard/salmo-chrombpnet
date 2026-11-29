@@ -52,3 +52,22 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   12 GB in all; `scorer/null.npz` about 60 MB a model.
 - The GPUs: our training holds the six usable ones (gn-0, gn-1) until about Monday afternoon to Tuesday. The two
   can't both have them.
+
+## The full run (G, 22:00 on 29 November: "Two GPUs now, Gill first")
+
+- Training's array (1543178) was limited to 4 tasks at once at 22:00 (`scontrol update JobId=1543178
+  ArrayTaskThrottle=4`; it was 6), so that the null runs can have two GPUs and ours stay at six in all. Running
+  training tasks go on; the next two GPUs they free go to the null runs. Once training has ended, the null array can
+  take all six.
+- The null array: job 1559129, 25 tasks, at most 2 at once, Nice 1000:
+  `scripts/submit.sh --nice=1000 --array=1-25%2 scripts/11_null_array.sbatch <results>/null/v1/tasks.tsv`.
+  - Tasks 1-5: Gill folds 0-4, each followed by the gill layer's SNPs scored against the fold's new null; tasks 6-25:
+    Liver, Brain, Testis and Ovary, folds 0-4 each.
+  - A task runs `scripts/11_null.sbatch <model> <fold> 1000000 <results>/null/v1/<model>`, then for Gill
+    `scripts/11_null.sbatch Gill <fold> sh <results>/null/v1/Gill/fold_<k>.variant_scores.shuffled.tsv
+    <results>/null/v1/Gill/gill_layer <results>/null/v1/Gill/gill_layer.variants.tsv`.
+  - The second run reuses the null run's peak predictions: the same model and peaks, which variant-scorer takes up
+    when their peak ids match, so it doesn't predict them again.
+- The gill layer's SNPs: salmo-snp's `chrombpnet_gill/variants.tsv` (the 216,592 SNPs behind the published
+  `chrombpnet_gill.tsv.gz`), in variant-scorer's list format at `<results>/null/v1/Gill/gill_layer.variants.tsv`. All
+  of them are scored by all five folds, so the held-out fold's scores and the mean of five come from the same runs.

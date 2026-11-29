@@ -16,7 +16,7 @@
 # Output in <out dir>: fold_<k>.variant_scores.shuffled.tsv (the null), fold_<k>.variant_scores.tsv (the random SNPs'
 # own scores, with p-values), fold_<k>.peak_scores.tsv, fold_<k>.log (every line with a Unix time stamp, for timing).
 # With -sh: the same with a null made already (score another SNP list against it): 11_null.sbatch <model> <fold> sh
-# <shuffled table> <out dir> [<list>].
+# <shuffled table> <out dir> <list>; it reuses the null run's peak predictions (variant-scorer resumes from them).
 # No time limit: the full null of one fold takes hours (G's rule for long jobs).
 # Submit: scripts/submit.sh --nice=1000 scripts/11_null.sbatch <model> <fold> <total_shuf> <out dir>
 #         scripts/submit.sh --nice=1000 scripts/11_null.sbatch <model> <fold> sh <shuffled table> <out dir> <list>
@@ -38,6 +38,10 @@ if [ "$mode" = sh ]; then
   list=${6:?usage}
   [ -s "$shuf" ] || { echo "no null at $shuf" >&2; exit 1; }
   null_args=(-sh "$shuf")
+  # the null run's peak predictions (same model, same peaks): variant-scorer reuses them when their peak ids match
+  peak_scores=${shuf%.variant_scores.shuffled.tsv}.peak_scores.tsv
+  mkdir -p "$out"
+  if [ -s "$peak_scores" ] && [ ! -e "$out/fold_$fold.peak_scores.tsv" ]; then cp "$peak_scores" "$out/fold_$fold.peak_scores.tsv"; fi
 else
   out=${4:?usage}
   # the random public SNPs in variant-scorer's list format (chr, pos, allele1 = ref, allele2 = alt, id), file order kept
