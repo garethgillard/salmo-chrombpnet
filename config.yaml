@@ -75,6 +75,12 @@ release:  # step 7 (G, 2026-11-24: "publish the models as we go in steps"): scri
 scorer:  # step 9, the scorer of your own SNPs (AGENTS.md Plan step 7): scripts/09_scorer_bundle.sbatch, scripts/chrombpnet_predict.py
   dir: scorer  # under paths.results: <dir>/<release.version>/<model>/ (ONNX models, references, test SNPs, manifest), copied into each release as scorer/
 
+null:  # significance (G, 2026-11-29; salmo-snp docs/CHROMBPNET.md, "Significance: p-values against a shuffled null"): scripts/11_null.sbatch
+  dir: null  # under paths.results: <dir>/<release.version>/<model>/fold_<k>.variant_scores.shuffled.tsv (the fold's null) and fold_<k>.variant_scores.tsv
+  base: benchmark/caqtl/background.tsv.gz  # under paths.results: the 100,000 random public SNPs behind each release's scorer/background.npz; the null is drawn from them
+  total_shuf: 1000000  # null variants per fold model, as Marderstein, Kundu et al. 2025 (variant-scorer --total_shuf)
+  random_seed: 1234  # variant-scorer's default (--random_seed)
+
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)
   eqtl_commit: 0ecaccd14836ac25f35c78e520fda3e5d97e9b5c  # github.com/celiand/eQTL_WGD_salmo (Synchrosmolt gill eQTLs; no licence: internal test)
