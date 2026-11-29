@@ -756,12 +756,12 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 06:50 on 29 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 08:10 on 29 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | HeadKidney_invivo_vibrio 4 | 39, 1543900, gn-0 | 00:56 | 17 (16) | 20 | can stop from about 07:30, then 3 h of QC |
+  | HeadKidney_invivo_vibrio 4 | 39, 1543900, gn-0 | 00:56 | 23 (18), trained to 08:02 | 20 | QC with contribution scores, about 3 h (ends about 11:00) |
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).

@@ -714,6 +714,30 @@ SHA256SUMS.
   - As with Ovary, it went up with the card as built: its Tn5 warning, weak accuracy and fold agreement go into the
     trust section at the end.
 
+## Head kidney (polyIC)'s release (built 2026-11-29 07:59)
+
+`<results>/release/v1/HeadKidney_invivo_polyIC/` (job 1547344, 7 s, after its TF-MoDISco): 496 MB, 16 files: the five
+fold models (bias-free, and with the bias model), the training peaks (149,491), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for head kidney (pbs).
+
+- **Quality:** counts r 0.655-0.676 in test peaks (bias model alone 0.198-0.250), profile JSD 0.515-0.520, Tn5
+  corrected in all five folds (at most 0.002), no sign of Ss4R leakage.
+- **TF-MoDISco** (fold 4, job 1543189, 2 h 57 min on cn-37): 62 motifs from 37,555 seqlets, none in Tn5-like motifs.
+  - ETS is the largest (7,132 seqlets); CTCF, EGR/SP, ATF/AP-1, NFY and CEBP are among the next, as in pbs.
+  - An IRF motif (ISRE-like, GAAAGTGAAACT; best match IRF1, q 5e-06) is pattern 9, with 747 seqlets (2%). Pbs's
+    three IRF patterns are smaller (297, 125 and 52 seqlets; 1% together). This fits poly(I:C)'s interferon response,
+    but it rests on one TF-MoDISco run per condition.
+  - Two large patterns (3,749 and 1,024 seqlets) match no known motif well (best NHLH1, q 1 and 0.4). Pbs's largest
+    pattern (5,415 seqlets) matches nothing either.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (ImmunoMap, Aberdeen, R1-R6; 250,731,408 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for pbs, its licence line says "The models and the scorer", but this release
+  has no scorer.
+- **Dry run** (`scripts/08_salmobase_sync.sh HeadKidney_invivo_polyIC`, 08:06): 16 files, 519 MB, to
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/HeadKidney_invivo_polyIC/`; nothing deleted. The salmobase share
+  has 1.2 TB free (89% used).
+- **Upload:** waiting for G's go-ahead.
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
