@@ -771,6 +771,25 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other
   - All three head kidney models (pbs, polyIC, vibrio) are now on salmobase, with Gill, Liver, Brain, Testis, Ovary
     and Muscle: 9 of the 14 models. The five DevMap models are left.
 
+## MidGastrulation's release (built 2026-11-29 20:59)
+
+`<results>/release/v1/MidGastrulation/` (job 1547347, 6 s, right after fold 3): 495 MB, 16 files: the five fold models
+(bias-free, and with the bias model), the training peaks (87,681), `qc.tsv`, `motifs_fold4.txt`, LICENSE, MODEL_CARD.md
+and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models (no variant tests for embryos).
+
+- **Quality:** counts r 0.629-0.653 in test peaks (bias model alone 0.196-0.244), profile JSD 0.549-0.559, Tn5
+  corrected in all five folds (at most 0.002). No sign of Ss4R leakage in folds 0-3; fold 4 (the pilot's) has a weak
+  LORe hint, as Brain's folds 2 and 4: LORe +0.035 (0.011 to 0.057), AORe +0.004, no block +0.011.
+- **TF-MoDISco** (fold 4, the pilot's, run 2026-11-23): 47 motifs from 21,834 seqlets, none in Tn5-like motifs. CTCF
+  is the largest (4,525 seqlets), then SP/KLF, NFY, AP-1, ETS, SOX, NRF1 and USF; one large pattern (1,664) matches no
+  known motif well (best ZBED1, q 0.9).
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (DevMap, Roslin, R1-R3 embryo pools; 86,480,480 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for the head kidney models, its licence line says "The models and the
+  scorer", but this release has no scorer.
+- **Dry run** (21:03): 16 files, 518 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/MidGastrulation/`;
+  nothing deleted. Waiting for G's go-ahead to upload.
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
