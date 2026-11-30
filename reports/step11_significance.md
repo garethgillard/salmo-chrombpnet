@@ -198,6 +198,8 @@ geometric mean of the five folds' p-values):
   chromosome).
 - The random SNPs' held-out |logFC| equals the release's `background.npz` (the same SNPs, the benchmark's scoring)
   within 2.3e-6 when both are sorted.
+- **Publishing: G (21:38 on 30 November): "Not yet".** The files stay in `<results>/null/v1/Gill/`; nothing is
+  staged into the release or uploaded until G says so. Not asked again at each event.
 - No threshold is set here: salmo-snp's p-value cut-off is G's (DECISIONS #81).
 
 ## The steps after the nulls
