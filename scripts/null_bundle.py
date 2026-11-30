@@ -95,24 +95,36 @@ def main(model, release, null_dir, test_dir, out, stage, base, fasta, provenance
     print(f"test SNPs: {len(tests)}, the p-value run's scores against the release's: largest difference "
           f"logfc {worst['logfc']:.3g}, jsd {worst['jsd']:.3g}")
     # the scorer's p-value rule on null.npz, applied to variant-scorer's own scores of that run, against its p-values
+    # They may differ only where null scores tie with the SNP's score in float32. variant-scorer computes logFC in
+    # float32 from float32 counts, so its values lie on a grid (about 1e-7 apart near 0) and a 1,000,000-variant null
+    # has many ties (Gill fold 0: 580,477 distinct logFC values). variant-scorer compares the SNP's float32 score with
+    # the null's text values read back as float64, which falls either side of a tie; null.npz keeps the float32
+    # values, so ties count as >= (the rule as written). So the bound for each SNP is the number of null scores equal
+    # to its score in float32, plus one for rounding (both tails: twice that).
     tails = {"logfc_pval": ("logfc", "both"), "abs_logfc_pval": ("abs_logfc", "right"), "jsd_pval": ("jsd", "right")}
-    worst_counts = {}
+    worst_counts, worst_ties, over = {}, {}, {}
     for name, (score, tail) in tails.items():
-        worst_counts[name] = 0.0
+        worst_counts[name], worst_ties[name], over[name] = 0.0, 0, 0
+        bgs = {k: arrays[f"fold_{k}_{score}"].astype(np.float64) for k in folds}
         for key, v in pv.items():
-            bg = arrays[f"fold_{key[0]}_{score}"].astype(np.float64)
+            bg = bgs[int(key[0])]
             m = len(bg)
             x = abs(v["_logfc"]) if score == "abs_logfc" else v["_" + score]
             right = (m - np.searchsorted(bg, x, side="left") + 1) / (m + 1)
             p = right if tail == "right" else 2 * min(right, (np.searchsorted(bg, x, side="right") + 1) / (m + 1))
-            worst_counts[name] = max(worst_counts[name], abs(p - float(v[name])) * (m + 1))
+            x32 = float(np.float32(x))
+            ties = int(np.searchsorted(bg, x32, side="right") - np.searchsorted(bg, x32, side="left"))
+            d = abs(p - float(v[name])) * (m + 1)
+            worst_counts[name] = max(worst_counts[name], d)
+            worst_ties[name] = max(worst_ties[name], ties)
+            if d > (ties + 1) * (2 if tail == "both" else 1) + 0.01:
+                over[name] += 1
     print("the scorer's rule on null.npz against variant-scorer's p-values of the same scores: largest difference "
-          + ", ".join(f"{k} {c:.2g} null variants" for k, c in worst_counts.items()))
-    # At most one null variant either way in each tail (the null's scores rounded to float32 here, to text in
-    # variant-scorer's table); both tails doubles it.
-    limit = {"logfc_pval": 2.5, "abs_logfc_pval": 1.5, "jsd_pval": 1.5}
-    if any(worst_counts[k] > limit[k] for k in limit):
-        raise SystemExit("the p-values from null.npz differ from variant-scorer's by more than one null variant a tail")
+          + ", ".join(f"{k} {c:.2g} null variants (most float32 ties at a test score {worst_ties[k]}; over the tie "
+                      f"bound {over[k]})" for k, c in worst_counts.items()))
+    if any(over.values()):
+        raise SystemExit("the p-values from null.npz differ from variant-scorer's by more than the null's float32 ties "
+                         "at the score allow")
     cols = head + [c for c in PCOLS if c not in head]
     with open(out / "test_variants.tsv", "w") as f:
         f.write("\t".join(cols) + "\n")
