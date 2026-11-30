@@ -808,7 +808,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-11-30 07:50):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-11-30 07:55):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -938,16 +938,18 @@ Details and job logs: `reports/step0_setup.md`.
     warning; Tn5 corrected; no leakage); fold 4 (task 58) started 07:31 on its GPU. EarlySomitogenesis fold 4 done 07:45
     (26 epochs; r 0.636; Tn5 corrected; no leakage): all five EarlySomitogenesis folds done (r 0.613-0.638; JSD
     0.600-0.606); its TF-MoDISco (1543196) started 07:45, then the release (1547348). LateSomitogenesis fold 0 (task
-    59), the last DevMap model, started 07:45. Head kidney (polyIC) fold 4 (task 34) started 19:26. Muscle folds 0-2
-    still improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50 and 19:25. Head kidney (pbs)
-    fold 1 (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF,
-    NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013,
-    within noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest
-    quarter 79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control
-    0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and
-    Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624
-    MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
-    HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
+    59), the last DevMap model, started 07:45. MidSomitogenesis fold 2 done 07:53 (19 epochs; r 0.588, lower still; Tn5
+    corrected; no leakage); LateSomitogenesis fold 1 (task 60) started 07:53. Head kidney (polyIC) fold 4 (task 34)
+    started 19:26. Muscle folds 0-2 still improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50
+    and 19:25. Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco
+    done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666,
+    bias alone 0.065; LORe +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10):
+    allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included),
+    caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites
+    the Brain model beats Testis, Liver and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass
+    (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase
+    at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details:
+    `reports/step5_tissue_models.md`.
   - **Significance (2026-11-30 05:20; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
