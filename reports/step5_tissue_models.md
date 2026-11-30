@@ -934,8 +934,8 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   - Its GPU went to LateSomitogenesis fold 2 (task 61, job 1543922) at 13:08.
 - **LateSomitogenesis fold 0** (job 1543920, gn-0) trained from 07:45 to 14:18 on 30 November: it stopped after 24
   epochs (best 19), at 16 min an epoch, and its QC took 20 min (done 14:39). Counts r 0.634 in its test peaks (Spearman
-  0.591; bias model alone 0.148); profile JSD 0.568 (bias model 0.638), the lowest of the three somitogenesis models
-  (0.592-0.606); Tn5 corrected (0.002); 25,830 test peaks. No sign of leakage: LORe +0.003 (-0.078 to 0.071; 348
+  0.591; bias model alone 0.148); profile JSD 0.568 (bias model 0.638), lower (better) than any Early- or
+  MidSomitogenesis fold (0.592-0.606); Tn5 corrected (0.002); 25,830 test peaks. No sign of leakage: LORe +0.003 (-0.078 to 0.071; 348
   peaks), AORe +0.021 (0.004 to 0.039), no block +0.026 (-0.006 to 0.058).
   - Its counts r, 0.634, is level with MidSomitogenesis fold 0's 0.624 and EarlySomitogenesis fold 0's 0.638 on the same
     test chromosomes.
