@@ -108,8 +108,12 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   They end about Tuesday 1 December, late afternoon to evening.
 - **16:22: limit 3.** Training's last task (LateSomitogenesis fold 4) started at 16:17, so training holds 3 GPUs; the
   null array's limit went up from 2 to 3 (`scontrol update JobId=1559129 ArrayTaskThrottle=3`), ours staying at six.
-  Task 7 starts on the next free GPU (gn-0 and gn-1 are full: ours and another user's job; gn-2 and gn-3 have no free
+  The third waits for a free GPU (gn-0 and gn-1 are full: ours and another user's job; gn-2 and gn-3 have no free
   CPUs). It goes to 4, 5 and 6 as LateSomitogenesis folds 2, 3 and 4 end (about 17:30 and 18:00; fold 4 about 01:00, after its 3 h of QC, later if it trains longer).
+- **Liver fold 0** (task 6, job 1559238, gn-1) ran 11:05 to 16:29 (5 h 24 min; peak memory 38 GB): the null 4 h 3
+  min, the peaks 42 min (392,221, almost twice Gill's), the null scores 15 min, the random SNPs 24 min; no layer.
+  1,000,000 null rows, 100,000 random SNPs. Liver fold 1 (task 7, job 1559889) started 16:29 on its GPU, so two null
+  tasks still run; the third (task 8) waits for a free GPU.
 - **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 about 11:15, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
   Gill's p-values are ready about 17:30-18:00 on 30 November.
 
