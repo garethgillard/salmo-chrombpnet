@@ -96,8 +96,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **Gill fold 1** (task 2, job 1559140, gn-1) ran 23:20 to 05:13 (5 h 53 min; peak memory 44 GB): the null 4 h 4 min,
   the peaks 23 min, the null scores 11 min, the random SNPs 24 min, the gill layer 51 min. The same row counts as fold
   0 (1,000,000; 100,000; 216,586).
-- **Gill fold 2** (task 3, job 1559144) started 04:22 on gn-0, on fold 0's GPU; **Gill fold 3** (task 4, job 1559147)
-  05:13 on gn-1, on fold 1's.
+- **Gill fold 2** (task 3, job 1559144, gn-0) ran 04:22 to 10:29 (6 h 7 min; peak memory 52 GB): the null 4 h 13
+  min, the peaks 24 min, the null scores 11 min, the random SNPs 25 min, the gill layer 53 min. The same row counts.
+- **Gill fold 3** (task 4, job 1559147) started 05:13 on gn-1; **Gill fold 4** (task 5, job 1559206) 10:29 on gn-0,
+  on fold 2's GPU.
 - **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 about 11:15, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
   Gill's p-values are ready about 17:30-18:00 on 30 November.
 

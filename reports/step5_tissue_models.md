@@ -936,18 +936,18 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 07:55 on 30 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 10:35 on 30 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | MidSomitogenesis 3 | 57, 1543918, gn-1 | 07:16 | 2 (2) | about 17 | |
-  | MidSomitogenesis 4 | 58, 1543919, gn-0 | 07:31 | 1 (1) | about 17 | the fold with contribution scores: 3 h of QC after training |
-  | LateSomitogenesis 0 | 59, 1543920, gn-0 | 07:45 | 0 | | |
-  | LateSomitogenesis 1 | 60, 1543921, gn-1 | 07:53 | 0 | | |
+  | MidSomitogenesis 3 | 57, 1543918, gn-1 | 07:16 | 12 (11) | 16 | can stop from about 11:35 at the earliest |
+  | MidSomitogenesis 4 | 58, 1543919, gn-0 | 07:31 | 11 (10) | 16 | can stop from about 11:30 at the earliest, then 3 h of QC, TF-MoDISco (1543197) and the release (1547349) |
+  | LateSomitogenesis 0 | 59, 1543920, gn-0 | 07:45 | 9 (8) | 17 | can stop from about 11:25 at the earliest |
+  | LateSomitogenesis 1 | 60, 1543921, gn-1 | 07:53 | 9 (9) | 17 | can stop from about 11:50 at the earliest |
 
-  The other two GPUs run the null tasks (step 11 report): 1559129_3 (Gill fold 2, gn-0, from 04:22) and 1559129_4
-  (Gill fold 3, gn-1, from 05:13). Training may run 4 tasks at once from 22:00.
+  The other two GPUs run the null tasks (step 11 report): 1559129_4 (Gill fold 3, gn-1, from 05:13) and 1559129_5
+  (Gill fold 4, gn-0, from 10:29). Training may run 4 tasks at once from 22:00.
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).
