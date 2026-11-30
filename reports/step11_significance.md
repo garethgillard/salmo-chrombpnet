@@ -122,6 +122,9 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   training tasks.
 - **18:19: limit 4.** LateSomitogenesis fold 2 ended at 18:18, so training holds 2 GPUs; the limit went up to 4, and
   Liver fold 4 (task 10, job 1560508) started 18:20 on gn-1: all five Liver nulls running or done.
+- **21:17: limit 5.** LateSomitogenesis fold 3 ended at 21:16, so training holds 1 GPU (fold 4, the last); the limit
+  went up to 5, and Brain fold 0 (task 11, job 1561629) started 21:18 on gn-0: the first of Brain's nulls. The limit
+  goes to 6 when fold 4 ends (about 01:15, after its QC).
 
 ## Gill's p-values (done 16:53 on 30 November)
 
