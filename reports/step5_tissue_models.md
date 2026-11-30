@@ -985,7 +985,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   |---|---|---|---|---|---|
   | LateSomitogenesis 2 | 61, 1543922, gn-1 | 13:08 | 11 (9) | 17 | can stop from about 17:00 at the earliest |
   | LateSomitogenesis 3 | 62, 1543923, gn-0 | 14:39 | 5 (5) | 18 | can stop from about 17:40 at the earliest |
-  | LateSomitogenesis 4 | 63, 1543178, gn-0 | 16:17 | 0 | - | can stop from about 20:00 at the earliest (11 epochs); with about 20 epochs, about 22:30, then 3 h of QC, TF-MoDISco (1543198) and the release (1547350) |
+  | LateSomitogenesis 4 | 63, 1543178, gn-0 | 16:17 | 0 | - | can stop from about 20:00 at the earliest (11 epochs); with about 20 epochs, about 22:00, then 3 h of QC (to about 01:00), TF-MoDISco (1543198) and the release (1547350) |
 
   MidSomitogenesis's TF-MoDISco (1543197, cn-34) runs from 16:19, then its release (1547349). The null tasks (step 11
   report) have 1559129_5 (Gill fold 4, gn-0, from 10:29) and 1559129_6 (Liver fold 0, gn-1, from 11:06); their limit
