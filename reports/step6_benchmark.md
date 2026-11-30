@@ -810,6 +810,25 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other
 - **Dry run** (23:50): 16 files, 518 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/LateBlastulation/`;
   nothing deleted. It goes up with the other DevMap releases (G, 21:09: "Wait for all DevMap").
 
+## EarlySomitogenesis's release (built 2026-11-30 09:03)
+
+`<results>/release/v1/EarlySomitogenesis/` (job 1547348, 6 s, after its TF-MoDISco): 495 MB, 16 files: the five fold
+models (bias-free, and with the bias model), the training peaks (124,487), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models.
+
+- **Quality:** counts r 0.613-0.638 in test peaks (bias model alone 0.146-0.180), profile JSD 0.600-0.606 (the
+  highest of the DevMap models so far), Tn5 corrected in all five folds (at most 0.002). No sign of Ss4R leakage in
+  any fold.
+- **TF-MoDISco** (fold 4, job 1543196, 1 h 18 min on cn-37): 44 motifs from 20,852 seqlets, 2% in a motif whose best
+  match is Tn5 (one pattern of 316 seqlets, a weak match, q 0.1). CTCF is the largest (5,423 seqlets), then SP/KLF
+  (5,287), NFY (3,326), a second CTCF-like pattern, AP-1, ETS, ZNF143, NRF1 and USF/TFE3.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (DevMap, Roslin, R1-R3 embryo pools; 63,759,378 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for the other releases without a scorer, its licence line says "The models
+  and the scorer".
+- **Dry run** (09:06): 16 files, 519 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/EarlySomitogenesis/`;
+  nothing deleted. It goes up with the other DevMap releases (G, 21:09 on 29 November: "Wait for all DevMap").
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
