@@ -125,6 +125,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **21:17: limit 5.** LateSomitogenesis fold 3 ended at 21:16, so training holds 1 GPU (fold 4, the last); the limit
   went up to 5, and Brain fold 0 (task 11, job 1561629) started 21:18 on gn-0: the first of Brain's nulls. The limit
   goes to 6 when fold 4 ends (about 01:15, after its QC).
+- **Liver fold 1** (task 7, job 1559889, gn-1) ran 16:29 to 21:54 (5 h 25 min; peak memory 49 GB): the null 4 h 3
+  min, the peaks 43 min (392,221), the null scores 15 min, the random SNPs 24 min; no layer. 1,000,000 null rows,
+  100,000 random SNPs. Brain fold 1 (task 12, job 1561731) started 21:54 on its GPU: five null tasks still run
+  (Liver folds 2-4, Brain folds 0-1).
 
 ## Gill's p-values (done 16:53 on 30 November)
 

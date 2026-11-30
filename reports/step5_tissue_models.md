@@ -1008,7 +1008,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   | LateSomitogenesis 4 | 63, 1543178, gn-0 | 16:17 | 18 (17) | 16 | can stop from about 22:15 at the earliest; then 3 h of QC (to about 01:15), TF-MoDISco (1543198) and the release (1547350) |
 
   MidSomitogenesis's TF-MoDISco (1543197, cn-34) ran 16:19-17:42 and its release (1547349) was built 17:42 (step 6
-  report). The null tasks (step 11 report): 1559129_7 to _11 (Liver folds 1-4, Brain fold 0), five since 21:18; their
+  report). The null tasks (step 11 report): 1559129_8 to _12 (Liver folds 2-4, Brain folds 0-1), five since 21:18 (Liver fold 1 done 21:54); their
   limit goes up to 6 when LateSomitogenesis fold 4 ends, ours staying at six GPUs.
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
