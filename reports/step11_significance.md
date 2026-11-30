@@ -135,6 +135,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   22:00 and 23:45). Liver's summary (job 1561733: `scripts/submit.sh --nice=1000 --time=0:30:00
   --dependency=afterok:1559129_8:1559129_10 scripts/12_null_summary.sbatch Liver`; no layer) and scorer files (job
   1561734: the same with `--time=2:00:00 ... scripts/13_null_scorer.sbatch Liver`) were queued at 22:00 behind them.
+- **Liver fold 2** (task 8, job 1559925, gn-0) ran 16:37 to 22:15 (5 h 38 min; peak memory 41 GB): the null 4 h 14
+  min, the peaks 44 min, the null scores 15 min, the random SNPs 25 min. 1,000,000 null rows, 100,000 random SNPs.
+  Brain fold 3 (task 14, job 1561741) started 22:15 on its GPU. Liver fold 4 (task 10) is the last of Liver's, about
+  23:45; then Liver's summary and scorer files.
 
 ## Gill's p-values (done 16:53 on 30 November)
 

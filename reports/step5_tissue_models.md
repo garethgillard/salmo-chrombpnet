@@ -1000,16 +1000,13 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 21:20 on 30 November** (from the fold's `models/chrombpnet.log` in scratch). "Can stop from"
-  assumes no further gain: early stopping waits 5 epochs after the best one. Only the last training task runs.
-
-  | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
-  |---|---|---|---|---|---|
-  | LateSomitogenesis 4 | 63, 1543178, gn-0 | 16:17 | 18 (17) | 16 | can stop from about 22:15 at the earliest; then 3 h of QC (to about 01:15), TF-MoDISco (1543198) and the release (1547350) |
+- **Running, as of 22:20 on 30 November.** Training is over: LateSomitogenesis fold 4 (task 63, job 1543178, gn-0)
+  stopped at 22:11 after 22 epochs (best 17), at 16 min an epoch; its QC, with contribution scores, takes about 3 h
+  (to about 01:15), then its TF-MoDISco (1543198) and the release (1547350).
 
   MidSomitogenesis's TF-MoDISco (1543197, cn-34) ran 16:19-17:42 and its release (1547349) was built 17:42 (step 6
-  report). The null tasks (step 11 report): 1559129_8, _10 and _11 to _13 (Liver folds 2 and 4, Brain folds 0-2), five (Liver folds 1 and 3 done 21:54 and 21:56); their
-  limit goes up to 6 when LateSomitogenesis fold 4 ends, ours staying at six GPUs.
+  report). The null tasks (step 11 report): 1559129_10 to _14 (Liver fold 4, Brain folds 0-3), five; their limit goes
+  up to 6 when LateSomitogenesis fold 4's QC ends, ours staying at six GPUs.
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).
