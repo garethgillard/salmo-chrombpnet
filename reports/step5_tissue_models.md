@@ -898,18 +898,18 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 02:35 on 30 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
+- **Running, as of 04:30 on 30 November** (from each fold's `models/chrombpnet.log` in scratch). "Can stop from"
   assumes no further gain: early stopping waits 5 epochs after the best one.
 
   | Fold | Task, job, node | Started | Epochs done (best) | Minutes an epoch | Next |
   |---|---|---|---|---|---|
-  | EarlySomitogenesis 4 | 53, 1543914, gn-0 | 21:48 | 17 (17) | 16 | can stop from about 03:40 at the earliest, then 3 h of QC, TF-MoDISco (1543196) and the release (1547348) |
-  | MidSomitogenesis 0 | 54, 1543915, gn-1 | 01:04 | 5 (5) | 17 | can stop from about 03:55 at the earliest; about 06:00 if it runs 21 epochs, as most DevMap folds have |
-  | MidSomitogenesis 1 | 55, 1543916, gn-0 | 02:14 | 0 | | |
-  | MidSomitogenesis 2 | 56, 1543917, gn-1 | 02:30 | 0 | | |
+  | EarlySomitogenesis 4 | 53, 1543914, gn-0 | 21:48 | 25 (21) | 16 | can stop from about 04:45, then 3 h of QC, TF-MoDISco (1543196) and the release (1547348) |
+  | MidSomitogenesis 0 | 54, 1543915, gn-1 | 01:04 | 12 (12) | 17 | can stop from about 05:45 at the earliest |
+  | MidSomitogenesis 1 | 55, 1543916, gn-0 | 02:14 | 7 (7) | 17 | can stop from about 05:40 at the earliest |
+  | MidSomitogenesis 2 | 56, 1543917, gn-1 | 02:30 | 7 (7) | 17 | can stop from about 05:50 at the earliest |
 
-  The other two GPUs run the null tasks: 1559129_1 (Gill fold 0, gn-0, from 22:13, done about 03:30) and 1559129_2
-  (Gill fold 1, gn-1, from 23:20, done about 04:40). Training may run 4 tasks at once from 22:00.
+  The other two GPUs run the null tasks (step 11 report): 1559129_2 (Gill fold 1, gn-1, from 23:20, done about 05:15)
+  and 1559129_3 (Gill fold 2, gn-0, from 04:22, when Gill fold 0 ended). Training may run 4 tasks at once from 22:00.
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).

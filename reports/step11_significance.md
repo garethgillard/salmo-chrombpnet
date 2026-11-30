@@ -72,6 +72,33 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   `chrombpnet_gill.tsv.gz`), in variant-scorer's list format at `<results>/null/v1/Gill/gill_layer.variants.tsv`. All
   of them are scored by all five folds, so the held-out fold's scores and the mean of five come from the same runs.
 
+## Progress
+
+- **Gill fold 0** (task 1, job 1559130, gn-0) ran 22:13 on 29 November to 04:22 on 30 November (6 h 9 min; peak
+  memory 45 GB). Its phases, from `null/v1/Gill/fold_0.log` and `gill_layer/fold_0.log`:
+
+  | Phase | Items | Time |
+  |---|---|---|
+  | Null variants: shuffle and predict | 1,000,000 | 4 h 16 min (22:13-02:29; 65 a second, as the pilot) |
+  | Peaks, for the active-allele quantiles | 212,432 | 24 min |
+  | Null scores (JSD, quantiles) | 1,000,000 | 11 min |
+  | The random public SNPs | 100,000 | 25 min |
+  | The gill layer's SNPs, with `-sh` and the null run's peak scores | 216,586 | 54 min |
+
+  - Files: `fold_0.variant_scores.shuffled.tsv` (1,000,000 rows, 382 MB), `fold_0.variant_scores.tsv` (100,000) and
+    `gill_layer/fold_0.variant_scores.tsv` (216,586: variant-scorer drops 6 of the list's 216,592, the same 6 the
+    published file lacks). The layer run took up the null (1,000,000 rows) and the peak scores (212,432) without
+    predicting them again.
+  - A first look, fold 0's model on all the SNPs (not yet each SNP's held-out fold): random public SNPs |logFC|
+    P < 0.01 2.75%, P < 0.05 9.31%, JSD 1.15% and 5.99%; the gill layer's |logFC| 2.57% and 8.24%, JSD 2.76% and
+    11.66%. As in the pilot, the random SNPs' |logFC| has more small p-values than a uniform 1% and 5%: the shuffled
+    null's effects are smaller than real SNPs' (the summary reports both sets' shares against it).
+- **Gill fold 1** (task 2, gn-1, from 23:20): the random SNPs done 04:22, the gill layer running; done about 05:15.
+  **Gill fold 2** (task 3, job 1559144) started 04:22 on gn-0, on fold 0's GPU.
+- **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 (task 4, from about 05:15) about
+  11:25, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
+  Gill's p-values are ready about 17:30-18:00 on 30 November.
+
 ## The steps after the nulls
 
 - `scripts/12_null_summary.sbatch <model> [<layer> <published score file>]` (CPU): variant-scorer's
