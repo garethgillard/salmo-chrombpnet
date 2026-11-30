@@ -967,7 +967,7 @@ Details and job logs: `reports/step0_setup.md`.
     and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14
     (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
     HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
-  - **Significance (2026-11-30 21:56; `reports/step11_significance.md`):** G asked for empirical p-values against a
+  - **Significance (2026-11-30 21:58; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
     1559124): 49 min; full run about 145 GPU-hours. G (22:00): "Two GPUs now, Gill first": null array 1559129 (25 tasks,
@@ -990,10 +990,11 @@ Details and job logs: `reports/step0_setup.md`.
     scorer/). Random public SNPs |logFC| P < 0.01 2.74% held out (1.54% mean of five), gill layer 2.34% (1.32%); JSD
     1.46% and 3.13%. Null limit 4 at 18:19 (LateSomitogenesis fold 2 ended); Liver fold 4 (task 10) started 18:20. Null
     limit 5 at 21:17 (LateSomitogenesis fold 3 ended); Brain fold 0 (task 11, job 1561629) started 21:18. Liver fold 1
-    done 21:54 (5 h 25 min, 49 GB); Brain fold 1 (task 12) started on its GPU. Publishing them waits for G's go-ahead
-    (G, 21:38: "Not yet": leave them in <results>/null/v1/Gill/ and don't re-ask at each event; G says when);
-    scorer/manifest.json, test_variants.tsv and chrombpnet_predict.py would change in place (the spec says nothing there
-    changes). When training's last tasks have all started, raise the null array's limit (`scontrol update JobId=1559129
+    done 21:54 (5 h 25 min, 49 GB); Brain fold 1 (task 12) started on its GPU. Liver fold 3 done 21:56 (5 h 18 min, 52
+    GB); Brain fold 2 (task 13) started on its GPU. Publishing them waits for G's go-ahead (G, 21:38: "Not yet": leave
+    them in <results>/null/v1/Gill/ and don't re-ask at each event; G says when); scorer/manifest.json,
+    test_variants.tsv and chrombpnet_predict.py would change in place (the spec says nothing there changes). When
+    training's last tasks have all started, raise the null array's limit (`scontrol update JobId=1559129
     ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other models' nulls end about Tuesday
     evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the gill results are checked and usable
     for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.
