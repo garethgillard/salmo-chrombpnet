@@ -829,6 +829,27 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other
 - **Dry run** (09:06): 16 files, 519 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/EarlySomitogenesis/`;
   nothing deleted. It goes up with the other DevMap releases (G, 21:09 on 29 November: "Wait for all DevMap").
 
+## MidSomitogenesis's release (built 2026-11-30 17:42)
+
+`<results>/release/v1/MidSomitogenesis/` (job 1547349, 7 s, after its TF-MoDISco): 495 MB, 16 files: the five fold
+models (bias-free, and with the bias model), the training peaks (123,990), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models.
+
+- **Quality:** counts r 0.588-0.634 in test peaks (bias model alone 0.134-0.169), profile JSD 0.592-0.599, Tn5
+  corrected in all five folds (at most 0.002). No sign of Ss4R leakage in any fold. Folds 1, 2 and 4 (0.588-0.600)
+  are below EarlySomitogenesis on the same test chromosomes (0.613-0.636): one for the card's warnings.
+- **TF-MoDISco** (fold 4, job 1543197, 1 h 23 min on cn-34): 44 motifs from 21,910 seqlets, 2% in a motif whose best
+  match is Tn5 (one pattern of 346 seqlets, a weak match, q 1). SP/KLF is the largest (6,086 seqlets), then CTCF
+  (4,668), NFY (2,992), a weak SOX-like pattern (1,272, q 0.8), NR2F/NR2C2 (600), ETS (417), AP-1 (360) and ZNF143
+  (282): much as EarlySomitogenesis's.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (DevMap, Roslin, R1-R3 embryo pools; 57,122,146 reads) and the five folds' quality.
+- **Card wording to fix at the end:** as for the other releases without a scorer, its licence line says "The models
+  and the scorer".
+- **Dry run** (17:50): 16 files, 519 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/MidSomitogenesis/`;
+  nothing deleted. It goes up with the other DevMap releases (G, 21:09 on 29 November: "Wait for all DevMap"): four of
+  the five are ready, LateSomitogenesis's release (1547350) follows its training.
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required

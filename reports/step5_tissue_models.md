@@ -434,7 +434,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
 | MidSomitogenesis 1 | -0.007 (-0.050 to 0.035; 1,419 peaks) | +0.014 (-0.005 to 0.033) | +0.055 (0.010 to 0.096) |
 | MidSomitogenesis 2 | -0.002 (-0.024 to 0.023; 4,682 peaks) | -0.012 (-0.030 to 0.009) | +0.036 (0.000 to 0.070) |
 | MidSomitogenesis 3 | -0.020 (-0.055 to 0.016; 1,980 peaks) | +0.014 (-0.003 to 0.030) | +0.008 (-0.026 to 0.042) |
-| MidSomitogenesis 4 | +0.016 (-0.005 to 0.038; 6,633 peaks) | +0.018 (-0.003 to 0.040) | +0.039 (0.001 to 0.072) |
+| MidSomitogenesis 4 | +0.016 (-0.005 to 0.037; 6,633 peaks) | +0.018 (-0.003 to 0.040) | +0.039 (0.001 to 0.072) |
 | LateSomitogenesis 0 | +0.003 (-0.078 to 0.071; 348 peaks) | +0.021 (0.004 to 0.039) | +0.026 (-0.006 to 0.058) |
 | LateSomitogenesis 1 | -0.004 (-0.041 to 0.033; 1,558 peaks) | +0.019 (0.001 to 0.037) | +0.043 (-0.000 to 0.082) |
 
@@ -956,7 +956,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
 - **MidSomitogenesis fold 4** (job 1543919, gn-0) trained from 07:31 to 13:16 on 30 November: it stopped after 22 epochs
   (best 17), at 16 min an epoch. Its QC, with contribution scores for TF-MoDISco, took 2 h 59 min (done 16:17). Counts
   r 0.600 in its test peaks (Spearman 0.554; bias model alone 0.169); profile JSD 0.599 (bias model 0.639); Tn5
-  corrected (0.001); 26,047 test peaks. No sign of leakage: LORe +0.016 (-0.005 to 0.038; 6,633 peaks), below no block
+  corrected (0.001); 26,047 test peaks. No sign of leakage: LORe +0.016 (-0.005 to 0.037; 6,633 peaks), below no block
   (+0.039 (0.001 to 0.072)); AORe +0.018 (-0.003 to 0.040).
   - All five MidSomitogenesis folds are done: counts r 0.588-0.634 (bias model alone 0.134-0.169), profile JSD
     0.592-0.599, Tn5 corrected in all, no leakage. Three folds (1, 2 and 4: 0.588-0.600) are below EarlySomitogenesis
@@ -987,7 +987,8 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   | LateSomitogenesis 3 | 62, 1543923, gn-0 | 14:39 | 5 (5) | 18 | can stop from about 17:40 at the earliest |
   | LateSomitogenesis 4 | 63, 1543178, gn-0 | 16:17 | 0 | - | can stop from about 20:00 at the earliest (11 epochs); with about 20 epochs, about 22:00, then 3 h of QC (to about 01:00), TF-MoDISco (1543198) and the release (1547350) |
 
-  MidSomitogenesis's TF-MoDISco (1543197, cn-34) runs from 16:19, then its release (1547349). The null tasks (step 11
+  MidSomitogenesis's TF-MoDISco (1543197, cn-34) ran 16:19-17:42 and its release (1547349) was built 17:42 (step 6
+  report). The null tasks (step 11
   report) have 1559129_7, _8 and _9 (Liver folds 1-3, from 16:29-16:38; Gill's five are done); their limit
   went up to 3 at 16:22 (training holds 3 GPUs now), and up again as each LateSomitogenesis fold ends.
 
