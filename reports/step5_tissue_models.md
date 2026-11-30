@@ -999,6 +999,12 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   MidSomitogenesis's TF-MoDISco (1543197, cn-34) ran 16:19-17:42 and its release (1547349) was built 17:42 (step 6
   report). The null tasks (step 11 report): 1559129_7 to _10 (Liver folds 1-4), four since 18:20; their limit goes up
   by one as each LateSomitogenesis fold ends, ours staying at six GPUs.
+
+  - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
+    35-40, Liver 50-54).
+  - The QC takes 25-45 min (Liver folds 3 and 2: 28 and 26 min; Brain folds 0 and 3: 45 min each). Fold 4's takes
+    about 3 hours, since it also computes contribution scores (Liver, Brain and Testis fold 4: 3 h 9 min, 3 h 23 min
+    and 3 h 10 min).
 - **Sharing the GPUs (18:10; corrected 20:35).** Another user's job had waited since 15:13, while our 6 training tasks
   were spread over all four GPU nodes.
   - gn-2 held only Brain fold 1, so at 18:10 all 101 of our queued GPU jobs (training tasks 9-63 and the scoring
