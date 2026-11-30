@@ -120,6 +120,8 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **Three null tasks from 16:38.** Liver fold 2 (task 8, job 1559925) started 16:37 on gn-0, on Gill fold 4's GPU, and
   Liver fold 3 (task 9, job 1559930) 16:38 on gn-1, on the GPU another user's job freed: three null tasks and three
   training tasks.
+- **18:19: limit 4.** LateSomitogenesis fold 2 ended at 18:18, so training holds 2 GPUs; the limit went up to 4, and
+  Liver fold 4 (task 10, job 1560508) started 18:20 on gn-1: all five Liver nulls running or done.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
