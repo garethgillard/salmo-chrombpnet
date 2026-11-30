@@ -946,8 +946,8 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   | LateSomitogenesis 0 | 59, 1543920, gn-0 | 07:45 | 9 (8) | 17 | can stop from about 11:25 at the earliest |
   | LateSomitogenesis 1 | 60, 1543921, gn-1 | 07:53 | 9 (9) | 17 | can stop from about 11:50 at the earliest |
 
-  The other two GPUs run the null tasks (step 11 report): 1559129_4 (Gill fold 3, gn-1, from 05:13) and 1559129_5
-  (Gill fold 4, gn-0, from 10:29). Training may run 4 tasks at once from 22:00.
+  The other two GPUs run the null tasks (step 11 report): 1559129_5 (Gill fold 4, gn-0, from 10:29) and 1559129_6
+  (Liver fold 0, gn-1, from 11:06, when Gill fold 3 ended). Training may run 4 tasks at once from 22:00.
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).

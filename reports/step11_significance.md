@@ -98,8 +98,14 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   0 (1,000,000; 100,000; 216,586).
 - **Gill fold 2** (task 3, job 1559144, gn-0) ran 04:22 to 10:29 (6 h 7 min; peak memory 52 GB): the null 4 h 13
   min, the peaks 24 min, the null scores 11 min, the random SNPs 25 min, the gill layer 53 min. The same row counts.
-- **Gill fold 3** (task 4, job 1559147) started 05:13 on gn-1; **Gill fold 4** (task 5, job 1559206) 10:29 on gn-0,
-  on fold 2's GPU.
+- **Gill fold 3** (task 4, job 1559147, gn-1) ran 05:13 to 11:06 (5 h 52 min; peak memory 38 GB): the null 4 h 3
+  min, the peaks 23 min, the null scores 11 min, the random SNPs 23 min, the gill layer 51 min. The same row counts.
+- **Gill fold 4** (task 5, job 1559206) started 10:29 on gn-0, on fold 2's GPU, done about 16:35. **Liver fold 0**
+  (task 6, job 1559238) started 11:06 on gn-1, on Gill fold 3's: the other models' nulls have begun.
+- **The rest:** the 20 nulls of Liver, Brain, Testis and Ovary (about 5.6 h each, 112 GPU-hours) run two at a time
+  until training's last tasks have started (LateSomitogenesis folds 2-4, about 13:00-14:00); after that, each GPU
+  training frees goes to the null array (its limit raised step by step, ours staying at six GPUs), from about 19:00.
+  They end about Tuesday 1 December, late afternoon to evening.
 - **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 about 11:15, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
   Gill's p-values are ready about 17:30-18:00 on 30 November.
 

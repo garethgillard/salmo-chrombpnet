@@ -952,7 +952,7 @@ Details and job logs: `reports/step0_setup.md`.
     (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase
     at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details:
     `reports/step5_tissue_models.md`.
-  - **Significance (2026-11-30 10:35; `reports/step11_significance.md`):** G asked for empirical p-values against a
+  - **Significance (2026-11-30 11:10; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
     1559124): 49 min; full run about 145 GPU-hours. G (22:00): "Two GPUs now, Gill first": null array 1559129 (25 tasks,
@@ -962,9 +962,11 @@ Details and job logs: `reports/step0_setup.md`.
     p-values, chrombpnet_predict.py 1.1.0; self-tests) run when its five nulls are done. Gill fold 0 done 04:22 (6 h 9
     min, 45 GB; the null, the random SNPs and the layer's 216,586 SNPs, the published file's set); fold 2 (task 3)
     started on its GPU; fold 1 done 05:13 (5 h 53 min) and fold 3 (task 4) started on its GPU; fold 2 done 10:29 (6 h 7
-    min, 52 GB) and fold 4 (task 5, the last of Gill's) started on its GPU; Gill's p-values ready about 17:30-18:00 on
-    30 November. Tell G when the gill results are checked and usable for salmo-snp (G, 22:25); publishing them on
-    salmobase needs G's go-ahead.
+    min, 52 GB) and fold 4 (task 5, the last of Gill's) started on its GPU; fold 3 done 11:06 (5 h 52 min) and Liver
+    fold 0 (task 6) started on its GPU. When training's last tasks have all started, raise the null array's limit
+    (`scontrol update JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other
+    models' nulls end about Tuesday evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the
+    gill results are checked and usable for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
