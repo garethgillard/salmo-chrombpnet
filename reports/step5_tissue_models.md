@@ -895,7 +895,7 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   |---|---|---|---|---|---|
   | EarlySomitogenesis 3 | 52, 1543913, gn-1 | 20:20 | 22 (17) | 16 | stopped 02:10; QC done about 02:30 |
   | EarlySomitogenesis 4 | 53, 1543914, gn-0 | 21:48 | 16 (14) | 16 | can stop from about 02:55 at the earliest, then 3 h of QC |
-  | MidSomitogenesis 0 | 54, 1543915, gn-1 | 01:04 | 4 (4) | 17 | can stop from about 06:00 at the earliest (21 epochs, as the DevMap folds so far) |
+  | MidSomitogenesis 0 | 54, 1543915, gn-1 | 01:04 | 4 (4) | 17 | can stop from about 03:40 at the earliest; about 06:00 if it runs 21 epochs, as most DevMap folds have |
   | MidSomitogenesis 1 | 55, 1543916, gn-0 | 02:14 | 0 | | |
 
   The other two GPUs run the null tasks: 1559129_1 (Gill fold 0, gn-0, from 22:13, done about 03:30) and 1559129_2
