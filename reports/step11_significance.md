@@ -134,7 +134,7 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   Brain fold 2 (task 13, job 1561732) started 21:56 on its GPU. Liver folds 2 and 4 are left (tasks 8 and 10, about
   22:00 and 23:45). Liver's summary (job 1561733: `scripts/submit.sh --nice=1000 --time=0:30:00
   --dependency=afterok:1559129_8:1559129_10 scripts/12_null_summary.sbatch Liver`; no layer) and scorer files (job
-  1561734: the same with `--time=2:00:00 ... scripts/13_null_scorer.sbatch Liver`) were queued at 22:02 behind them.
+  1561734: the same with `--time=2:00:00 ... scripts/13_null_scorer.sbatch Liver`) were queued at 22:00 behind them.
 
 ## Gill's p-values (done 16:53 on 30 November)
 

@@ -967,7 +967,7 @@ Details and job logs: `reports/step0_setup.md`.
     and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14
     (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over
     HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
-  - **Significance (2026-11-30 22:02; `reports/step11_significance.md`):** G asked for empirical p-values against a
+  - **Significance (2026-11-30 22:00; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
     1559124): 49 min; full run about 145 GPU-hours. G (22:00): "Two GPUs now, Gill first": null array 1559129 (25 tasks,
