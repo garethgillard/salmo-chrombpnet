@@ -100,22 +100,100 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   min, the peaks 24 min, the null scores 11 min, the random SNPs 25 min, the gill layer 53 min. The same row counts.
 - **Gill fold 3** (task 4, job 1559147, gn-1) ran 05:13 to 11:06 (5 h 52 min; peak memory 38 GB): the null 4 h 3
   min, the peaks 23 min, the null scores 11 min, the random SNPs 23 min, the gill layer 51 min. The same row counts.
-- **Gill fold 4** (task 5, job 1559206) started 10:29 on gn-0, on fold 2's GPU, done about 16:35. **Liver fold 0**
-  (task 6, job 1559238) started 11:06 on gn-1, on Gill fold 3's: the other models' nulls have begun.
+- **Gill fold 4** (task 5, job 1559206, gn-0) ran 10:29 to 16:37 (6 h 8 min; peak memory 42 GB): the null 4 h 14
+  min, the peaks 24 min, the null scores 10 min, the random SNPs 24 min, the gill layer 53 min. The same row counts:
+  all five Gill nulls are done. **Liver fold 0** (task 6, job 1559238) started 11:06 on gn-1, on Gill fold 3's GPU:
+  the other models' nulls have begun.
 - **The rest:** the 20 nulls of Liver, Brain, Testis and Ovary (about 5.6 h each, 112 GPU-hours) run two at a time
   until training's last tasks have started (LateSomitogenesis folds 2-4, about 13:00-14:00); after that, each GPU
   training frees goes to the null array (its limit raised step by step, ours staying at six GPUs), from about 19:00.
   They end about Tuesday 1 December, late afternoon to evening.
 - **16:22: limit 3.** Training's last task (LateSomitogenesis fold 4) started at 16:17, so training holds 3 GPUs; the
-  null array's limit went up from 2 to 3 (`scontrol update JobId=1559129 ArrayTaskThrottle=3`), ours staying at six.
-  The third waits for a free GPU (gn-0 and gn-1 are full: ours and another user's job; gn-2 and gn-3 have no free
-  CPUs). It goes to 4, 5 and 6 as LateSomitogenesis folds 2, 3 and 4 end (about 17:30 and 18:00; fold 4 about 01:00, after its 3 h of QC, later if it trains longer).
+  null array's limit went up from 2 to 3 (`scontrol update JobId=1559129 ArrayTaskThrottle=3`), ours staying at six. The
+  third waits for a free GPU (gn-0 and gn-1 are full: ours and another user's job; gn-2 and gn-3 have no free CPUs). It
+  goes to 4, 5 and 6 as LateSomitogenesis folds 2, 3 and 4 end (about 17:30 and 18:00; fold 4 about 01:00, after its 3 h
+  of QC, later if it trains longer).
 - **Liver fold 0** (task 6, job 1559238, gn-1) ran 11:05 to 16:29 (5 h 24 min; peak memory 38 GB): the null 4 h 3
   min, the peaks 42 min (392,221, almost twice Gill's), the null scores 15 min, the random SNPs 24 min; no layer.
   1,000,000 null rows, 100,000 random SNPs. Liver fold 1 (task 7, job 1559889) started 16:29 on its GPU, so two null
   tasks still run; the third (task 8) waits for a free GPU.
-- **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 about 11:15, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
-  Gill's p-values are ready about 17:30-18:00 on 30 November.
+- **Three null tasks from 16:38.** Liver fold 2 (task 8, job 1559925) started 16:37 on gn-0, on Gill fold 4's GPU, and
+  Liver fold 3 (task 9, job 1559930) 16:38 on gn-1, on the GPU another user's job freed: three null tasks and three
+  training tasks.
+
+## Gill's p-values (done 16:53 on 30 November)
+
+All five Gill nulls ran in the null array (job 1559129, tasks 1-5: jobs 1559130, 1559140, 1559144, 1559147, 1559206;
+22:13 on 29 November to 16:37 on 30 November, 5 h 52 min to 6 h 9 min each), each with
+`variant_scoring.per_chrom.py -l <results>/null/random_public.variants.tsv -sc chrombpnet -g <Ssal_v3.1 chr1-29> -s
+<chrom sizes> -m release/v1/Gill/folds/fold_<k>/chrombpnet_nobias.h5 -p release/v1/Gill/training_peaks.narrowPeak.gz
+-o null/v1/Gill/fold_<k> --no_hdf5 --total_shuf 1000000 --random_seed 1234 --merge`, then the gill layer's 216,592
+SNPs with the same command, `-l gill_layer.variants.tsv -sh null/v1/Gill/fold_<k>.variant_scores.shuffled.tsv` and
+no `--total_shuf`. Then (submitted with `scripts/submit.sh --nice=1000 --time=...`):
+
+- **The summary, job 1559968** (`scripts/12_null_summary.sbatch Gill gill_layer <published chrombpnet_gill.tsv.gz>`,
+  47 s). The first run, job 1559138 (52 s), gave the same numbers, but it wrote the score file back through pandas,
+  which turned one row's `0` into `0.0`; `null_summary.py` now appends the two columns to each published line as it
+  is (commit 5ababa6), and the rerun's first seven columns are the published file byte for byte.
+- **The scorer files, job 1559969** (`scripts/13_null_scorer.sbatch Gill`, 6 min): both self-tests PASS (onnxruntime
+  and Keras; p-values within 1e-5 to 1.4e-4 of variant-scorer's, all inside the null's range for a score change of
+  1e-4). The first run, job 1559139, failed its own check of `null.npz` against variant-scorer: up to 12 null
+  variants apart for logFC, 6 for |logFC| and 3 for JSD, where it allowed 1-2. The cause is ties: variant-scorer
+  computes logFC in float32 from float32 counts, so near 0 its values lie on a grid about 1e-7 apart, and fold 0's
+  1,000,000 null variants (1,000,000 distinct seeds) have only 580,477 distinct logFC values. variant-scorer compares
+  the SNP's float32 score with the null's text values read back as float64, which fall either side of a tie;
+  `null.npz` keeps float32, so ties count as at least as extreme (the rule as written). Replaying variant-scorer's
+  comparison reproduces its p-values exactly (fold 0: 0 null variants apart for logFC and |logFC|). The check now
+  allows, for each SNP, the number of null scores tied with its score (plus one; twice that for both tails): every
+  difference is within it (at most 6 ties at a test score). In p-values the differences are at most 1.2e-5.
+
+Files, in `<results>/null/v1/Gill/`:
+
+- `gill_layer/chrombpnet_gill.tsv.gz` (sha256 b9f6fd22...; 216,586 rows): the published file (sha256 88007cf6...)
+  with `pvalue` (variant-scorer's abs_logfc.pval) and `jsd_pvalue` (jsd.pval), from the fold that held each SNP's
+  chromosome out, as its score is. The score equals variant-scorer's held-out |logFC| within 1e-5 (the two runs' GPU
+  arithmetic and the published 6 digits); the effect's sign agrees but for 8 rows, all with |logFC| at most 3e-6.
+- `scorer/`: `null.npz` (20 MB: 15 sorted float32 arrays of 1,000,000), `manifest.json` with its `null` block,
+  `test_variants.tsv` with logfc_pval, abs_logfc_pval and jsd_pval for the 200 test SNPs, and
+  `chrombpnet_predict.py` 1.1.0 (the repository's). No private paths in them.
+- `summary.md`, `summary.json`, `heldout.variant_scores.tsv.gz` and `all.mean.variant_scores.tsv` (random SNPs; the
+  same under `gill_layer/`).
+
+The shares (held-out fold: each SNP scored by the model that did not train on its chromosome; mean of five: the
+geometric mean of the five folds' p-values):
+
+| SNPs | Score | By | n | P < 0.01 | P < 0.05 | Smallest p |
+|---|---|---|---|---|---|---|
+| random public SNPs | \|logFC\| | held-out fold | 100,000 | 2.74% | 9.13% | 1e-06 |
+| random public SNPs | \|logFC\| | mean of five | 100,000 | 1.54% | 5.99% | 1.4e-06 |
+| random public SNPs | JSD | held-out fold | 100,000 | 1.46% | 6.81% | 1.8e-05 |
+| random public SNPs | JSD | mean of five | 100,000 | 0.67% | 3.88% | 3e-05 |
+| random public SNPs | logFC, both tails | held-out fold | 100,000 | 2.77% | 9.25% | 2e-06 |
+| random public SNPs | logFC, both tails | mean of five | 100,000 | 1.56% | 6.13% | 2.8e-06 |
+| gill layer SNPs | \|logFC\| | held-out fold | 216,586 | 2.34% | 7.88% | 1e-06 |
+| gill layer SNPs | \|logFC\| | mean of five | 216,586 | 1.32% | 5.15% | 3e-06 |
+| gill layer SNPs | JSD | held-out fold | 216,586 | 3.13% | 12.43% | 1e-06 |
+| gill layer SNPs | JSD | mean of five | 216,586 | 1.75% | 8.94% | 1.5e-06 |
+| gill layer SNPs | logFC, both tails | held-out fold | 216,586 | 2.36% | 7.93% | 2e-06 |
+| gill layer SNPs | logFC, both tails | mean of five | 216,586 | 1.31% | 5.14% | 4.3e-06 |
+
+| Quantile | Null \|logFC\| | Random SNPs \|logFC\| | Null JSD | Random SNPs JSD |
+|---|---|---|---|---|
+| 0.5 | 0.0147 | 0.0176 | 0.0089 | 0.0091 |
+| 0.9 | 0.0472 | 0.0607 | 0.0136 | 0.0145 |
+| 0.99 | 0.1147 | 0.1879 | 0.0234 | 0.0254 |
+| 0.999 | 0.2371 | 0.4922 | 0.0434 | 0.0446 |
+
+- The random public SNPs have more small |logFC| p-values than a uniform 1% and 5% (2.74% and 9.13% held out): the
+  shuffled null's effects are smaller than real SNPs' (99th percentile 0.115 against 0.188). So against this null,
+  P < 0.01 picks out about 2.7% of random public SNPs, not 1%. Their JSD is close to the null's (1.46%).
+- The gill layer's SNPs have slightly fewer small |logFC| p-values than the random SNPs (2.34% against 2.74%) and
+  twice as many small JSD p-values (3.13% against 1.46%).
+- The mean of five is the more conservative (each SNP's five p-values, four from models that trained on its
+  chromosome).
+- The random SNPs' held-out |logFC| equals the release's `background.npz` (the same SNPs, the benchmark's scoring)
+  within 2.3e-6 when both are sorted.
+- No threshold is set here: salmo-snp's p-value cut-off is G's (DECISIONS #81).
 
 ## The steps after the nulls
 
