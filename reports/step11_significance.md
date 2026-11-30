@@ -139,6 +139,11 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   min, the peaks 44 min, the null scores 15 min, the random SNPs 25 min. 1,000,000 null rows, 100,000 random SNPs.
   Brain fold 3 (task 14, job 1561741) started 22:15 on its GPU. Liver fold 4 (task 10) is the last of Liver's, about
   23:45; then Liver's summary and scorer files.
+- **Liver fold 4** (task 10, job 1560508, gn-1) ran 18:20 to 23:36 (5 h 17 min; peak memory 45 GB): the null 3 h 57
+  min, the peaks 41 min, the null scores 15 min, the random SNPs 23 min. All five Liver nulls done; its summary and
+  scorer files ran at once (next section). Brain fold 4 (task 15, job 1561757) started 23:37 on its GPU: all five
+  Brain nulls running. Brain's summary (job 1561758) and scorer files (1561759) were queued at 23:44, as Liver's,
+  with `--dependency=afterok:1559129_11:1559129_12:1559129_13:1559129_14:1559129_15`.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
@@ -215,6 +220,49 @@ geometric mean of the five folds' p-values):
 - **Publishing: G (21:38 on 30 November): "Not yet".** The files stay in `<results>/null/v1/Gill/`; nothing is
   staged into the release or uploaded until G says so. Not asked again at each event.
 - No threshold is set here: salmo-snp's p-value cut-off is G's (DECISIONS #81).
+
+## Liver's p-values (done 23:41 on 30 November)
+
+All five Liver nulls ran in the null array (tasks 6-10: jobs 1559238, 1559889, 1559925, 1559930, 1560508; 11:05 to
+23:36 on 30 November, 5 h 17 min to 5 h 38 min each), with the same commands as Gill's (`-m
+release/v1/Liver/folds/fold_<k>/chrombpnet_nobias.h5 -p release/v1/Liver/training_peaks.narrowPeak.gz`), and no score
+layer (salmo-snp has none for Liver). Then, queued at 22:00 with `--dependency=afterok:1559129_8:1559129_10`:
+
+- **The summary, job 1561733** (`scripts/submit.sh --nice=1000 --time=0:30:00 ... scripts/12_null_summary.sbatch
+  Liver`, 21 s).
+- **The scorer files, job 1561734** (`scripts/submit.sh --nice=1000 --time=2:00:00 ... scripts/13_null_scorer.sbatch
+  Liver`, 4 min 41 s): both self-tests PASS (onnxruntime and Keras; scores within 1.1e-5 of variant-scorer's; p-values
+  within 1.1e-4 (onnxruntime) and 3.1e-5 (Keras), all inside the null's range for a score change of 1e-4). `null.npz`
+  against variant-scorer: at most 12, 6 and 1 null variants apart (logFC, |logFC|, JSD), every one within its float32
+  ties (at most 6 at a test score).
+
+Files, in `<results>/null/v1/Liver/`: `scorer/` (`null.npz`, 22 MB, sha256 07fa4e60...; `manifest.json` with its
+`null` block, provenance commit b79d92e, job 1561734; `test_variants.tsv` with the three p-values of the 200 test SNPs;
+`chrombpnet_predict.py`, the repository's 1.1.0; no private paths), `summary.md`, `summary.json`,
+`heldout.variant_scores.tsv.gz` and `all.mean.variant_scores.tsv`.
+
+| SNPs | Score | By | n | P < 0.01 | P < 0.05 | Smallest p |
+|---|---|---|---|---|---|---|
+| random public SNPs | \|logFC\| | held-out fold | 100,000 | 1.27% | 5.07% | 1e-06 |
+| random public SNPs | \|logFC\| | mean of five | 100,000 | 0.64% | 3.01% | 3.9e-06 |
+| random public SNPs | JSD | held-out fold | 100,000 | 0.75% | 4.02% | 9e-06 |
+| random public SNPs | JSD | mean of five | 100,000 | 0.51% | 2.74% | 6.8e-06 |
+| random public SNPs | logFC, both tails | held-out fold | 100,000 | 1.28% | 5.11% | 2e-06 |
+| random public SNPs | logFC, both tails | mean of five | 100,000 | 0.64% | 3.02% | 6.1e-06 |
+
+| Quantile | Null \|logFC\| | Random SNPs \|logFC\| | Null JSD | Random SNPs JSD |
+|---|---|---|---|---|
+| 0.5 | 0.0189 | 0.0175 | 0.0098 | 0.0092 |
+| 0.9 | 0.0768 | 0.0750 | 0.0227 | 0.0209 |
+| 0.99 | 0.2402 | 0.2721 | 0.0600 | 0.0541 |
+| 0.999 | 0.5674 | 0.7521 | 0.1288 | 0.1189 |
+
+- Liver's null is close to real SNPs: 1.27% of the random public SNPs have |logFC| P < 0.01 held out and 5.07% P <
+  0.05, near the nominal 1% and 5% (Gill: 2.74% and 9.13%). Its null's 99th percentile |logFC| is 0.240 against the
+  random SNPs' 0.272 (Gill: 0.115 against 0.188).
+- For JSD the null is slightly above the random SNPs at every quantile, so fewer than nominal reach P < 0.01 (0.75%).
+- The random SNPs' held-out |logFC| equals the release's `background.npz` within 3.7e-6 when both are sorted.
+- Publishing waits for G, as Gill's does.
 
 ## The steps after the nulls
 
