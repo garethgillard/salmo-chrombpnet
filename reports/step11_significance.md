@@ -93,10 +93,12 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
     P < 0.01 2.75%, P < 0.05 9.31%, JSD 1.15% and 5.99%; the gill layer's |logFC| 2.57% and 8.24%, JSD 2.76% and
     11.66%. As in the pilot, the random SNPs' |logFC| has more small p-values than a uniform 1% and 5%: the shuffled
     null's effects are smaller than real SNPs' (the summary reports both sets' shares against it).
-- **Gill fold 1** (task 2, gn-1, from 23:20): the random SNPs done 04:22, the gill layer running; done about 05:15.
-  **Gill fold 2** (task 3, job 1559144) started 04:22 on gn-0, on fold 0's GPU.
-- **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 (task 4, from about 05:15) about
-  11:25, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
+- **Gill fold 1** (task 2, job 1559140, gn-1) ran 23:20 to 05:13 (5 h 53 min; peak memory 44 GB): the null 4 h 4 min,
+  the peaks 23 min, the null scores 11 min, the random SNPs 24 min, the gill layer 51 min. The same row counts as fold
+  0 (1,000,000; 100,000; 216,586).
+- **Gill fold 2** (task 3, job 1559144) started 04:22 on gn-0, on fold 0's GPU; **Gill fold 3** (task 4, job 1559147)
+  05:13 on gn-1, on fold 1's.
+- **When Gill's are done** (each task about 6 h 10 min): fold 2 about 10:30, fold 3 about 11:15, fold 4 (task 5, from about 10:30) about 16:40; then the summary (1559138) and the scorer files (1559139), so
   Gill's p-values are ready about 17:30-18:00 on 30 November.
 
 ## The steps after the nulls
