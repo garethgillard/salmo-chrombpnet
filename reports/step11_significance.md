@@ -146,8 +146,8 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   with `--dependency=afterok:1559129_11:1559129_12:1559129_13:1559129_14:1559129_15`.
 - **01:15 on 1 December: limit 6.** LateSomitogenesis fold 4, training's last task, ended at 01:10, so the null
   array has all six of our GPUs; the limit went up to 6, and Testis fold 0 (task 16, job 1561760) started 01:15 on
-  gn-0. Left after the five Brain nulls: Testis (tasks 16-20) and Ovary (21-25), at six at a time; at about 5.5 h
-  each, they end about 13:00-14:00 on 1 December if the GPUs stay ours.
+  gn-0. Left after the five Brain nulls (ending about 02:45-05:00): Testis folds 1-4 and Ovary folds 0-4, nine
+  tasks, six at a time; at about 5.5 h each, the last end about 14:00-16:00 on 1 December if the GPUs stay ours.
 
 ## Gill's p-values (done 16:53 on 30 November)
 

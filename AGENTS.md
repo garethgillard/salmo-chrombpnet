@@ -1002,7 +1002,7 @@ Details and job logs: `reports/step0_setup.md`.
     mean of five), P < 0.05 5.07%; JSD 0.75%; Liver's null is near nominal, unlike Gill's (2.74%). Publishing waits for
     G, as Gill's. Brain's summary (1561758) and scorer files (1561759) queued behind Brain's nulls (tasks 11-15).
     Training ended 01:10, so the null limit went to 6 at 01:15 (all six of our GPUs); Testis fold 0 (task 16) started
-    01:15. Testis and Ovary end about 13:00-14:00 on 1 December. Publishing them waits for G's go-ahead (G, 21:38: "Not
+    01:15. Testis and Ovary end about 14:00-16:00 on 1 December. Publishing them waits for G's go-ahead (G, 21:38: "Not
     yet": leave them in <results>/null/v1/Gill/ and don't re-ask at each event; G says when); scorer/manifest.json,
     test_variants.tsv and chrombpnet_predict.py would change in place (the spec says nothing there changes). When
     training's last tasks have all started, raise the null array's limit (`scontrol update JobId=1559129
