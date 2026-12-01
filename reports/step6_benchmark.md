@@ -962,6 +962,12 @@ BodyMap and gill models. Now they get the same steps:
     counts r 0.667.
   - Scorer files (1566837, 5 min): both backends PASS (largest difference 6.7e-6).
   - Release (1566838): `benchmark/` and `scorer/`; checksums OK; no private paths.
+- **HeadKidney_invivo_vibrio** done 22:42:
+  - Tests (1566841, 1 min): fold agreement r 0.717 (0.695-0.742; held-out fold against the other four, r 0.804);
+    counts r 0.667.
+  - Scorer files (1566842, 6 min): both backends PASS (largest difference 1.5e-5).
+  - Release (1566843): `benchmark/` and `scorer/`; checksums OK; no private paths. All three head kidney models
+    are done; scoring stood at 38 of 80 tasks.
 
 ## Licence and serving (G, 2026-11-24)
 
