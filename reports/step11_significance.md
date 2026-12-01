@@ -189,6 +189,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   below). No task was left to take its GPU: five run now (Ovary folds 0-4). Ovary's summary (job 1561840) and scorer
   files (1561841) were queued at 09:03 with
   `--dependency=afterok:1559129_21:1559129_22:1559129_23:1559129_24:1559129_25`.
+- **Ovary fold 0** (task 21, job 1561803, gn-1) ran 04:39 to 10:02 (5 h 23 min; peak memory 39 GB): the null 3 h 56
+  min, the peaks 47 min (441,527; one dropped in scoring), the null scores 16 min, the random SNPs 23 min. 1,000,000
+  null rows, 100,000 random SNPs. Four tasks left (Ovary folds 1-4, on four GPUs), ending about 11:40, 12:55, 13:20
+  and 13:35; then Ovary's summary and scorer files.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
