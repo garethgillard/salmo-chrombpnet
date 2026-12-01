@@ -11,7 +11,9 @@
 #      and the same SNPs as a VCF (plus one multi-allelic row): the shared rows must give the same scores;
 #   3. salmo-snp's own reader of per-variant scores (snpdata build.read_variant_scores, config.yaml
 #      tools.salmosnp_src, with duckdb) on the salmo-snp file;
-#   4. speed: 1,000 random public SNPs of the benchmark background on 16 cores, and 100 on 1 core.
+#   4. speed: 1,000 random public SNPs of the benchmark background on 16 cores, and 100 on 1 core;
+#   5. --folds all on the example SNPs: every scored row has the mean of five, with percentiles when the release has
+#      scorer/background_mean.npz and p-values when it has scorer/null.npz (2026-12-01).
 # Uses the model's release folder, or its scorer files staged as one (before the release is rebuilt).
 # Output: <results>/<scorer.dir>/tests/<model>/; a summary at the end of the job log.
 # Submit: scripts/submit.sh scripts/predict_test.sbatch <model>
@@ -84,6 +86,22 @@ t1=$(date +%s)
 predict --variants "$out/background_100.tsv" --out "$out/speed_1core" --threads 1 --top 0 --no-plots
 t2=$(date +%s)
 summary+=("4 speed: 1,000 SNPs on $threads cores in $((t1 - t0)) s; 100 SNPs on 1 core in $((t2 - t1)) s (with model loading)")
+
+echo "== 5. --folds all: the mean of five, its percentiles and p-values"
+predict --variants "$REPO/tests/example_snps.tsv" --out "$out/folds_all" --threads "$threads" --folds all --top 0 \
+  --no-plots
+python3 - "$out/folds_all/scores.tsv" "$rel/scorer/manifest.json" <<'EOF' && summary+=("5 --folds all: OK") || summary+=("5 --folds all: FAIL")
+import csv, json, sys
+m = json.load(open(sys.argv[2]))
+rows = [r for r in csv.DictReader(open(sys.argv[1]), delimiter="\t") if r["scored"] == "true"]
+need = ["logfc", "abs_logfc", "jsd"] + (["abs_logfc_percentile", "jsd_percentile"] if "background_mean" in m else []) \
+    + (["logfc_pval", "abs_logfc_pval", "jsd_pval"] if "null" in m else [])
+bad = [r["id"] for r in rows if r["fold"] != "all" or any(r[c] == "" for c in need)]
+print(f"{len(rows)} scored rows with --folds all; columns required: {', '.join(need)}; rows lacking one: {bad}")
+for r in rows[:3]:
+    print(f"  {r['id']:<28} logfc={r['logfc']:<11} pct={r['abs_logfc_percentile']:<8} p={r.get('abs_logfc_pval', '')}")
+sys.exit(1 if bad or not rows else 0)
+EOF
 
 echo "== summary ($model, $(date '+%F %T'))"
 printf '%s\n' "${summary[@]}" | tee "$out/summary.txt"

@@ -9,5 +9,10 @@ too shallow for the allelic-imbalance test, and there is no gill caQTL set. Trea
   at 5), too few to judge. Over all tested fish-sites the predicted logFC follows the observed allele ratio only weakly
   (r 0.07).
 - **Fold agreement:** the five folds' logFC correlate at 0.65-0.73 (mean 0.67; Liver 0.75, Brain 0.77).
+- **P-values** (`scorer/null.npz`): against each fold's null of 1,000,000 dinucleotide-shuffled variants, as
+  Marderstein, Kundu et al. 2025 made them with variant-scorer. Of 100,000 random public SNPs, 2.7% reach P < 0.01
+  scored by the fold that held their chromosome out, and 1.5% by the mean of the five folds (the geometric mean of their
+  p-values, the more conservative). Real SNPs have larger predicted effects than shuffled sequence, most of all for this
+  model. A p-value ranks a SNP against shuffled sequence; it is not a false-positive rate among real SNPs.
 - No other warnings: Tn5 bias corrected in all five folds (3% of TF-MoDISco's seqlets Tn5-like, as for most models), no
   sign of leakage between the duplicated (Ss4R) chromosome copies.

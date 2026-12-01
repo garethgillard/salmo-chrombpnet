@@ -11,4 +11,9 @@ reads of all 12 fish, from about 53% for small effects to 80% for the largest.
   training (+0.021 and +0.029 in counts r; peaks with no duplicated copy -0.003 and -0.008). This could be slight
   leakage between the near-identical copies. At most it makes those folds' held-out accuracy about 0.03 optimistic in
   LORe regions; it does not change the variant scores.
+- **P-values** (`scorer/null.npz`): against each fold's null of 1,000,000 dinucleotide-shuffled variants, as
+  Marderstein, Kundu et al. 2025 made them with variant-scorer. Of 100,000 random public SNPs, 1.4% reach P < 0.01
+  scored by the fold that held their chromosome out, and 0.7% by the mean of the five folds (the geometric mean of their
+  p-values, the more conservative). A p-value ranks a SNP against shuffled sequence; it is not a false-positive rate
+  among real SNPs.
 - Tn5 corrected (4% Tn5-like seqlets); NEUROD1, ASCL1 and RFX, neural regulators, are among its motifs.

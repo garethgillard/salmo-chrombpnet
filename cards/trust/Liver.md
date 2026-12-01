@@ -8,5 +8,10 @@ reads of 12 genotyped fish, strongly so for large effects.
 - **Tissue-specific:** on the same liver fish-sites the Gill model is right at only 57.5%. Use the model of the tissue
   you care about.
 - **Fold agreement:** 0.73-0.77.
+- **P-values** (`scorer/null.npz`): against each fold's null of 1,000,000 dinucleotide-shuffled variants, as
+  Marderstein, Kundu et al. 2025 made them with variant-scorer. Of 100,000 random public SNPs, 1.3% reach P < 0.01
+  scored by the fold that held their chromosome out, and 0.6% by the mean of the five folds (the geometric mean of their
+  p-values, the more conservative). A p-value ranks a SNP against shuffled sequence; it is not a false-positive rate
+  among real SNPs.
 - No other warnings: Tn5 corrected (3% Tn5-like seqlets), no sign of Ss4R leakage; HNF4 and FOXA, the hepatocyte
   regulators, are among its motifs.

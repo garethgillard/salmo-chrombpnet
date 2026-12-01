@@ -13,4 +13,9 @@ effects.
   observed allele ratio.
 - **caQTL (208 gonad caQTL leads):** |logFC| AUC 0.54 (0.50-0.58).
 - **Fold agreement:** 0.69-0.74.
+- **P-values** (`scorer/null.npz`): against each fold's null of 1,000,000 dinucleotide-shuffled variants, as
+  Marderstein, Kundu et al. 2025 made them with variant-scorer. Of 100,000 random public SNPs, 1.9% reach P < 0.01
+  scored by the fold that held their chromosome out, and 1.0% by the mean of the five folds (the geometric mean of their
+  p-values, the more conservative). A p-value ranks a SNP against shuffled sequence; it is not a false-positive rate
+  among real SNPs.
 - No sign of Ss4R leakage; NR5A2 and GATA4, gonad regulators, are among its motifs.

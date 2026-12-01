@@ -55,6 +55,9 @@ qc = pd.DataFrame(qc)
 qc.to_csv(os.path.join(rel, "qc.tsv"), sep="\t", index=False, float_format="%.4g")
 n_peaks = sum(1 for _ in open(os.path.join(res, "peaks", f"{model}.narrowPeak")))
 has_scorer = os.path.isfile(os.path.join(rel, "scorer", "manifest.json"))
+scorer_manifest = json.load(open(os.path.join(rel, "scorer", "manifest.json"))) if has_scorer else {}
+has_null = "null" in scorer_manifest  # scorer/null.npz: p-values (step 11; published with G's go-ahead)
+has_bg_mean = "background_mean" in scorer_manifest
 trust_file = os.path.join(repo, "cards", "trust", f"{model}.md")
 if not os.path.isfile(trust_file):
     sys.exit(f"no {trust_file}: write the model's trust section first (reports/step12_card_trust.md)")
@@ -64,6 +67,8 @@ if not short.startswith("**In short:** "):
     sys.exit(f"{trust_file} must start with '**In short:** '")
 short = " ".join(short[len("**In short:** "):].split()).rstrip(".")
 common = open(os.path.join(repo, "cards", "common_trust.md")).read().strip()
+if "scorer/null.npz" in trust and not has_null:
+    sys.exit(f"{trust_file} describes scorer/null.npz, but this release has none: publish the null files first")
 data_note = os.path.join(repo, "cards", "data_notes", f"{model}.md")
 data_note = open(data_note).read().strip() if os.path.isfile(data_note) else ""
 ena = pd.read_csv(os.path.join(repo, "cards", "ena_libraries.tsv"), sep="\t", dtype=str).fillna("")
@@ -162,7 +167,10 @@ lines += [f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, 
           ["- `scorer/`: the scorer of your own SNPs, `chrombpnet_predict.py` (below), and what it reads: ONNX copies "
            "of the five bias-free fold models (they run with onnxruntime, without TensorFlow), each fold's predictions "
            "over the training peaks (for active-allele quantiles), the held-out |logFC| and JSD of 100,000 random "
-           "public SNPs (for percentiles), test SNPs with variant-scorer's scores, and `manifest.json`."]
+           "public SNPs (for percentiles), test SNPs with variant-scorer's scores, and `manifest.json`."
+           + (" Also each fold's null of 1,000,000 dinucleotide-shuffled variants (`null.npz`, for p-values)"
+              + (" and the same random SNPs' mean of five folds (`background_mean.npz`, for the percentiles of "
+                 "`--folds all`)" if has_bg_mean else "") + "." if has_null else "")]
           if has_scorer else []) + [
           "", "## Quality on held-out chromosomes", "",
           "| Fold | Test chromosomes | Epochs (best) | Counts r in test peaks | Profile median JSD | Bias model alone: "
@@ -209,8 +217,10 @@ if has_scorer:
               "options (GPU, all five folds, number of plotted SNPs).", "",
               "It scores each SNP with the fold model that held its chromosome out (or all five, `--folds all`), as "
               "variant-scorer does: a 2,114-bp window centred on the SNP, ref and alt, both strands averaged. It writes "
-              "one table (logFC, JSD, active-allele quantile, percentiles among the 100,000 random public SNPs, whether "
-              "the SNP is in a training peak), a salmo-snp score file with its layers.yaml entry, a BED track, and the "
+              "one table (logFC, JSD, active-allele quantile, percentiles among the 100,000 random public SNPs, "
+              + ("empirical p-values against each fold's shuffled null (with `--folds all`, the geometric mean of the "
+                 "five), " if has_null else "") +
+              "whether the SNP is in a training peak), a salmo-snp score file with its layers.yaml entry, a BED track, and the "
               "predicted profiles of the top SNPs with plots. Its scores equal variant-scorer's on "
               "`scorer/test_variants.tsv`, the SNPs that `--self-test` scores.", ""]
 lines += ["## Use with variant-scorer", "",
