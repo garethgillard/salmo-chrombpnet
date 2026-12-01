@@ -8,7 +8,9 @@ notes (models.tsv's note column), no Orion paths.
 The card's "How far to trust this model" section (G, 2026-11-27: "We'll just give warnings for how well the models work
 in the end, how much they can be trusted") is cards/trust/<model>.md (its first paragraph, "**In short:** ...", is also
 the card's "Trust:" line) followed by cards/common_trust.md; reports/step12_card_trust.md says where they came from.
-cards/data_notes/<model>.md, when there is one, goes under the card's data table.
+cards/data_notes/<model>.md, when there is one, goes under the card's data table, and then each library's ENA
+accessions from cards/ena_libraries.tsv (scripts/ena_libraries.py; G, 2026-12-01: "add also to the model card the ena
+accession numbers to samples for traceability").
 
 Usage (ChromBPNet image): python release_card.py <repo> <results> <run> <model> <release dir> <version> <commit>
                                                  <image> <release benchmark dir or ->
@@ -64,6 +66,20 @@ short = " ".join(short[len("**In short:** "):].split()).rstrip(".")
 common = open(os.path.join(repo, "cards", "common_trust.md")).read().strip()
 data_note = os.path.join(repo, "cards", "data_notes", f"{model}.md")
 data_note = open(data_note).read().strip() if os.path.isfile(data_note) else ""
+ena = pd.read_csv(os.path.join(repo, "cards", "ena_libraries.tsv"), sep="\t", dtype=str).fillna("")
+ena = ena[ena["condition"].isin(members)]
+ena = ena.assign(o=ena["condition"].map(members.index), k=ena["replicate"].str[1:].astype(int)).sort_values(["o", "k"])
+missing = [f"{c} {r}" for c in members for r in samples.loc[c, "replicates"].split(",")
+           if not ((ena["condition"] == c) & (ena["replicate"] == r)).any()]
+if missing:
+    sys.exit(f"no ENA accessions in cards/ena_libraries.tsv for {', '.join(missing)}: run scripts/ena_libraries.py")
+ENA_URL = "https://www.ebi.ac.uk/ena/browser/view/"
+
+
+def ena_link(acc):
+    return f"[{acc}]({ENA_URL}{acc})" if acc else ""
+
+
 nonpeaks = row.get("nonpeaks", "")
 background = ("ChromBPNet's non-peak regions per fold, GC-matched to "
               f"{int(nonpeaks):,} randomly sampled training peaks (for a close GC match)" if nonpeaks.isdigit()
@@ -112,6 +128,20 @@ for c in members:
     reads = f"{int(reads):,}" if str(reads).isdigit() else reads
     lines.append(f"| {c} | {s.get('lab', '')} | {s.get('replicates', '')} ({n.get('note', '')}) | {reads} |")
 lines += [""] + ([data_note, ""] if data_note else [])
+projects = sorted(set(ena["ena_project"]))
+fish = all(v.startswith("fish ") for v in ena["sample"])
+not_in_ena = (ena["run"] == "").any()
+if not_in_ena:
+    lines += ["- Libraries: made in 2026 from the same fish and not in ENA yet; the BioSample is each fish's gill sample "
+              f"in AQUA-FAANG BodyMap's ENA project, {', '.join(ena_link(p) for p in projects)}:", ""]
+else:
+    lines += [f"- Libraries, with their raw reads in ENA ({', '.join(ena_link(p) for p in projects)}):", ""]
+lines += [f"| Condition | Replicate | {'Fish' if fish else 'Sample'} | ENA run | ENA experiment | BioSample |",
+          "|---|---|---|---|---|---|"]
+for r in ena.itertuples():
+    lines.append(f"| {r.condition} | {r.replicate} | {r.sample[5:] if fish else r.sample} | "
+                 f"{ena_link(r.run) or 'not in ENA yet'} | {ena_link(r.experiment)} | {ena_link(r.biosample)} |")
+lines += [""]
 lines += [f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, peaks within 1,057 bp of the AQUA-FAANG "
           f"blacklist removed); background regions: {background}.", "",
           "## Model", "",
