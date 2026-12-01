@@ -1016,9 +1016,9 @@ Ss4R leakage: counts r in test peaks minus that of the peaks whose homeolog is n
   they can be trusted."** So Ovary's Tn5 result is not a reason to retrain: it goes into the warnings on Ovary's card,
   written when all the models are done. Ovary's other folds' Tn5 checks and its TF-MoDISco (fold 4) are still
   recorded as they come, for that warning.
-- **Running, as of 11:45 on 1 December.** No training: all 63 tasks are done. LateSomitogenesis's TF-MoDISco
+- **Running, as of 13:05 on 1 December.** No training: all 63 tasks are done. LateSomitogenesis's TF-MoDISco
   (1543198, cn-37) ran 01:10-02:24 and its release (1547350) was built 02:24 (step 6 report). The null array (step 11
-  report) runs its last three tasks on three GPUs: 1559129_23 to _25 (Ovary folds 2-4).
+  report) runs its last two tasks on two GPUs: 1559129_24 and _25 (Ovary folds 3-4).
 
   - Muscle trains slowest so far, 80-87 min an epoch, and head kidney (pbs) fastest, 19; Ovary 56-63 (Testis 34-41, Brain
     35-40, Liver 50-54).
