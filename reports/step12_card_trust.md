@@ -291,3 +291,16 @@ G: **"Yes, upload them"** (the 14 cards and the README).
   README.html equal the share's copies, and README.md points to the trust section.
 - **A second dry run** (15:01, log `<results>/logs/salmobase_sync_dry_after_cards_20261201_1501.log`) transfers 0
   files for every model and deletes nothing.
+
+## DOI links and Muscle's P-values bullet (2026-12-01 21:42)
+
+- The P-values bullet of the five cards with nulls now cites Marderstein, Kundu et al. with DOI links (bioRxiv 2025,
+  [doi:10.1101/2025.02.18.638922](https://doi.org/10.1101/2025.02.18.638922); Nat Genet 2026,
+  [doi:10.1038/s41588-026-02619-6](https://doi.org/10.1038/s41588-026-02619-6); found on PubMed). 058001a.
+- Muscle's card gained its P-values bullet (2.1% held out, 1.0% mean of five). Its extra sentence: an effect from the
+  Tn5 bias can still reach a small p-value. 5931e7f.
+- All six cards were rebuilt and uploaded at 21:42, and checked over HTTPS (step 11 report, "Muscle's p-values on
+  salmobase").
+- Still to come: the eight head kidney and DevMap cards. Their trust texts say "this release has no scorer". That
+  changes with their scorer files and nulls (step 6 report, last section).
+

@@ -544,6 +544,33 @@ datafiles for salmo-snp to use them."**
   files behind its five tasks (`<results>/benchmark/chain_jobs_catchup.tsv`, columns 5 and 6); then the same
   publishing.
 
+## Muscle's p-values on salmobase (2026-12-01 21:42)
+
+- Scorer files: 1564571 (5 min 46 s): both backends' self-tests PASS, scorer 1.2.0, no private paths.
+- `scripts/14_null_publish.sh Muscle`: the manifest is the scorer's plus `null` and `background_mean`, and
+  test_variants.tsv has the same 200 SNPs and scores, with p-values. The replaced files are kept in
+  `<results>/scorer/v1/superseded/Muscle_20261201/`.
+- Card: a P-values bullet in `cards/trust/Muscle.md` (2.1% held out, 1.0% mean of five). It adds that an effect from
+  Muscle's leftover Tn5 bias can still reach a small p-value.
+- Releases rebuilt at 21:31 (07_release 1567302 for Muscle; 1567304-1567308 for Gill, Liver, Brain, Testis and Ovary,
+  whose cards now cite Marderstein, Kundu et al. with DOI links: bioRxiv 2025,
+  [doi:10.1101/2025.02.18.638922](https://doi.org/10.1101/2025.02.18.638922); Nat Genet 2026,
+  [doi:10.1038/s41588-026-02619-6](https://doi.org/10.1038/s41588-026-02619-6), from PubMed).
+  - Checks against the share's copy: for Muscle, only the card and three scorer files change, and null.npz and
+    background_mean.npz are new; for the other five, only MODEL_CARD.md changes (the P-values bullet).
+- `predict_test.sbatch Muscle` (1567303, 6 min): self-test in Python 3.13 PASS; the table and VCF give the same
+  scores; salmo-snp's reader OK; `--folds all` OK.
+- Uploaded 21:40-21:42 (`<results>/logs/salmobase_sync_null_Muscle_doi5_20261201_2140.log`; G's "delivered live on
+  salmobase datafiles"): Muscle 22.6 MB sent, the others about 0.4 MB each. Every server copy matches SHA256SUMS.
+- Over HTTPS: the six SHA256SUMS equal Orion's. Muscle's card, three scorer files, null.npz and background_mean.npz
+  match their lines, and the six cards have both DOI links. A second dry run sends nothing
+  (`salmobase_sync_dry_after_null_Muscle_doi5_20261201_2143.log`).
+- The chrombpnet folder's README (salmobase/README.md: the scorer and its nulls in the six BodyMap releases, the
+  p-values among the outputs, folder sizes 500-650 MB) was sent at 21:43 by `scripts/08_salmobase_readme.sh`; both
+  files match over HTTPS. The GitHub README now has the p-value columns, `null.npz` and `background_mean.npz`.
+- All six BodyMap models now have p-values on salmobase. The eight head kidney and DevMap models follow (step 6 report,
+  last section; null array 1566830).
+
 ## The steps after the nulls
 
 - `scripts/12_null_summary.sbatch <model> [<layer> <published score file>]` (CPU): variant-scorer's

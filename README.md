@@ -9,7 +9,8 @@ Released models (with QC, benchmark and model card): `datafiles/datasets/chrombp
 [salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), all 14 (six BodyMap tissues,
 three ImmunoMap head kidney treatments, five DevMap stages). The folder's
 [README](https://salmobase.org/datafiles/datasets/chrombpnet/) (source `salmobase/README.md`) introduces them.
-Each release also carries the scorer, `scorer/chrombpnet_predict.py`.
+The six BodyMap releases also carry the scorer, `scorer/chrombpnet_predict.py`, with each fold's null for empirical
+p-values; the head kidney and embryo releases have no scorer yet.
 Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
 commercial use needs NMBU's permission.
 
@@ -44,7 +45,7 @@ The log goes to `<results>/logs/predict-<job>.out`. Try it on `tests/example_snp
 
 ```bash
 pip install numpy onnxruntime matplotlib          # matplotlib only for the plots
-scripts/predict_download.sh Gill                  # the model and its scorer, checked against SHA256SUMS (about 140 MB)
+scripts/predict_download.sh Gill                  # the model and its scorer, checked against SHA256SUMS (about 150 MB)
 curl -O https://salmobase.org/datafiles/genomes/AtlanticSalmon/Ssal_v3.1/sequence_Ensembl/Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
 gunzip Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa.gz
 cd chrombpnet_models/v1/Gill
@@ -87,7 +88,7 @@ reason.
 | File | What it is |
 |---|---|
 | `scores.tsv` | One row per input variant and model, with the columns below. |
-| `salmo-snp/chrombpnet_<model>.tsv.gz`, `salmo-snp/layers.yaml` | The scores in salmo-snp's per-variant format (`chrom pos ref alt score`, score = \|logFC\|), and the layer entry that adds them to salmo-snp. salmo-snp then shows them in its Table, the variant card and the locus browser. |
+| `salmo-snp/chrombpnet_<model>.tsv.gz`, `salmo-snp/layers.yaml` | The scores in salmo-snp's per-variant format (`chrom pos ref alt score`, score = \|logFC\|, then `pvalue` and `jsd_pvalue` when the release has a null), and the layer entry that adds them to salmo-snp. salmo-snp then shows them in its Table, the variant card and the locus browser. |
 | `variants.<model>.bed` | The scored SNPs as a genome-browser track (IGV, JBrowse): red where alt is predicted more accessible, blue where less. |
 | `profiles.tsv.gz`, `plots/` | The predicted ATAC signal with each allele over the 1,000 bp around the top SNPs, as data and as plots. |
 | `overview.png` | Your SNPs' \|logFC\| against 100,000 random public SNPs, and along the genome. |
@@ -106,8 +107,10 @@ Columns of `scores.tsv`:
 | `jsd` | Jensen-Shannon distance between the ref and alt predicted profiles: a change of shape, even where the counts barely change. |
 | `active_allele_quantile` | Where the more accessible allele's predicted counts fall among the model's own peaks (0-1). |
 | `abs_logfc_x_jsd_x_active_allele_quantile` | variant-scorer's integrative score: the three multiplied. |
-| `abs_logfc_percentile`, `jsd_percentile` | The share of 100,000 random public SNPs, scored the same way, with a lower value (0.99 = top 1%). |
+| `abs_logfc_percentile`, `jsd_percentile` | The share of 100,000 random public SNPs, scored the same way, with a lower value (0.99 = top 1%). With `--folds all`, among the same SNPs' mean of five folds. |
+| `logfc_pval`, `abs_logfc_pval`, `jsd_pval` | Empirical p-values against the fold model's null of 1,000,000 dinucleotide-shuffled variants, as Marderstein, Kundu et al. made them with variant-scorer (bioRxiv 2025, [doi:10.1101/2025.02.18.638922](https://doi.org/10.1101/2025.02.18.638922); Nat Genet 2026, [doi:10.1038/s41588-026-02619-6](https://doi.org/10.1038/s41588-026-02619-6)): (null scores at least as extreme + 1) / (N + 1), both tails for logFC. With `--folds all`, the geometric mean of the five folds' p-values. A p-value ranks a SNP against shuffled sequence, not against other real SNPs. |
 | `in_peak`, `nearest_summit_bp` | Whether the SNP is inside a training peak, and its distance to the nearest peak summit. |
+| `logfc_sd` | With `--folds all` only: the standard deviation of logFC over the five fold models. |
 
 ### From Python
 
@@ -129,7 +132,11 @@ rows = score_variants(genome, gill, [("1", 133815, "T", "C", "my_snp")], progres
 | `fold_<k>.onnx` | Each fold's bias-free model, converted by tf2onnx. The largest difference from the Keras model on real windows is about 1e-6. |
 | `peak_counts.npz` | Each fold's predicted counts over the training peaks: the reference for the active-allele quantile. |
 | `background.npz` | The held-out \|logFC\| and JSD of the benchmark's 100,000 random public SNPs: the reference for the percentiles. |
-| `test_variants.tsv` | Test SNPs with variant-scorer's scores, which `--self-test` compares against. |
+| `null.npz` | Each fold's null: the logFC, \|logFC\| and JSD of 1,000,000 dinucleotide-shuffled variants, made by variant-scorer from the random public SNPs. The reference for the p-values. |
+| `background_mean.npz` | The same 100,000 random public SNPs' mean of five folds: the reference for the percentiles with `--folds all`. |
+| `test_variants.tsv` | Test SNPs with variant-scorer's scores and p-values, which `--self-test` compares against. |
 | `manifest.json` | Folds and their test chromosomes, lengths, files, checksums and provenance. |
 
 `scripts/09_scorer_bundle.sbatch` builds these files for each model; `07_release.sbatch` adds them to the release.
+The null files come from `scripts/11_null_array.sbatch`, `12_null_summary.sbatch` and `13_null_scorer.sbatch`;
+`14_null_publish.sh` adds them to the scorer files (`reports/step11_significance.md`).

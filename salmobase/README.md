@@ -53,13 +53,16 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
   how to use it, licence.
 - `folds/fold_<k>/chrombpnet_nobias.h5`: the five bias-free models (Keras), one per chromosome fold. Score a SNP with
   the fold that held its chromosome out. `chrombpnet.h5` is the same model with the Tn5 bias model added back.
-- `scorer/`: ONNX copies of the models and `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed).
+- `scorer/` (the six BodyMap tissues): ONNX copies of the models, `chrombpnet_predict.py`, the SNP scorer (no
+  TensorFlow needed), and each fold's null of 1,000,000 dinucleotide-shuffled variants for the p-values.
 - `training_peaks.narrowPeak.gz`, `qc.tsv`, `motifs_fold4.txt` (TF-MoDISco motifs), `LICENSE` and `SHA256SUMS`;
   `benchmark/` for the BodyMap models.
 
-Each folder is 500-630 MB, mostly the Keras models. The scorer needs only about 140 MB of it.
+Each folder is 500-650 MB, mostly the Keras models. The scorer needs only about 150 MB of it.
 
 ## Score your own SNPs
+
+With the scorer of a BodyMap model (the head kidney and embryo models have none yet):
 
 ```bash
 git clone https://github.com/garethgillard/salmo-chrombpnet && cd salmo-chrombpnet
@@ -71,8 +74,11 @@ python chrombpnet_models/v1/Gill/scorer/chrombpnet_predict.py --model chrombpnet
   --genome Salmo_salar.Ssal_v3.1.dna_sm.toplevel.fa --variants my_snps.vcf.gz --out my_results/
 ```
 
-Input: a VCF, or a table of chrom, pos, ref and alt (Ssal_v3.1, 1-based). Output: logFC, JSD and percentiles among
-100,000 random public SNPs for each SNP, a BED track, and plots of the predicted signal. It runs on a laptop CPU; the
+Input: a VCF, or a table of chrom, pos, ref and alt (Ssal_v3.1, 1-based). Output for each SNP: logFC, JSD, their
+percentiles among 100,000 random public SNPs, and empirical p-values against dinucleotide-shuffled sequence, as
+Marderstein, Kundu et al. made them (Nat Genet 2026,
+[doi:10.1038/s41588-026-02619-6](https://doi.org/10.1038/s41588-026-02619-6)); also a BED track and plots of the
+predicted signal. It runs on a laptop CPU; the
 [GitHub README](https://github.com/garethgillard/salmo-chrombpnet) has the details.
 
 ## How they were made
