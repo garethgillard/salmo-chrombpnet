@@ -892,6 +892,8 @@ on the login node (`setsid -w env MODE=run scripts/08_salmobase_sync.sh <the fiv
   trust and warnings sections and the wording fixes (G, 27 November: "We'll just give warnings for how well the models
   work in the end"), then a re-upload with G's go-ahead; and, if G wants them published, the p-value files (step 11
   report).
+- **When** (G, 08:25 on 1 December): "Wait until all the nulls are finished". The trust and warnings sections are
+  drafted for G's review after the last null (Ovary, about 13:45) and Ovary's summary and scorer files.
 
 ## Licence and serving (G, 2026-11-24)
 

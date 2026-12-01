@@ -183,7 +183,8 @@ Not part of this work:
   retraining. The uploaded releases are then updated with the new cards (same upload rules). G kept this after
   TF-MoDISco found 22% (Ovary) and 30% (Muscle) of seqlets in Tn5-like motifs: "Upload both" (2026-11-28, Ovary and
   head kidney (pbs)), so Ovary went up with its Tn5 warning still to come; Muscle too ("Yes, upload it",
-  2026-11-28).
+  2026-11-28). When: G (2026-12-01 08:25), "Wait until all the nulls are finished": draft the sections (for G's
+  review) once the null array's 25 tasks and Testis's and Ovary's summary and scorer files are done, not before.
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
