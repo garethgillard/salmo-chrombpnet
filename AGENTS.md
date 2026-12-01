@@ -187,8 +187,10 @@ Not part of this work:
   25 tasks and Testis's and Ovary's summary and scorer files are done, not before. All were done 13:48 on 2026-12-01.
   **Drafted (2026-12-01 14:45): `reports/step12_card_trust.md`**, the 14 sections, a closing list shared by every card,
   where they go, and four wording fixes (Tn5 note, licence line without a scorer, background wording, Testis's A22
-  line). Waiting for G's review; then `cards/trust/<Model>.md`, `release_card.py`, rebuilt releases, dry run, and an
-  upload with G's go-ahead.
+  line). G (15:05): "Yes, build them". Built 15:35: `cards/trust/<Model>.md`, `cards/common_trust.md`,
+  `cards/data_notes/Testis.md`, `release_card.py` (commit 82f4eb9); releases rebuilt (jobs 1564089-1564102), checked
+  (only MODEL_CARD.md changed) and dry-run with the salmobase README's update. **The upload waits for G's go-ahead**
+  (step 12 report, last section).
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):

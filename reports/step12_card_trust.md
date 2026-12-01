@@ -1,9 +1,10 @@
-# Step 12: the model cards' trust and warnings sections (draft for G's review, 2026-12-01)
+# Step 12: the model cards' trust and warnings sections (2026-12-01)
 
 G (2026-11-27): "We'll just give warnings for how well the models work in the end, how much they can be trusted."
 G (2026-12-01 08:25): "Wait until all the nulls are finished." They were, at 13:48 on 1 December (step 11 report).
 
-This is a **draft**. Nothing here is on salmobase or in the released cards yet. Once G has reviewed it:
+Drafted 14:45 for G's review; G (15:05): **"Yes, build them"**. Built at 15:35 (last section); the upload to
+salmobase waits for G's go-ahead. The plan, as drafted:
 
 1. Each model's section below goes into `cards/trust/<Model>.md`; `scripts/release_card.py` adds it to the card, with
    the wording fixes at the end of this report.
@@ -212,3 +213,37 @@ Found while building the releases (step 6 report); made with the trust sections.
    GC match)".
 4. **Testis's data table** gives Gonad_Mature_Male as R1-R3 (fish A19, A20, A22). New: a line under the table,
    "R3's library does not match fish A22's genotypes (see *How far to trust this model*)."
+
+## Built (2026-12-01)
+
+- **Files:** `cards/trust/<Model>.md` (14; each model's section from the draft above, its own numbers filled in for the
+  head kidney and DevMap models), `cards/common_trust.md` (the closing list) and `cards/data_notes/Testis.md` (the A22
+  line under Testis's data table). `scripts/release_card.py` adds them: the **Trust:** line under the opening
+  paragraph, "## How far to trust this model" after the benchmark (or after the quality notes), then "**For every
+  model:**" and the closing list; it stops if a model has no trust file. With the four wording fixes (Tn5 note,
+  licence line, background wording, Testis's note). Commit 82f4eb9.
+- **Two small changes from the draft's wording:** the closing list's first bullet ends "their results are on their
+  cards" (the draft's "on each card" read oddly on the cards without a benchmark), and the Trust line drops the
+  sentence's full stop before "(see *How far to trust this model*)".
+- **salmobase/README.md** now sends readers to the trust section ("read the model card's "How far to trust this
+  model" section first") and lists it among the card's contents.
+- **Preview** (in the scratchpad, before any rebuild): the 14 cards, each with one trust section; "and the scorer" only
+  on the six cards with a scorer; the matched-peak background on Liver, Testis, Ovary (150,000) and Muscle (60,000);
+  no Orion paths, user names or eQTL mentions; `qc.tsv` byte-identical to the releases'. Before rebuilding, each
+  model's scorer files and benchmark tables were checked identical to its release's, and each release's SHA256SUMS
+  to the salmobase share's copy (what the server has).
+- **Rebuilt:** `scripts/submit.sh --nice=1000 scripts/07_release.sbatch <model>`, jobs 1564089-1564102 (Gill, Liver,
+  Brain, Testis, Ovary, Muscle, the three head kidney and the five DevMap models in that order), all COMPLETED on
+  cn-37 in 13-17 s, done 15:35.
+- **Checks** (all 14 pass): `sha256sum -c` OK; every SHA256SUMS line but MODEL_CARD.md's equals the salmobase share's
+  copy, with the same number of files (30-31 and 15), so only the card changed; each card equals its preview apart
+  from the commit line (82f4eb9); one trust section; no private paths.
+- **Dry runs** (login-03): `scripts/08_salmobase_sync.sh <the 14>` (log
+  `<results>/logs/salmobase_sync_dry_cards_20261201_1441.log`): checksums OK for each; every file is listed, because
+  the rebuild gave the copies new timestamps (`<f..t......`, same size); rsync's delta transfer sends only checksums
+  for those, so little beyond the 14 cards crosses the network (the staging copy in the share rewrites about 7.7 GB
+  on Orion); nothing deleted; the server has 1.2 TB free. `MODE=dry scripts/08_salmobase_readme.sh`: README.md and
+  README.html changed.
+- **Upload: waits for G's go-ahead.** Then, on a login node, as background tasks:
+  `setsid -w env MODE=run scripts/08_salmobase_sync.sh <the 14> > <results>/logs/salmobase_sync_cards_<YYYYMMDD_HHMM>.log 2>&1`
+  and `MODE=run scripts/08_salmobase_readme.sh`; then MODEL_CARD.md and SHA256SUMS of each model checked over HTTPS.
