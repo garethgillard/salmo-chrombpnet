@@ -168,6 +168,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   Ovary fold 0 (task 21, job 1561803) started 04:39 on its GPU. Testis's summary (job 1561804) and scorer files
   (1561805) were queued at 04:41, as Brain's, with
   `--dependency=afterok:1559129_16:1559129_17:1559129_18:1559129_19:1559129_20`.
+- **Testis fold 0** (task 16, job 1561760, gn-0) ran 01:15 to 06:15 (5 h 1 min; peak memory 38 GB): the null 3 h 58
+  min, the peaks 28 min (263,642; one dropped in scoring, as one of Gill's and Liver's was), the null scores 12 min,
+  the random SNPs 23 min. 1,000,000 null rows, 100,000 random SNPs. Ovary fold 1 (task 22, job 1561821) started 06:15
+  on its GPU.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
