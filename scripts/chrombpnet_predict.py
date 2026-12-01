@@ -17,7 +17,8 @@ chrombpnet/AtlanticSalmon/<version>/<model>/; this script is in the release's sc
   - logFC = log2(alt / ref predicted counts); JSD = Jensen-Shannon distance between the two predicted profiles; the
     active allele's quantile among the model's predictions over its own training peaks; |logFC| x JSD x that quantile;
   - percentiles of |logFC| and JSD among 100,000 random public SNPs scored the same way, so a score reads as "top 1%
-    genome-wide" (the release's scorer/background.npz);
+    genome-wide" (the release's scorer/background.npz; with --folds all, scorer/background_mean.npz, the same SNPs'
+    mean of five, when the release has it);
   - empirical p-values of logFC, |logFC| and JSD against each fold model's null of 1,000,000 dinucleotide-shuffled
     variants, as Marderstein, Kundu et al. 2025 made them with variant-scorer (its get_pvals: right tail for |logFC|
     and JSD, both tails for logFC; with all five folds, the geometric mean of their p-values), when the release has
@@ -58,7 +59,7 @@ from pathlib import Path
 
 import numpy as np
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 CHROMS = [str(i) for i in range(1, 30)]
 CHROM_SET = set(CHROMS)
 BASES = "ACGT"
@@ -305,6 +306,10 @@ class Model:
             self.peak_counts = {int(k.split("_")[1]): np.sort(z[k].astype(np.float64)) for k in z.files}
         with np.load(self.folder / m["background"]["file"]) as z:
             self.background = {k: np.sort(z[k].astype(np.float64)) for k in z.files}
+        self.background_mean = None  # the same SNPs' mean of five folds, from scorer/background_mean.npz (from 1.2.0)
+        if "background_mean" in m:
+            with np.load(self.folder / m["background_mean"]["file"]) as z:
+                self.background_mean = {k: np.sort(z[k].astype(np.float64)) for k in z.files}
         self.null = None  # {fold: {score: sorted null scores}}, from scorer/null.npz (releases from 2026-11-30 on)
         if "null" in m:
             self.null = {}
@@ -414,9 +419,10 @@ class Model:
         left = (np.searchsorted(bg, values, side="right") + 1) / (n + 1)
         return 2 * np.minimum(left, right)
 
-    def percentile(self, key, values):
-        """The share of the background SNPs (random public SNPs, held-out scores) with a lower value."""
-        ref = self.background[key]
+    def percentile(self, key, values, mean=False):
+        """The share of the background SNPs (random public SNPs) with a lower value: their held-out scores, or with
+        mean=True their mean of five folds (scorer/background_mean.npz)."""
+        ref = self.background_mean[key] if mean else self.background[key]
         return np.searchsorted(ref, values, side="left") / len(ref)
 
 
@@ -537,6 +543,9 @@ def score_variants(genome, model, variants, folds="heldout", batch=32, progress=
                              else np.mean([by_fold[f][name] for f in model.folds])) for name in by_fold[model.folds[0]]}
             r["logfc_sd"] = float(np.std([by_fold[f]["logfc"] for f in model.folds], ddof=1))
             r["fold"] = "all"
+            if model.background_mean is not None:
+                r["abs_logfc_percentile"] = float(model.percentile("abs_logfc", np.array([r["abs_logfc"]]), True)[0])
+                r["jsd_percentile"] = float(model.percentile("jsd", np.array([r["jsd"]]), True)[0])
         else:
             f = model.fold_of[k[0]]
             r = dict(by_fold[f])
@@ -690,12 +699,13 @@ def write_plots(out, model, profiles, rows, overview="overview.png"):
     scored = [r for r in rows if r["scored"]]
     if scored:
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.8), gridspec_kw={"width_ratios": [1, 1.6]})
-        bg = model.background["abs_logfc"]
+        mean = any(r.get("fold") == "all" for r in scored) and model.background_mean is not None
+        bg = (model.background_mean if mean else model.background)["abs_logfc"]
         lo = 1e-5
         mine = np.array([r["abs_logfc"] for r in scored])
         a1.plot(np.maximum(bg, lo), np.arange(1, len(bg) + 1) / len(bg), color="#999999", lw=1.5,
                 label=f"{len(bg):,} random public SNPs")
-        a1.scatter(np.maximum(mine, lo), model.percentile("abs_logfc", mine), s=16, color="#E07B39", zorder=3,
+        a1.scatter(np.maximum(mine, lo), model.percentile("abs_logfc", mine, mean), s=16, color="#E07B39", zorder=3,
                    label=f"your SNPs (n = {len(scored):,})")
         a1.set_xscale("log")
         a1.set_xlabel("|logFC| (predicted, alt over ref)")
@@ -759,8 +769,9 @@ Columns of scores.tsv
                          its own training peaks (0-1): near 0, nothing peak-like; near 1, like the strongest peaks
   abs_logfc_x_jsd_x_active_allele_quantile   variant-scorer's integrative score: the three multiplied
   abs_logfc_percentile, jsd_percentile       the share of 100,000 random public Atlantic salmon SNPs (salmo-snp's
-                         public pool, scored the same way) with a lower value: 0.99 = top 1% genome-wide. Empty with
-                         --folds all (the background was scored with held-out folds only)
+                         public pool, scored the same way) with a lower value: 0.99 = top 1% genome-wide. With
+                         --folds all, among the same SNPs' mean of five (scorer/background_mean.npz); empty with
+                         --folds all for a release without it
   logfc_pval, abs_logfc_pval, jsd_pval       empirical p-values against the fold model's null of 1,000,000
                          dinucleotide-shuffled variants (Marderstein, Kundu et al. 2025; variant-scorer's get_pvals):
                          (null scores at least as extreme + 1) / (N + 1), both tails for logfc; with --folds all, the

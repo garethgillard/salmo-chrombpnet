@@ -8,10 +8,14 @@ given, a score layer's SNPs (<null dir>/<layer>/fold_<k>.variant_scores.tsv, sco
   shares, in summary.json and summary.md: the share with P < 0.01 and P < 0.05 (|logFC|, JSD and signed logFC), by
                                   the held-out fold and by the mean of five (geometric-mean p-values)
   the null's |logFC| and JSD quantiles beside the random SNPs' held-out ones
-With a published score file (salmo-snp's format: chrom pos ref alt score ...), it writes that file again with two
-more columns, from the held-out fold as its score is: pvalue (abs_logfc.pval) and jsd_pvalue (jsd.pval), each line
-the published one as it is (byte for byte) with the two appended, and checks that its score equals variant-scorer's
-held-out |logFC|.
+  background_mean.npz             the random SNPs' mean-of-five abs_logfc and jsd, sorted float32 (the scorer's
+                                  percentiles of the mean of five; scripts/null_bundle.py puts it in scorer/)
+With a published score file (salmo-snp's format: chrom pos ref alt score ...), it writes the layer's score file again
+from the mean of the five folds (salmo-snp DECISIONS #82, G 2026-11-29; docs/CHROMBPNET.md "Hand back"), with the
+published file's SNPs in its order: score = abs_logfc.mean, effect = logfc.mean, percentile = the share of
+background_mean.npz's abs_logfc below the score, pvalue = abs_logfc.mean.pval, jsd_pvalue = jsd.mean.pval (the
+geometric mean of the folds' p-values). It first checks that the published score equals variant-scorer's held-out
+|logFC| (the same SNPs and scoring).
 Usage: python null_summary.py <model> <release dir> <null dir> [<layer name> <published score file>]
 """
 import gzip
@@ -79,11 +83,11 @@ def main(model, release, null_dir, layer=None, published=None):
     sets = [("random public SNPs", null_dir)]
     if layer:
         sets.append((f"{layer} SNPs", null_dir / layer))
-    tables = {}
+    tables, means = {}, {}
     for name, d in sets:
         ho = heldout(d, fold_of)
         mean = pd.read_table(d / "all.mean.variant_scores.tsv")
-        tables[name] = ho
+        tables[name], means[name] = ho, mean
         summary["sets"][name] = {"n": int(len(ho)), "shares": shares(ho, mean),
                                  "quantiles_heldout": {c: [float(x) for x in np.quantile(ho[c], QUANTILES)]
                                                        for c in ("abs_logfc", "jsd")}}
@@ -95,7 +99,13 @@ def main(model, release, null_dir, layer=None, published=None):
     summary["random_vs_background"] = {"n": int(len(ho)), "n_background": int(len(bg)),
                                        "largest_sorted_difference": float(np.abs(ho - bg).max())
                                        if len(ho) == len(bg) else None}
-    # the published score file with its p-values
+    # the random SNPs' mean of five, for the scorer's percentiles with --folds all (scorer/background_mean.npz)
+    rm = means["random public SNPs"]
+    bg_mean = {c: np.sort(rm[f"{c}.mean"].to_numpy().astype(np.float32)) for c in ("abs_logfc", "jsd")}
+    np.savez_compressed(null_dir / "background_mean.npz", **bg_mean)
+    summary["background_mean"] = {"file": str(null_dir / "background_mean.npz"), "n": int(len(rm)),
+                                  "sha256": sha256(null_dir / "background_mean.npz")}
+    # the published score file again, from the mean of five, with its p-values
     if published:
         pub = pd.read_table(published, dtype={"chrom": str})
         lt = tables[f"{layer} SNPs"]
@@ -116,25 +126,41 @@ def main(model, release, null_dir, layer=None, published=None):
                 "rows": int(other.sum()),
                 "largest_abs_logfc": float(m.loc[other, "abs_logfc"].max()) if other.any() else None}
         if missing:
-            raise SystemExit(f"{missing} rows of {published} have no p-value")
-        cols = ["pvalue", "jsd_pvalue"]
-        added = [f"\t{a:.6g}\t{b:.6g}\n" for a, b in zip(m["abs_logfc.pval"], m["jsd.pval"])]
+            raise SystemExit(f"{missing} rows of {published} have no held-out score")
+        lm = means[f"{layer} SNPs"]
+        lm = lm.assign(chrom=lm["chr"].str.replace("chr", "", regex=False), ref=lm["allele1"], alt=lm["allele2"])
+        mm = pub[["chrom", "pos", "ref", "alt"]].merge(
+            lm[["chrom", "pos", "ref", "alt", "abs_logfc.mean", "logfc.mean", "abs_logfc.mean.pval", "jsd.mean.pval"]],
+            on=["chrom", "pos", "ref", "alt"], how="left", validate="one_to_one")
+        if mm["abs_logfc.mean"].isna().any():
+            raise SystemExit(f"{int(mm['abs_logfc.mean'].isna().sum())} rows of {published} have no mean of five")
+        ref = bg_mean["abs_logfc"].astype(np.float64)  # as the scorer reads background_mean.npz
+        score = mm["abs_logfc.mean"].to_numpy()
+        pct = np.searchsorted(ref, score, side="left") / len(ref)
+        cols = ["chrom", "pos", "ref", "alt", "score", "effect", "percentile", "pvalue", "jsd_pvalue"]
         dest = null_dir / layer / Path(published).name
         with gzip.open(published, "rt") as f_in, gzip.open(dest, "wt") as f_out:
-            head = f_in.readline().rstrip("\n")
-            f_out.write(head + "\t" + "\t".join(cols) + "\n")
+            f_in.readline()
+            f_out.write("\t".join(cols) + "\n")
             n_lines = 0
-            for line, extra in zip(f_in, added):
-                f_out.write(line.rstrip("\n") + extra)
+            for line, a, e, q, p1, p2 in zip(f_in, score, mm["logfc.mean"], pct, mm["abs_logfc.mean.pval"],
+                                             mm["jsd.mean.pval"]):
+                key = "\t".join(line.split("\t")[:4])  # chrom pos ref alt, as published
+                f_out.write(f"{key}\t{a:.6g}\t{e:.6g}\t{q:.6g}\t{p1:.6g}\t{p2:.6g}\n")
                 n_lines += 1
         if n_lines != len(pub):
             raise SystemExit(f"{published}: {n_lines} lines written, {len(pub)} rows read")
-        summary["published"]["with_pvalues"] = {"file": str(dest), "sha256": sha256(dest),
-                                                "columns": head.split("\t") + cols}
+        r = float(np.corrcoef(score, m["abs_logfc"])[0, 1])
+        summary["published"]["mean_of_five"] = {
+            "file": str(dest), "sha256": sha256(dest), "columns": cols, "rows": n_lines,
+            "pearson_r_with_heldout_abs_logfc": r,
+            "p_lt_0.01": float(np.mean(mm["abs_logfc.mean.pval"] < 0.01)),
+            "p_lt_0.05": float(np.mean(mm["abs_logfc.mean.pval"] < 0.05)),
+            "jsd_p_lt_0.01": float(np.mean(mm["jsd.mean.pval"] < 0.01))}
         Path(str(dest) + ".sha256").write_text(f"{sha256(dest)}  {dest.name}\n")
-        print(f"{dest}: {n_lines:,} rows, columns {', '.join(summary['published']['with_pvalues']['columns'])}; "
-              f"score against variant-scorer's held-out "
-              f"|logFC|: largest difference {diff.max():.3g}")
+        print(f"{dest}: {n_lines:,} rows from the mean of five, columns {', '.join(cols)}; the published score "
+              f"against variant-scorer's held-out |logFC|: largest difference {diff.max():.3g}; mean-of-five |logFC| "
+              f"against held-out: r {r:.3f}")
     (null_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     # summary.md, for the report
     lines = [f"### {model}", "", "| SNPs | Score | By | n | P < 0.01 | P < 0.05 | Smallest p |", "|---|---|---|---|---|---|---|"]

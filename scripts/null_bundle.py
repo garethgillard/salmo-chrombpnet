@@ -5,6 +5,8 @@ Writes <out dir>/, the files that a release's scorer/ gains or that change in it
   null.npz               per fold, variant-scorer's null scores (fold_<k>.variant_scores.shuffled.tsv: 1,000,000
                          dinucleotide-shuffled variants): sorted float32 arrays fold_<k>_logfc, fold_<k>_abs_logfc and
                          fold_<k>_jsd
+  background_mean.npz    the random public SNPs' mean-of-five abs_logfc and jsd (<null dir>/background_mean.npz, from
+                         scripts/null_summary.py): the percentiles of --folds all (salmo-snp DECISIONS #82)
   manifest.json          the release's, with a null block (the file, its arrays, n, the base set, total_shuf,
                          random_seed, variant-scorer's commit, the p-value rule) and the test SNPs' p-value check
   test_variants.tsv      the release's test SNPs with variant-scorer's p-values of them against the same null
@@ -71,6 +73,12 @@ def main(model, release, null_dir, test_dir, out, stage, base, fasta, provenance
               f"{np.median(arrays[f'fold_{k}_abs_logfc']):.4g}, 99th percentile "
               f"{np.quantile(arrays[f'fold_{k}_abs_logfc'], 0.99):.4g}")
     np.savez_compressed(out / "null.npz", **arrays)
+    bg_mean = null_dir / "background_mean.npz"
+    if not bg_mean.exists():
+        raise SystemExit(f"no {bg_mean}: run scripts/12_null_summary.sbatch {model} first")
+    shutil.copy(bg_mean, out / "background_mean.npz")
+    with np.load(bg_mean) as z:
+        n_mean = {k: int(len(z[k])) for k in z.files}
     # 2. the test SNPs with variant-scorer's p-values against that null
     with open(release / "scorer" / "test_variants.tsv") as f:
         r = csv.reader(f, delimiter="\t")
@@ -155,6 +163,14 @@ def main(model, release, null_dir, test_dir, out, stage, base, fasta, provenance
         "provenance": {k: v for k, v in prov.items() if k not in ("total_shuf", "random_seed",
                                                                  "variant_scorer_commit")},
     }
+    manifest["background_mean"] = {
+        "file": "scorer/background_mean.npz",
+        "arrays": "abs_logfc, jsd, sorted, float32",
+        "n": n_mean["abs_logfc"],
+        "description": ("the same 100,000 random public SNPs as scorer/background.npz, scored by all five fold models "
+                        "against their nulls and summarised by variant-scorer's variant_summary_across_folds.py (the "
+                        "mean of the five folds' scores): the reference for the percentiles of the mean of five "
+                        "(--folds all)")}
     tv = manifest["test_variants"]
     tv["pvalue_score_tolerance"] = PVALUE_SCORE_TOLERANCE
     tv["pvalue_source"] = ("variant-scorer 0e1e341 with -sh <the fold's null> (fold_<k>.variant_scores.shuffled.tsv), "
