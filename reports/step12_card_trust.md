@@ -273,4 +273,21 @@ G (after the build above): "Can you add also to the model card the ena accession
 - **Rebuilt:** jobs 1564215-1564228 (same order as before), all COMPLETED 14:52 in 18-22 s. Checks as before, all 14
   pass (checksums; only MODEL_CARD.md differs from the salmobase share; each card equals its preview).
 - **Dry runs** (14:53, log `<results>/logs/salmobase_sync_dry_cards_ena_20261201_1453.log`): checksums OK for all 14,
-  nothing deleted; the README's dry run as before. **The upload still waits for G's go-ahead.**
+  nothing deleted; the README's dry run as before.
+
+## On salmobase (2026-12-01 15:01)
+
+G: **"Yes, upload them"** (the 14 cards and the README).
+
+- **Releases:** `setsid -w env MODE=run scripts/08_salmobase_sync.sh <the 14>` on login-03 as a background task,
+  14:57:33-15:00:57, exit 0 (log `<results>/logs/salmobase_sync_cards_20261201_1457.log`). Each release was staged in
+  the salmobase share and sent; rsync's delta transfer sent 0.29-0.42 MB per model (the cards and checksums of
+  unchanged files). Every server copy matches its SHA256SUMS; nothing was deleted.
+- **README:** `MODE=run scripts/08_salmobase_readme.sh` on login-03, 14:57:40 (log
+  `<results>/logs/salmobase_readme_20261201_1457.log`): README.md and README.html sent; the server's copies match the
+  share's.
+- **Over HTTPS:** for all 14 models, MODEL_CARD.md and SHA256SUMS equal Orion's release, the card's checksum is the
+  one in SHA256SUMS, and the card has one trust section and a BioSample link per library (3-12). README.md and
+  README.html equal the share's copies, and README.md points to the trust section.
+- **A second dry run** (15:01, log `<results>/logs/salmobase_sync_dry_after_cards_20261201_1501.log`) transfers 0
+  files for every model and deletes nothing.

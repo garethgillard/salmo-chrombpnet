@@ -192,8 +192,9 @@ Not part of this work:
   1564089-1564102), checked (only MODEL_CARD.md changed) and dry-run with the salmobase README's update. G then asked
   for ENA accessions on the cards ("for traceability"): `scripts/ena_libraries.py` -> `cards/ena_libraries.tsv` (87
   libraries, 81 with an ENA run; the 2026 gill libraries get their fish's gill BioSample), a table under each card's
-  data (commit 6cd66ed); releases rebuilt again (jobs 1564215-1564228, 14:52), checked and dry-run. **The upload waits
-  for G's go-ahead** (step 12 report, last sections).
+  data (commit 6cd66ed); releases rebuilt again (jobs 1564215-1564228, 14:52), checked and dry-run. G: "Yes, upload
+  them": **on salmobase 15:01** (14 releases, 0.3-0.4 MB each by delta transfer, server copies match SHA256SUMS; the
+  README too); checked over HTTPS (step 12 report, last section).
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
