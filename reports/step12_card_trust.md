@@ -3,7 +3,7 @@
 G (2026-11-27): "We'll just give warnings for how well the models work in the end, how much they can be trusted."
 G (2026-12-01 08:25): "Wait until all the nulls are finished." They were, at 13:48 on 1 December (step 11 report).
 
-Drafted 14:45 for G's review; G (15:05): **"Yes, build them"**. Built at 15:35 (last section); the upload to
+Drafted 13:59 for G's review; G, after reading it: **"Yes, build them"**. Built at 14:39 (last section); the upload to
 salmobase waits for G's go-ahead. The plan, as drafted:
 
 1. Each model's section below goes into `cards/trust/<Model>.md`; `scripts/release_card.py` adds it to the card, with
@@ -234,7 +234,7 @@ Found while building the releases (step 6 report); made with the trust sections.
   to the salmobase share's copy (what the server has).
 - **Rebuilt:** `scripts/submit.sh --nice=1000 scripts/07_release.sbatch <model>`, jobs 1564089-1564102 (Gill, Liver,
   Brain, Testis, Ovary, Muscle, the three head kidney and the five DevMap models in that order), all COMPLETED on
-  cn-37 in 13-17 s, done 15:35.
+  cn-37 in 13-17 s, submitted 14:39, done 14:39:31.
 - **Checks** (all 14 pass): `sha256sum -c` OK; every SHA256SUMS line but MODEL_CARD.md's equals the salmobase share's
   copy, with the same number of files (30-31 and 15), so only the card changed; each card equals its preview apart
   from the commit line (82f4eb9); one trust section; no private paths.
