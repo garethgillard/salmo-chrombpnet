@@ -281,6 +281,8 @@ geometric mean of the five folds' p-values):
   within 2.3e-6 when both are sorted.
 - **Publishing: G (21:38 on 30 November): "Not yet".** The files stay in `<results>/null/v1/Gill/`; nothing is
   staged into the release or uploaded until G says so. Not asked again at each event.
+- **Published 15:49 on 1 December**, from the mean of five (salmo-snp DECISIONS #82): see "The mean of five, and the
+  p-value files on salmobase" below.
 - No threshold is set here: salmo-snp's p-value cut-off is G's (DECISIONS #81).
 
 ## Liver's p-values (done 23:41 on 30 November)
@@ -473,8 +475,66 @@ Files, in `<results>/null/v1/Ovary/`: `scorer/` (`null.npz`, 22 MB, sha256 39036
 | Ovary | 1.86% | 6.67% | 0.97% | 0.94% | 1561841 |
 
 The 100,000 random public SNPs, each scored by the fold that held its chromosome out. Each model's p-value files are in
-`<results>/null/v1/<Model>/` (`scorer/`, summaries; Gill also `gill_layer/`); none is on salmobase until G says so
-(G, 21:38 on 30 November: "Not yet").
+`<results>/null/v1/<Model>/` (`scorer/`, summaries; Gill also `gill_layer/`); on salmobase since 15:49 on 1
+December (next section).
+
+## The mean of five, and the p-value files on salmobase (2026-12-01)
+
+G, after the cards' upload: "Upload the gill p-values to salmobase". Before staging, salmo-snp's brief was read again
+(docs/CHROMBPNET.md on `claude/amazing-mendel-yr01wa`): it had changed after this run was set up (c98cc9e, read 29
+November, to e71005c, 19:43 that day: DECISIONS #81 and #82). The layers and the card now use **the mean of the five
+fold models**: the score file from the mean of five (`score` abs_logfc.mean, `effect` logfc.mean, `percentile` in a
+new `scorer/background_mean.npz` of the random SNPs' mean of five, `pvalue` abs_logfc.mean.pval, `jsd_pvalue`
+jsd.mean.pval), and `background_mean.npz` with a manifest block in each release. The files built on 30 November were
+the held-out version. Asked which to publish, G: **"Mean of five first"**. Then, told that the other four would lag
+behind Gill: **"Yes, rerun them for the other four. Get everything up to date, and delivered live on salmobase
+datafiles for salmo-snp to use them."**
+
+- **Code:** `null_summary.py` writes `<null dir>/background_mean.npz` (the random SNPs' mean-of-five abs_logfc and jsd,
+  sorted float32) and the layer's score file from the mean of five, with the published file's SNPs in its order;
+  `null_bundle.py` copies `background_mean.npz` into the bundle with a `background_mean` manifest block;
+  `chrombpnet_predict.py` 1.2.0 gives `--folds all` percentiles from `background_mean.npz` (commit 4d46ebb).
+  `predict_test.sbatch` gained test 5 (`--folds all`: every scored row has the mean of five, with percentiles and
+  p-values when the release has their files). Cards (00ecfb0): the file list names `null.npz` and
+  `background_mean.npz`, the scorer text the p-values, and the five trust sections a **P-values** bullet (the
+  held-out and mean-of-five shares at P < 0.01); `release_card.py` refuses a trust text that describes a null the
+  release lacks. Publishing scripts (91e529e): `14_null_publish.sh <model>` (checks the bundle against the scorer's
+  manifest and test SNPs, keeps the replaced files in `<results>/scorer/v1/superseded/<model>_20261201/`, copies the
+  bundle in) and `08_salmobase_layer.sh <model> <score file>` (a layer to `<model>/scores/`, salmo-snp's address).
+- **Gill:** summary job 1564473 (58 s) and scorer files 1564474 (7 min; both self-tests PASS). The layer
+  `gill_layer/chrombpnet_gill.tsv.gz` (sha256 0da409ca...): 216,586 rows, the published file's SNPs in its order;
+  P < 0.01 for 1.32% (JSD 1.75%), P < 0.05 for 5.15%, as the summary's mean-of-five shares; its |logFC| correlates
+  with the held-out one at r 0.79, so salmo-snp's gill values change. salmo-snp's reader at its current code
+  (`read_variant_scores`, from the branch's `snpdata/src`) reads all 216,586 rows; it does not use `pvalue` and
+  `jsd_pvalue` yet (salmo-snp's next pull request, as the brief says). Kept: the published file of 25 November
+  (sha256 88007cf6...) in `gill_layer/published_20261125/` and the held-out version of 30 November (b9f6fd22...) in
+  `gill_layer/superseded_heldout_20261130/`.
+- **Liver, Brain, Testis, Ovary:** summaries 1564561, 1564563, 1564565, 1564567 (30-36 s; the same shares as before)
+  and scorer files 1564562, 1564564, 1564566, 1564568 (5 min 47 s to 7 min 3 s; both self-tests PASS for each; the
+  rule on `null.npz` within its float32 ties).
+- **Into the releases:** `scripts/14_null_publish.sh <model>` for the five; releases rebuilt (Gill 1564612, Liver
+  1564708, Brain 1564710, Testis 1564712, Ovary 1564715) and the scorer tests run on each (1564613, 1564709, 1564711,
+  1564713, 1564716): all five tests pass for every model. Checks: against the salmobase share's copies only
+  `MODEL_CARD.md` and the scorer's `chrombpnet_predict.py` (1.2.0), `manifest.json` and `test_variants.tsv` changed,
+  and `null.npz` and `background_mean.npz` are new; the cards have the bullet and the file names; no private paths.
+- **Upload** (login-03): dry run 15:47 (`<results>/logs/salmobase_sync_dry_null5_20261201_1547.log`), then
+  `setsid -w env MODE=run scripts/08_salmobase_sync.sh Gill Liver Brain Testis Ovary`, 15:47:47-15:49:03
+  (`<results>/logs/salmobase_sync_null5_20261201_1547.log`): 21.6-24.9 MB sent per model; each server copy matches
+  its SHA256SUMS; nothing deleted. The layer: `MODE=run scripts/08_salmobase_layer.sh Gill
+  <results>/null/v1/Gill/gill_layer/chrombpnet_gill.tsv.gz`, 15:48:26
+  (`<results>/logs/salmobase_layer_Gill_20261201_1548.log`), to
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scores/`; the server's copy matches its `.sha256`.
+- **Over HTTPS:** the five SHA256SUMS equal Orion's, and `MODEL_CARD.md`, `scorer/manifest.json`,
+  `test_variants.tsv`, `chrombpnet_predict.py`, `null.npz` and `background_mean.npz` of each match their lines; the
+  layer is 0da409ca... A second dry run sends nothing (`<results>/logs/salmobase_sync_dry_after_null5_20261201_1549.log`).
+- **For salmo-snp to do** (its repository): the `chrombpnet_gill` entry of `snpdata/layers.yaml` still describes the
+  held-out fold ("Each SNP is scored by the fold model that held its chromosome out"); the file is now the mean of
+  five, and its `pvalue` and `jsd_pvalue` wait for salmo-snp's reader. The card's predictions can read each release's
+  `scorer/null.npz` and `background_mean.npz` (DECISIONS #82).
+- **Muscle**, which the brief now lists too: null array 1564569 (`scripts/submit.sh --nice=1000 --array=1-5%5
+  scripts/11_null_array.sbatch <results>/null/v1/tasks_muscle.tsv`; folds 0-4 on gn-1 and gn-2 from 15:29), its
+  summary 1564570 and scorer files 1564571 queued behind it; then the same publishing. The three head kidney models
+  follow once they have scorer files (the brief: "once their `scorer/` is published").
 
 ## The steps after the nulls
 

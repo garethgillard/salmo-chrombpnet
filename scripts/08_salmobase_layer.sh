@@ -32,7 +32,7 @@ if [ "$mode" = dry ]; then
   exit 0
 fi
 mkdir -p "$share/$dir"
-cp "$file" "$file.sha256" "$share/$dir/"
+cp -p "$file" "$file.sha256" "$share/$dir/"
 "${rs[@]}" "$share/$dir/$name" "$share/$dir/$name.sha256" "$host:datafiles/$dir/"
 ssh_ "cd datafiles/$dir && sha256sum -c --quiet $name.sha256" && echo "server copy matches its .sha256" ||
   { echo "server copy differs" >&2; exit 1; }
