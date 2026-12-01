@@ -1052,6 +1052,17 @@ Details and job logs: `reports/step0_setup.md`.
     JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other models' nulls end
     about Tuesday evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the gill results are
     checked and usable for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.
+  - **The same release data for every model (G, 2026-12-01 evening: "make sure all the release data is the same for
+    every model"):** the three head kidney and five DevMap releases had no `benchmark/`, `scorer/` or null. Queued
+    20:20 by `scripts/15_catchup_submit.sh` (job IDs in `<results>/benchmark/chain_jobs_catchup.tsv`; step 6 report,
+    last section): the benchmark scoring array 1566829 (80 tasks, `scripts/06_bench_array.sbatch`: each model's five
+    held-out and five agreement scorings), then per model its tests, scorer files and release; the null array 1566830
+    (40 tasks) after the whole scoring array, then per model its null summary and null scorer files. Both arrays start
+    at %1 (with Muscle's five nulls, six GPUs): raise them with `scontrol update JobId=<array> ArrayTaskThrottle=<n>`
+    as Muscle's tasks end, keeping ours at six. No genotyped fish or caQTL for these models, so their benchmark is fold
+    agreement, per-fold QC and the cross-model tables. About 19 GPU-hours of scoring and 210 of nulls: done about
+    midday Thursday 3 December at six GPUs. Then their trust texts (P-values bullet, no more "no scorer"), the same
+    publishing as the other six (G's "delivered live on salmobase datafiles"), and both READMEs.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

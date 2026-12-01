@@ -535,6 +535,11 @@ datafiles for salmo-snp to use them."**
   scripts/11_null_array.sbatch <results>/null/v1/tasks_muscle.tsv`; folds 0-4 on gn-1 and gn-2 from 15:29), its
   summary 1564570 and scorer files 1564571 queued behind it; then the same publishing. The three head kidney models
   follow once they have scorer files (the brief: "once their `scorer/` is published").
+- **The head kidney and DevMap models** (G, 2026-12-01 evening: "make sure all the release data is the same for every
+  model"): their benchmark scoring and scorer files first (step 6 report, last section), then the null array 1566830
+  (40 tasks, `<results>/null/v1/tasks_catchup.tsv`, after the scoring array 1566829), each model's summary and scorer
+  files behind its five tasks (`<results>/benchmark/chain_jobs_catchup.tsv`, columns 5 and 6); then the same
+  publishing.
 
 ## The steps after the nulls
 

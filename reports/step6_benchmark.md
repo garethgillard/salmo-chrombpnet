@@ -918,6 +918,37 @@ but not too long ... Push this to salmobase."
   files match the share's over HTTPS, and every link in the page answers (GitHub, salmo-snp, ChromBPNet, the DOIs,
   the licence, the AQUA-FAANG README, `AtlanticSalmon/v1/`).
 
+## The head kidney and DevMap models: benchmark scoring and scorer files (2026-12-01)
+
+G (2026-12-01 evening): "make sure all the release data is the same for every model". The three head kidney and five
+DevMap releases had only QC and motifs (no `benchmark/`, `scorer/` or null), since `06_bench_submit.sh` scored only the
+BodyMap and gill models. Now they get the same steps:
+
+- **Scoring** (`scripts/06_bench_array.sbatch`, one GPU array so a throttle keeps ours at six GPUs): each model's five
+  folds score their held-out part of the same benchmark list (241,881 SNPs; with the peaks, for active-allele
+  quantiles and the scorer's peak predictions), then the 11,715 agreement SNPs with every fold (no peaks).
+- **Tests** (`06_bench_model.sbatch`): there are no genotyped fish (only the 12 BodyMap fish are genotyped) and no caQTL
+  for head kidney or embryos, so the tests are fold agreement and per-fold QC; their held-out scores of the other
+  tissues' allelic-imbalance sites go into the cross-model tables (`06_bench_cross.sbatch`, after all eight).
+- **Scorer files** (`09_scorer_bundle.sbatch`), then the release with both (`07_release.sbatch`; not uploaded: the nulls
+  follow, step 11 report).
+- Submitted 20:20 by `scripts/15_catchup_submit.sh <eight models>`: scoring array 1566829 (80 tasks, at %1 while
+  Muscle's five nulls run), null array 1566830 (40 tasks, after the scoring array); per model (tests, scorer, release,
+  null summary, null scorer):
+
+  | Model | Tests | Scorer | Release | Null summary | Null scorer |
+  |---|---|---|---|---|---|
+  | HeadKidney_invivo_pbs | 1566831 | 1566832 | 1566833 | 1566834 | 1566835 |
+  | HeadKidney_invivo_polyIC | 1566836 | 1566837 | 1566838 | 1566839 | 1566840 |
+  | HeadKidney_invivo_vibrio | 1566841 | 1566842 | 1566843 | 1566844 | 1566845 |
+  | LateBlastulation | 1566846 | 1566847 | 1566848 | 1566849 | 1566850 |
+  | MidGastrulation | 1566851 | 1566852 | 1566853 | 1566854 | 1566855 |
+  | EarlySomitogenesis | 1566856 | 1566857 | 1566858 | 1566859 | 1566860 |
+  | MidSomitogenesis | 1566861 | 1566862 | 1566863 | 1566864 | 1566865 |
+  | LateSomitogenesis | 1566866 | 1566867 | 1566868 | 1566869 | 1566870 |
+
+  Cross-model tables 1566871 after every model's tests.
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
