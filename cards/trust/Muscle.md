@@ -11,4 +11,11 @@ sequence bias; yet its allele effects agree with allelic imbalance in muscle (62
 - **Fold agreement:** 0.55-0.61, the lowest of the tested models: the five folds often disagree on the size of an
   effect, so a SNP's score depends more than usual on which fold scored it.
 - **Tissue-specific:** on the muscle fish-sites the other tissues' models are right at 49-57%.
+- **P-values** (`scorer/null.npz`): against each fold's null of 1,000,000 dinucleotide-shuffled variants, as
+  Marderstein, Kundu et al. made them with variant-scorer (bioRxiv 2025,
+  [doi:10.1101/2025.02.18.638922](https://doi.org/10.1101/2025.02.18.638922); Nat Genet 2026,
+  [doi:10.1038/s41588-026-02619-6](https://doi.org/10.1038/s41588-026-02619-6)). Of 100,000 random public SNPs, 2.1%
+  reach P < 0.01 scored by the fold that held their chromosome out, and 1.0% by the mean of the five folds (the
+  geometric mean of their p-values, the more conservative). A p-value ranks a SNP against shuffled sequence; it is not a
+  false-positive rate among real SNPs, and an effect that comes from the Tn5 bias above can still reach a small p-value.
 - MYOG, MEF2 and SIX1, the muscle regulators, are among its motifs; no sign of Ss4R leakage.

@@ -1047,8 +1047,11 @@ Details and job logs: `reports/step0_setup.md`.
     then "Get everything up to date, and delivered live on salmobase datafiles for salmo-snp to use them"): the five
     releases gained scorer/null.npz and background_mean.npz (scorer 1.2.0, P-values bullet on the cards) and
     Gill/scores/chrombpnet_gill.tsv.gz is the mean of five with pvalue and jsd_pvalue (sha256 0da409ca); step 11 report,
-    last section. Muscle's nulls run (array 1564569 from 15:29; summary 1564570, scorer 1564571), then the same
-    publishing. When training's last tasks have all started, raise the null array's limit (`scontrol update
+    last section. Muscle's nulls (array 1564569 from 15:29) done 21:16-21:21 (5 h 47 min-5 h 52 min, 41-48 GB); its
+    summary (1564570, 23 s) done 21:21: random public SNPs |logFC| P < 0.01 2.06% held out (1.03% mean of five), P <
+    0.05 7.09%; JSD 1.24%. Its scorer files (1564571) from 21:22, then the same publishing (P-values bullet in
+    `cards/trust/Muscle.md`). The scoring array 1566829 raised to six at 21:23 and the null array 1566830 to six (it
+    starts after the scoring array). When training's last tasks have all started, raise the null array's limit (`scontrol update
     JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other models' nulls end
     about Tuesday evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the gill results are
     checked and usable for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.

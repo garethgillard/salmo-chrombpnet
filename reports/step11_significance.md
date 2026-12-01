@@ -533,7 +533,10 @@ datafiles for salmo-snp to use them."**
   `scorer/null.npz` and `background_mean.npz` (DECISIONS #82).
 - **Muscle**, which the brief now lists too: null array 1564569 (`scripts/submit.sh --nice=1000 --array=1-5%5
   scripts/11_null_array.sbatch <results>/null/v1/tasks_muscle.tsv`; folds 0-4 on gn-1 and gn-2 from 15:29), its
-  summary 1564570 and scorer files 1564571 queued behind it; then the same publishing. The three head kidney models
+  summary 1564570 and scorer files 1564571 queued behind it; then the same publishing. Done 21:16-21:21 (5 h 47 min-5 h
+  52 min, 41-48 GB); summary 1564570 (23 s): random public SNPs |logFC| P < 0.01 2.06% held out, 1.03% mean of five
+  (P < 0.05 7.09% and 4.38%); JSD 1.24% and 0.62%; logFC both tails 2.09%. Null quantiles beside the random SNPs':
+  |logFC| 0.150 against 0.211 at the 99th percentile, 0.326 against 0.616 at the 99.9th. The three head kidney models
   follow once they have scorer files (the brief: "once their `scorer/` is published").
 - **The head kidney and DevMap models** (G, 2026-12-01 evening: "make sure all the release data is the same for every
   model"): their benchmark scoring and scorer files first (step 6 report, last section), then the null array 1566830
