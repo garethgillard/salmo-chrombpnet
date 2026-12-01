@@ -175,6 +175,9 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **Testis fold 1** (task 17, job 1561783, gn-0) ran 02:23 to 07:30 (5 h 6 min; peak memory 40 GB): the null 4 h 2
   min, the peaks 28 min, the null scores 12 min, the random SNPs 24 min. 1,000,000 null rows, 100,000 random SNPs.
   Ovary fold 2 (task 23, job 1561828) started 07:30 on gn-2.
+- **Testis fold 2** (task 18, job 1561787, gn-1) ran 02:58 to 07:58 (5 h 0 min; peak memory 39 GB): the null 3 h 57
+  min, the peaks 28 min, the null scores 12 min, the random SNPs 23 min. 1,000,000 null rows, 100,000 random SNPs.
+  Ovary fold 3 (task 24, job 1561833) started 07:58 on its GPU. Ovary fold 4 (task 25) is the last task left to start.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
