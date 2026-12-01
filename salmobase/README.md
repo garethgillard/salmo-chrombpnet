@@ -49,7 +49,8 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
 
 ## In each model folder
 
-- `MODEL_CARD.md`: **start here**. The data, training, quality of each fold, benchmark, how to use it, licence.
+- `MODEL_CARD.md`: **start here**. The data, training, quality of each fold, benchmark, how far to trust the model,
+  how to use it, licence.
 - `folds/fold_<k>/chrombpnet_nobias.h5`: the five bias-free models (Keras), one per chromosome fold. Score a SNP with
   the fold that held its chromosome out. `chrombpnet.h5` is the same model with the Tn5 bias model added back.
 - `scorer/`: ONNX copies of the models and `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed).
@@ -86,8 +87,8 @@ Input: a VCF, or a table of chrom, pos, ref and alt (Ssal_v3.1, 1-based). Output
   benchmarked on SNPs: allelic imbalance in the ATAC-seq reads of the genotyped fish, caQTL lead SNPs (not Gill), and
   agreement between folds. Each card gives its model's results; the full reports are in the repository's `reports/`.
 
-They are predictions, not measurements. Use the scores to rank variants for follow-up, and check the model card's
-quality and benchmark sections first.
+They are predictions, not measurements. Use the scores to rank variants for follow-up, and read the model card's
+"How far to trust this model" section first: it says what was tested, what wasn't, and each model's weak spots.
 
 ## Licence and citation
 

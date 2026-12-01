@@ -5,6 +5,11 @@ qc/summary.json and leakage.tsv, and the benchmark tables the release holds (07_
 internal tests). Writes <release dir>/qc.tsv and prints the card (Markdown) to stdout. The card is public: no internal
 notes (models.tsv's note column), no Orion paths.
 
+The card's "How far to trust this model" section (G, 2026-11-27: "We'll just give warnings for how well the models work
+in the end, how much they can be trusted") is cards/trust/<model>.md (its first paragraph, "**In short:** ...", is also
+the card's "Trust:" line) followed by cards/common_trust.md; reports/step12_card_trust.md says where they came from.
+cards/data_notes/<model>.md, when there is one, goes under the card's data table.
+
 Usage (ChromBPNet image): python release_card.py <repo> <results> <run> <model> <release dir> <version> <commit>
                                                  <image> <release benchmark dir or ->
 """
@@ -48,6 +53,21 @@ qc = pd.DataFrame(qc)
 qc.to_csv(os.path.join(rel, "qc.tsv"), sep="\t", index=False, float_format="%.4g")
 n_peaks = sum(1 for _ in open(os.path.join(res, "peaks", f"{model}.narrowPeak")))
 has_scorer = os.path.isfile(os.path.join(rel, "scorer", "manifest.json"))
+trust_file = os.path.join(repo, "cards", "trust", f"{model}.md")
+if not os.path.isfile(trust_file):
+    sys.exit(f"no {trust_file}: write the model's trust section first (reports/step12_card_trust.md)")
+trust = open(trust_file).read().strip()
+short = trust.split("\n\n")[0]
+if not short.startswith("**In short:** "):
+    sys.exit(f"{trust_file} must start with '**In short:** '")
+short = " ".join(short[len("**In short:** "):].split()).rstrip(".")
+common = open(os.path.join(repo, "cards", "common_trust.md")).read().strip()
+data_note = os.path.join(repo, "cards", "data_notes", f"{model}.md")
+data_note = open(data_note).read().strip() if os.path.isfile(data_note) else ""
+nonpeaks = row.get("nonpeaks", "")
+background = ("ChromBPNet's non-peak regions per fold, GC-matched to "
+              f"{int(nonpeaks):,} randomly sampled training peaks (for a close GC match)" if nonpeaks.isdigit()
+              else "ChromBPNet's GC-matched non-peak regions per fold")
 AQUAFAANG = ("Baudement M-O, Perojil Morata D, Gillard GB, ..., Kent MP, Lien S, Macqueen DJ. Developmental contexts of "
              "gene-regulatory evolution following whole genome duplication in salmonids. Nat Ecol Evol 2026;10:1959-1981, "
              "doi:10.1038/s41559-026-03171-6")
@@ -80,6 +100,7 @@ def cell(x):
 lines = [f"# ChromBPNet model: {model} (Atlantic salmon, Ssal_v3.1; release {version})", "",
          "Bias-factorized ChromBPNet models of ATAC-seq accessibility, trained on AQUA-FAANG data. Five models, one per "
          "chromosome fold: score each variant with the fold that held its chromosome out.", "",
+         f"**Trust:** {short} (see *How far to trust this model*).", "",
          "## Data", "",
          f"- Dataset: AQUA-FAANG {row['dataset']}.",
          "- Conditions merged (reads summed; peaks called by MACS2 on all their reads, nf-core/atacseq 1.2.1's command):" if len(members) > 1
@@ -90,8 +111,9 @@ for c in members:
     reads = s.get("reads", "")
     reads = f"{int(reads):,}" if str(reads).isdigit() else reads
     lines.append(f"| {c} | {s.get('lab', '')} | {s.get('replicates', '')} ({n.get('note', '')}) | {reads} |")
-lines += ["", f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, peaks within 1,057 bp of the AQUA-FAANG "
-          "blacklist removed); background regions: ChromBPNet's GC-matched non-peak regions per fold.", "",
+lines += [""] + ([data_note, ""] if data_note else [])
+lines += [f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, peaks within 1,057 bp of the AQUA-FAANG "
+          f"blacklist removed); background regions: {background}.", "",
           "## Model", "",
           "- ChromBPNet's defaults: input 2,114 bp, output 1,000 bp (profile and total counts), 512 filters, 8 dilated "
           "layers, jitter 500 bp, up to 50 epochs with early stopping after 5.",
@@ -123,8 +145,10 @@ for r in qc.itertuples():
                  f"{ci(r.lore_r_minus_no_partner, r.lore_ci_low, r.lore_ci_high)} | "
                  f"{ci(r.aore_r_minus_no_partner, r.aore_ci_low, r.aore_ci_high)} | "
                  f"{ci(r.noblock_r_minus_no_partner, r.noblock_ci_low, r.noblock_ci_high)} |")
-lines += ["", "Tn5 bias: 'corrected' when every Tn5 motif's mean response of the bias-free model is below 0.003 "
-          "(ChromBPNet's test).",
+lines += ["", "Tn5 bias: ChromBPNet's check inserts each of five Tn5 motifs into background regions of the test "
+          "chromosomes and takes the largest value of the bias-free model's profile, averaged over the regions (rounded "
+          "to three decimals; a flat profile is 0.001). 'corrected' when all five are below 0.003; the column gives the "
+          "largest.",
           "",
           "Ss4R columns: counts r in test peaks, minus that of the test peaks whose Ss4R homeolog is not on a training "
           "chromosome (95% CI); for test peaks whose homeolog is on a training chromosome, in LORe and in AORe regions, "
@@ -139,6 +163,7 @@ if bench != "-" and os.path.isfile(os.path.join(bench, "summary.tsv")):
              "eqtl.tsv": "Synchrosmolt gill eQTLs", "folds.tsv": "fold agreement", "qc.tsv": "per-fold QC"}
     have = [f"{f}: {d}" for f, d in about.items() if os.path.isfile(os.path.join(bench, f))]
     lines += ["", f"Details in `benchmark/` ({'; '.join(have)}).", ""]
+lines += ["## How far to trust this model", "", trust, "", "**For every model:**", "", common, ""]
 if has_scorer:
     lines += ["## Score your own SNPs", "",
               "With the scorer in this release, `scorer/chrombpnet_predict.py`. It needs Python 3.9 or newer with numpy "
@@ -164,7 +189,7 @@ lines += ["## Use with variant-scorer", "",
           "-m folds/fold_<k>/chrombpnet_nobias.h5 -p training_peaks.narrowPeak.gz -o <out> --no_hdf5 -n 0 --merge`",
           "(both strands averaged; logFC = log2 of predicted counts, alt over ref).", "",
           "## Licence and citation", "",
-          "- The models and the scorer: copyright Norwegian University of Life Sciences (NMBU), "
+          f"- The models{' and the scorer' if has_scorer else ''}: copyright Norwegian University of Life Sciences (NMBU), "
           "[PolyForm Noncommercial 1.0.0](LICENSE), as salmo-snp: free for research, teaching and other noncommercial "
           "use, including by universities, public "
           "research institutes and government bodies. Commercial use (for example by breeding companies) needs NMBU's "

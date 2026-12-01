@@ -1,0 +1,1 @@
+- Gonad_Mature_Male R3's library does not match fish A22's genotypes (see *How far to trust this model*).
