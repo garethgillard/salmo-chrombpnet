@@ -973,6 +973,11 @@ BodyMap and gill models. Now they get the same steps:
     highest so far (Brain 0.77); counts r 0.631.
   - Scorer files (1566847, 5 min): both backends PASS (largest difference 1.1e-5).
   - Release (1566848): `benchmark/` and `scorer/`; checksums OK; no private paths.
+- **MidGastrulation** done 23:13:
+  - Tests (1566851, 1 min): fold agreement r 0.758 (0.726-0.781; held-out fold against the other four, r 0.844);
+    counts r 0.641.
+  - Scorer files (1566852, 5 min): both backends PASS (largest difference 1.1e-5).
+  - Release (1566853): `benchmark/` and `scorer/`; checksums OK; no private paths. Scoring at 53 of 80 tasks.
 
 ## Licence and serving (G, 2026-11-24)
 
