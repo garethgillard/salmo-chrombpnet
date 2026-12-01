@@ -957,6 +957,11 @@ BodyMap and gill models. Now they get the same steps:
   - Scorer files (1566832, 4 min): ONNX and Keras both PASS (largest difference 4.7e-6).
   - Release (1566833): `benchmark/` (folds.tsv, qc.tsv, summary.tsv; no eQTL rows) and `scorer/`; no private paths.
     Its card still carries the old trust text ("no scorer"), until the nulls are done.
+- **HeadKidney_invivo_polyIC** done 22:18:
+  - Tests (1566836, 1 min): fold agreement r 0.721 (0.687-0.744; held-out fold against the other four, r 0.805);
+    counts r 0.667.
+  - Scorer files (1566837, 5 min): both backends PASS (largest difference 6.7e-6).
+  - Release (1566838): `benchmark/` and `scorer/`; checksums OK; no private paths.
 
 ## Licence and serving (G, 2026-11-24)
 
