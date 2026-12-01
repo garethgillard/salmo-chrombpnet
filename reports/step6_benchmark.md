@@ -882,6 +882,17 @@ LateSomitogenesis`): checksums OK for each; 80 files, 2.59 GB, all new; nothing 
 on the login node (`setsid -w env MODE=run scripts/08_salmobase_sync.sh <the five>`, log
 `<results>/logs/salmobase_sync_DevMap5_20261201_0229.log`).
 
+- **Uploaded 02:29-02:30:35** (exit 0): each release staged in `/mnt/project/ELIXIR/salmobase/datafiles/...` and sent
+  (about 519 MB each); the server's copy of each matches its SHA256SUMS.
+- **Public** at <https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/> for all five:
+  MODEL_CARD.md, LICENSE and fold 0's bias-free model, downloaded over HTTPS at 02:31, match their checksums, and each
+  SHA256SUMS is identical to Orion's. A second dry run sends nothing and deletes nothing.
+- **All 14 models are on salmobase now** (Gill, Liver, Brain, Testis, Ovary, Muscle, the three head kidney
+  conditions and the five DevMap stages; each one's SHA256SUMS answers over HTTPS). Left for the releases: the cards'
+  trust and warnings sections and the wording fixes (G, 27 November: "We'll just give warnings for how well the models
+  work in the end"), then a re-upload with G's go-ahead; and, if G wants them published, the p-value files (step 11
+  report).
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
