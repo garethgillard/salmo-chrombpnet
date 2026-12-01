@@ -144,6 +144,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   scorer files ran at once (next section). Brain fold 4 (task 15, job 1561757) started 23:37 on its GPU: all five
   Brain nulls running. Brain's summary (job 1561758) and scorer files (1561759) were queued at 23:44, as Liver's,
   with `--dependency=afterok:1559129_11:1559129_12:1559129_13:1559129_14:1559129_15`.
+- **01:15 on 1 December: limit 6.** LateSomitogenesis fold 4, training's last task, ended at 01:10, so the null
+  array has all six of our GPUs; the limit went up to 6, and Testis fold 0 (task 16, job 1561760) started 01:15 on
+  gn-0. Left after the five Brain nulls: Testis (tasks 16-20) and Ovary (21-25), at six at a time; at about 5.5 h
+  each, they end about 13:00-14:00 on 1 December if the GPUs stay ours.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
