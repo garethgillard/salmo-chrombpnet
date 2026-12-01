@@ -247,3 +247,30 @@ Found while building the releases (step 6 report); made with the trust sections.
 - **Upload: waits for G's go-ahead.** Then, on a login node, as background tasks:
   `setsid -w env MODE=run scripts/08_salmobase_sync.sh <the 14> > <results>/logs/salmobase_sync_cards_<YYYYMMDD_HHMM>.log 2>&1`
   and `MODE=run scripts/08_salmobase_readme.sh`; then MODEL_CARD.md and SHA256SUMS of each model checked over HTTPS.
+
+## ENA accessions on the cards (2026-12-01)
+
+G (after the build above): "Can you add also to the model card the ena accession numbers to samples for traceability".
+
+- **`scripts/ena_libraries.py`** (run on login-03; it reads ENA's portal API) writes `cards/ena_libraries.tsv`: each
+  training library's ENA project, run, experiment and BioSample, with ENA's library name and sample alias. It matches
+  each library (samples.tsv's condition and replicate) through the design file of its BAM's nf-core run: BodyMap
+  (PRJEB47408) by the NMBU library code in the FASTQ name (ENA's library_name), DevMap (PRJEB51854) and ImmunoMap
+  (PRJEB50077) by the run accession in the FASTQ name.
+- **87 libraries** in the 27 conditions the models use: 81 with an ENA run (48 BodyMap, 18 ImmunoMap in vivo, 15
+  DevMap). The six 2026 gill libraries (the Gill model) are not in ENA yet; each gets its fish's BodyMap gill
+  BioSample (sample alias `SSA_NMBU_<fish>_Gi`) and no run.
+- **Checks, all passed:** every library matched once and to its dataset's project; for BodyMap, ENA's fish and tissue
+  equal conditions.tsv's fish in replicate order and the condition's tissue (so Gonad_Mature_Male R3 is A22's library
+  in ENA too: the mismatch with A22's genotypes, on the Testis card, is in the reads, not the labels); for ImmunoMap,
+  ENA's fish number equals the replicate. The DevMap samples are pools of 40, 30, 20, 10 and 5 embryos (LateBlastulation
+  to LateSomitogenesis).
+- **The card:** under the data table (and Testis's A22 line), "Libraries, with their raw reads in ENA (<project>):" and
+  a table of condition, replicate, fish (or pool), ENA run, experiment and BioSample, each linked to the ENA browser.
+  Gill's says the libraries were made in 2026 from the same fish and are not in ENA yet, with each fish's gill
+  BioSample. Commit 6cd66ed.
+- **Preview:** the 14 cards differ from the 14:39 build only by the table; no Orion paths, user names or eQTL mentions.
+- **Rebuilt:** jobs 1564215-1564228 (same order as before), all COMPLETED 14:52 in 18-22 s. Checks as before, all 14
+  pass (checksums; only MODEL_CARD.md differs from the salmobase share; each card equals its preview).
+- **Dry runs** (14:53, log `<results>/logs/salmobase_sync_dry_cards_ena_20261201_1453.log`): checksums OK for all 14,
+  nothing deleted; the README's dry run as before. **The upload still waits for G's go-ahead.**
