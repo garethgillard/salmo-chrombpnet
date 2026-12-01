@@ -154,6 +154,10 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **Brain fold 2** (task 13, job 1561732, gn-1) ran 21:57 to 02:58 (5 h 1 min; peak memory 38 GB): the null 3 h 56
   min, the peaks 29 min, the null scores 12 min, the random SNPs 24 min. 1,000,000 null rows, 100,000 random SNPs.
   Testis fold 2 (task 18, job 1561787) started 02:58 on its GPU.
+- **Brain fold 1** (task 12, job 1561731, gn-1) ran 21:54 to 03:04 (5 h 10 min; peak memory 39 GB): the null 4 h 4
+  min, the peaks 30 min, the null scores 12 min, the random SNPs 24 min. 1,000,000 null rows, 100,000 random SNPs.
+  Testis fold 3 (task 19, job 1561788) started 03:04 on its GPU. Brain folds 3 and 4 are left (about 03:20 and
+  04:45); then Brain's summary and scorer files.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
