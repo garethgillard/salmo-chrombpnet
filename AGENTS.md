@@ -181,10 +181,11 @@ Not part of this work:
   model, from its QC and benchmark (for example Testis's weak allelic imbalance, Ovary's Tn5 check, Brain's weak LORe
   hint, caQTL and eQTL results near chance). Weak spots found along the way are recorded for it, not fixed by
   retraining. The uploaded releases are then updated with the new cards (same upload rules). G kept this after
-  TF-MoDISco found 22% (Ovary) and 30% (Muscle) of seqlets in Tn5-like motifs: "Upload both" (2026-11-28, Ovary and
-  head kidney (pbs)), so Ovary went up with its Tn5 warning still to come; Muscle too ("Yes, upload it",
-  2026-11-28). When: G (2026-12-01 08:25), "Wait until all the nulls are finished": draft the sections (for G's
-  review) once the null array's 25 tasks and Testis's and Ovary's summary and scorer files are done, not before.
+  TF-MoDISco found 22% (Ovary) and 30% (Muscle) of seqlets in Tn5-like motifs: "Upload both" (2026-11-28, Ovary and head
+  kidney (pbs)), so Ovary went up with its Tn5 warning still to come; Muscle too ("Yes, upload it", 2026-11-28). When: G
+  (2026-12-01 08:25), "Wait until all the nulls are finished": draft the sections (for G's review) once the null array's
+  25 tasks and Testis's and Ovary's summary and scorer files are done, not before. All were done 13:48 on 2026-12-01, so
+  drafting is next.
 - **Scorer of your own SNPs** (G, 2026-11-25: "prepare the git repo to be ready to use to run the prediction
   function on user data for the gill model and output simple clear results for downstream analysis and visualization
   by the user and by the salmo-snp portal"). Built as Plan step 7's scorer (`reports/step7_scorer.md`, `README.md`):
@@ -978,7 +979,7 @@ Details and job logs: `reports/step0_setup.md`.
     files pass (05:14), and the release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to
     salmobase at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details:
     `reports/step5_tissue_models.md`.
-  - **Significance (2026-12-01 13:30; `reports/step11_significance.md`):** G asked for empirical p-values against a
+  - **Significance (2026-12-01 13:50; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
     1559124): 49 min; full run about 145 GPU-hours. G (22:00): "Two GPUs now, Gill first": null array 1559129 (25 tasks,
@@ -1027,14 +1028,17 @@ Details and job logs: `reports/step0_setup.md`.
     random public SNPs |logFC| P < 0.01 1.63% held out (0.82% mean of five), P < 0.05 5.62%; JSD 0.92%; publishing waits
     for G. Ovary's summary (1561840) and scorer files (1561841) queued behind Ovary's nulls (tasks 21-25). Ovary fold 0
     done 10:02 (5 h 23 min, 39 GB); four tasks left, the last ending about 13:35. Ovary fold 1 done 11:40 (5 h 25 min,
-    39 GB). Ovary fold 2 done 12:58 (5 h 29 min, 39 GB); Ovary fold 3 done 13:25 (5 h 27 min, 43 GB); one left (fold 4,
-    about 13:40). Publishing them waits for G's go-ahead (G, 21:38: "Not yet": leave them in <results>/null/v1/Gill/ and
-    don't re-ask at each event; G says when); scorer/manifest.json, test_variants.tsv and chrombpnet_predict.py would
-    change in place (the spec says nothing there changes). When training's last tasks have all started, raise the null
-    array's limit (`scontrol update JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six;
-    the other models' nulls end about Tuesday evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G
-    when the gill results are checked and usable for salmo-snp (G, 22:25); publishing them on salmobase needs G's
-    go-ahead.
+    39 GB). Ovary fold 2 done 12:58 (5 h 29 min, 39 GB); Ovary fold 3 done 13:25 (5 h 27 min, 43 GB). Ovary fold 4 done
+    13:41 (5 h 30 min, 42 GB): the null array's 25 tasks are all done (22:12 on 29 November to 13:41 on 1 December; 136
+    GPU-hours). Ovary's summary (1561840, 23 s) and scorer files (1561841, 6 min 48 s; both backends PASS) done 13:48,
+    in <results>/null/v1/Ovary/: random public SNPs |logFC| P < 0.01 1.86% held out (0.97% mean of five), P < 0.05
+    6.67%; JSD 0.94%. All five models' p-values are ready (Gill, Liver, Brain, Testis, Ovary). Publishing them waits for
+    G's go-ahead (G, 21:38: "Not yet": leave them in <results>/null/v1/Gill/ and don't re-ask at each event; G says
+    when); scorer/manifest.json, test_variants.tsv and chrombpnet_predict.py would change in place (the spec says
+    nothing there changes). When training's last tasks have all started, raise the null array's limit (`scontrol update
+    JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other models' nulls end
+    about Tuesday evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the gill results are
+    checked and usable for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
