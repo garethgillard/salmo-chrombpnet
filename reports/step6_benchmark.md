@@ -978,6 +978,11 @@ BodyMap and gill models. Now they get the same steps:
     counts r 0.641.
   - Scorer files (1566852, 5 min): both backends PASS (largest difference 1.1e-5).
   - Release (1566853): `benchmark/` and `scorer/`; checksums OK; no private paths. Scoring at 53 of 80 tasks.
+- **EarlySomitogenesis** done 23:36:
+  - Tests (1566856, 1 min): fold agreement r 0.754 (0.730-0.784; held-out fold against the other four, r 0.830);
+    counts r 0.629.
+  - Scorer files (1566857, 5 min): both backends PASS (largest difference 8.0e-6).
+  - Release (1566858): `benchmark/` and `scorer/`; checksums OK; no private paths. Scoring at 62 of 80 tasks.
 
 ## Licence and serving (G, 2026-11-24)
 
