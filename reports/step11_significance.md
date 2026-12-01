@@ -178,6 +178,11 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
 - **Testis fold 2** (task 18, job 1561787, gn-1) ran 02:58 to 07:58 (5 h 0 min; peak memory 39 GB): the null 3 h 57
   min, the peaks 28 min, the null scores 12 min, the random SNPs 23 min. 1,000,000 null rows, 100,000 random SNPs.
   Ovary fold 3 (task 24, job 1561833) started 07:58 on its GPU. Ovary fold 4 (task 25) is the last task left to start.
+- **Testis fold 3** (task 19, job 1561788, gn-1) ran 03:04 to 08:11 (5 h 7 min; peak memory 39 GB): the null 4 h 3
+  min, the peaks 28 min, the null scores 12 min, the random SNPs 24 min. 1,000,000 null rows, 100,000 random SNPs.
+  Ovary fold 4 (task 25), the array's last task, started 08:11 on its GPU: all 25 tasks have started. Ovary has the
+  most peaks (441,527; Liver 392,222 took 41 min), so its runs should take about 5.5 h, as Liver's: the last end
+  about 13:45 on 1 December, with Ovary's summary and scorer files a few minutes after.
 
 ## Gill's p-values (done 16:53 on 30 November)
 
