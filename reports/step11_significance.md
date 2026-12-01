@@ -148,6 +148,9 @@ against a shuffled null" (on salmo-snp's branch `claude/amazing-mendel-yr01wa`, 
   array has all six of our GPUs; the limit went up to 6, and Testis fold 0 (task 16, job 1561760) started 01:15 on
   gn-0. Left after the five Brain nulls (ending about 02:45-05:00): Testis folds 1-4 and Ovary folds 0-4, nine
   tasks, six at a time; at about 5.5 h each, the last end about 14:00-16:00 on 1 December if the GPUs stay ours.
+- **Brain fold 0** (task 11, job 1561629, gn-0) ran 21:18 to 02:23 (5 h 6 min; peak memory 42 GB): the null 3 h 59
+  min, the peaks 30 min (275,643), the null scores 13 min, the random SNPs 23 min. 1,000,000 null rows, 100,000
+  random SNPs. Testis fold 1 (task 17, job 1561783) started 02:23 on its GPU.
 
 ## Gill's p-values (done 16:53 on 30 November)
 

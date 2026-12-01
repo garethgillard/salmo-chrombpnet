@@ -850,6 +850,38 @@ MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other
   nothing deleted. It goes up with the other DevMap releases (G, 21:09 on 29 November: "Wait for all DevMap"): four of
   the five are ready, LateSomitogenesis's release (1547350) follows its training.
 
+## LateSomitogenesis's release (built 2026-12-01 02:24)
+
+`<results>/release/v1/LateSomitogenesis/` (job 1547350, 6 s, after its TF-MoDISco): 496 MB, 16 files: the five fold
+models (bias-free, and with the bias model), the training peaks (125,576), `qc.tsv`, `motifs_fold4.txt`, LICENSE,
+MODEL_CARD.md and SHA256SUMS. No `benchmark/` and no `scorer/`, as for the other DevMap models.
+
+- **Quality:** counts r 0.608-0.634 in test peaks (bias model alone 0.138-0.170), profile JSD 0.568-0.574 (the best of
+  the three somitogenesis models), Tn5 corrected in all five folds (at most 0.002). No sign of Ss4R leakage in any
+  fold. Fold 3 (0.608) is below Early- and MidSomitogenesis on the same test chromosomes (0.633-0.634): one for the
+  card's warnings.
+- **TF-MoDISco** (fold 4, job 1543198, 1 h 14 min on cn-37): 35 motifs from 21,470 seqlets, none in a motif whose best
+  match is Tn5. SP/KLF is the largest (5,865 seqlets), then CTCF (5,178), NFY (2,607), a weak NRF1-like pattern
+  (1,346, q 1), bHLH (TCF12/BHLHA15, 918), AP-1 (607), ETS (530), AP-2 (489), NRF1 (372) and NR2F/NR2C2 (368): much
+  as Early- and MidSomitogenesis's, with bHLH and AP-2 among the larger ones.
+- **Checks:** checksums OK; no eQTL results and no Orion paths or user names; LICENSE equals `LICENSE_MODELS`. The
+  card lists the condition (DevMap, Roslin, R1-R3 embryo pools; 52,169,054 reads) and the five folds' quality; its
+  leakage values equal the step 5 report's.
+- **Card wording to fix at the end:** as for the other releases without a scorer, its licence line says "The models
+  and the scorer".
+- **Dry run** (02:28): 16 files, 519 MB, to `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/LateSomitogenesis/`;
+  nothing deleted.
+
+## The five DevMap releases on salmobase (2026-12-01)
+
+G (21:09 on 29 November, asked whether to upload MidGastrulation's release then): "Wait for all DevMap": the five go
+up together once all are built, checked and dry-run, as head kidney's did. All five were (LateBlastulation,
+MidGastrulation, EarlySomitogenesis, MidSomitogenesis, LateSomitogenesis; checks above). A joint dry run at 02:29
+(`scripts/08_salmobase_sync.sh LateBlastulation MidGastrulation EarlySomitogenesis MidSomitogenesis
+LateSomitogenesis`): checksums OK for each; 80 files, 2.59 GB, all new; nothing deleted. The upload started at 02:29
+on the login node (`setsid -w env MODE=run scripts/08_salmobase_sync.sh <the five>`, log
+`<results>/logs/salmobase_sync_DevMap5_20261201_0229.log`).
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required

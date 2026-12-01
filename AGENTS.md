@@ -808,7 +808,7 @@ Details and job logs: `reports/step0_setup.md`.
     AORe peaks with their partner in training score 0.03-0.08 higher, but peaks in no homeologous block also score
     higher (0.00 to +0.06), so at most about 0.02 could come from the partner. TF-MoDISco (fold 4) from 03:05, so
     Gill's tests and release (automatic) come about 04:30-06:30. The main wave runs 6 tasks from 03:07.
-  - **Main wave (2026-12-01 01:15):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
+  - **Main wave (2026-12-01 02:30):** all five Liver folds done by 04:04 (18-25 epochs; counts r 0.634-0.655 in test
     peaks, bias model alone 0.109-0.167; profile JSD 0.460-0.465; no leakage; fold 4 beats the pilot liver model, r
     0.646 against 0.630, JSD 0.465 against 0.532). Liver's tests (05:06): allelic-imbalance direction 70.1% (largest
     quarter of |logFC| 88.5%; DeepFARM 59.7%); the merged model beats per-condition Liver_Mature_Female on the same
@@ -959,18 +959,20 @@ Details and job logs: `reports/step0_setup.md`.
     went to the null array too. Fold 4, the last training task, stopped at 22:11 (22 epochs, best 17) and its QC ended
     01:10 on 1 December (r 0.627; Tn5 corrected; no leakage): training is over, all 63 tasks done. LateSomitogenesis r
     0.608-0.634, JSD 0.568-0.574 (best of the three somitogenesis models); fold 3 below the others on its chromosomes, a
-    card warning. Its TF-MoDISco (1543198, cn-37) from 01:10, then the release (1547350); then all five DevMap releases
-    are checked, dry-run and uploaded together (G: "Wait for all DevMap"). Head kidney (polyIC) fold 4 (task 34) started
-    19:26. Muscle folds 0-2 still improving at 13:30-13:55 (best epochs 20-21): can stop from about 16:25, 17:50 and
-    19:25. Head kidney (pbs) fold 1 (task 27) started 07:17; fold 0 trains at 19 min an epoch. Brain's TF-MoDISco done
-    17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias
-    alone 0.065; LORe +0.013, within noise), so all five Brain folds are done; Brain's tests (05:10): allelic-imbalance
-    direction 61.9% (largest quarter 79.8%; all 12 brain libraries match their fish, A22's included), caQTL |logFC| AUC
-    0.50 (no-allele control 0.68), fold agreement r 0.774, the highest so far; on Brain's fish-sites the Brain model
-    beats Testis, Liver and Gill (61.9% against 56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the
-    release built 05:14 (624 MB, 32 files; checks, scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's
-    go-ahead; checked over HTTPS). Muscle fold 0 started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
-  - **Significance (2026-12-01 01:15; `reports/step11_significance.md`):** G asked for empirical p-values against a
+    card warning. Its TF-MoDISco done 02:24 (1 h 14 min; 35 motifs, none Tn5-like; SP/KLF, CTCF, NFY, bHLH, AP-1, ETS,
+    AP-2) and its release built 02:24 (496 MB, 16 files; checks and dry run OK). All five DevMap releases built, checked
+    and dry-run together (80 files, 2.59 GB, nothing deleted); the joint upload started 02:29 (G: "Wait for all DevMap";
+    step 6 report). Head kidney (polyIC) fold 4 (task 34) started 19:26. Muscle folds 0-2 still improving at 13:30-13:55
+    (best epochs 20-21): can stop from about 16:25, 17:50 and 19:25. Head kidney (pbs) fold 1 (task 27) started 07:17;
+    fold 0 trains at 19 min an epoch. Brain's TF-MoDISco done 17:44 (40 motifs; CTCF, NEUROD1, RFX, ASCL1 among the
+    largest); Brain fold 3 done 04:27 (21 epochs; r 0.666, bias alone 0.065; LORe +0.013, within noise), so all five
+    Brain folds are done; Brain's tests (05:10): allelic-imbalance direction 61.9% (largest quarter 79.8%; all 12 brain
+    libraries match their fish, A22's included), caQTL |logFC| AUC 0.50 (no-allele control 0.68), fold agreement r
+    0.774, the highest so far; on Brain's fish-sites the Brain model beats Testis, Liver and Gill (61.9% against
+    56-58%). No DeepFARM brain tracks. Scorer files pass (05:14), and the release built 05:14 (624 MB, 32 files; checks,
+    scorer tests and dry run OK); uploaded to salmobase at 08:59 (G's go-ahead; checked over HTTPS). Muscle fold 0
+    started 04:27 on its GPU. Details: `reports/step5_tissue_models.md`.
+  - **Significance (2026-12-01 02:30; `reports/step11_significance.md`):** G asked for empirical p-values against a
     dinucleotide-shuffled null, made exactly as Marderstein, Kundu et al. 2025 with variant-scorer (salmo-snp
     docs/CHROMBPNET.md on its branch `claude/amazing-mendel-yr01wa`). Pilot (Gill fold 0, 10,000 null variants; job
     1559124): 49 min; full run about 145 GPU-hours. G (22:00): "Two GPUs now, Gill first": null array 1559129 (25 tasks,
@@ -1002,13 +1004,14 @@ Details and job logs: `reports/step0_setup.md`.
     mean of five), P < 0.05 5.07%; JSD 0.75%; Liver's null is near nominal, unlike Gill's (2.74%). Publishing waits for
     G, as Gill's. Brain's summary (1561758) and scorer files (1561759) queued behind Brain's nulls (tasks 11-15).
     Training ended 01:10, so the null limit went to 6 at 01:15 (all six of our GPUs); Testis fold 0 (task 16) started
-    01:15. Testis and Ovary end about 14:00-16:00 on 1 December. Publishing them waits for G's go-ahead (G, 21:38: "Not
-    yet": leave them in <results>/null/v1/Gill/ and don't re-ask at each event; G says when); scorer/manifest.json,
-    test_variants.tsv and chrombpnet_predict.py would change in place (the spec says nothing there changes). When
-    training's last tasks have all started, raise the null array's limit (`scontrol update JobId=1559129
-    ArrayTaskThrottle=<n>`) as training's GPUs free, keeping ours at six; the other models' nulls end about Tuesday
-    evening; Gill's p-values ready about 17:30-18:00 on 30 November. Tell G when the gill results are checked and usable
-    for salmo-snp (G, 22:25); publishing them on salmobase needs G's go-ahead.
+    01:15. Brain fold 0 done 02:23 (5 h 6 min, 42 GB); Testis fold 1 (task 17) started on its GPU. Testis and Ovary end
+    about 14:00-16:00 on 1 December. Publishing them waits for G's go-ahead (G, 21:38: "Not yet": leave them in
+    <results>/null/v1/Gill/ and don't re-ask at each event; G says when); scorer/manifest.json, test_variants.tsv and
+    chrombpnet_predict.py would change in place (the spec says nothing there changes). When training's last tasks have
+    all started, raise the null array's limit (`scontrol update JobId=1559129 ArrayTaskThrottle=<n>`) as training's GPUs
+    free, keeping ours at six; the other models' nulls end about Tuesday evening; Gill's p-values ready about
+    17:30-18:00 on 30 November. Tell G when the gill results are checked and usable for salmo-snp (G, 22:25); publishing
+    them on salmobase needs G's go-ahead.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
