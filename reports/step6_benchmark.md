@@ -894,6 +894,8 @@ on the login node (`setsid -w env MODE=run scripts/08_salmobase_sync.sh <the fiv
   report).
 - **When** (G, 08:25 on 1 December): "Wait until all the nulls are finished". The trust and warnings sections are
   drafted for G's review after the last null (Ovary, about 13:45) and Ovary's summary and scorer files.
+- **Drafted** (14:45 on 1 December, after Ovary's scorer files at 13:48): `reports/step12_card_trust.md`, for G's
+  review. Nothing on salmobase changes until G has reviewed it and given the go-ahead for the upload.
 
 ## The chrombpnet folder's README on salmobase (2026-12-01)
 
