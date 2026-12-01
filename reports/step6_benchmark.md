@@ -950,6 +950,13 @@ BodyMap and gill models. Now they get the same steps:
   Cross-model tables 1566871 after every model's tests.
 - Task 1 (HeadKidney_invivo_pbs fold 0, held-out: 52,923 SNPs, 144,311 peaks) done 20:49 on gn-0 in 28 min 43 s,
   with its variant and peak scores; task 2 started on gn-3.
+- 21:23: Muscle's nulls ended, so the scoring array went up to six at once.
+- **HeadKidney_invivo_pbs** done 21:53:
+  - Tests (1566831, 1 min): 241,881 held-out scores from all five folds; fold agreement r 0.696 (0.649-0.734; held-out
+    fold against the mean of the other four, r 0.780); counts r 0.664.
+  - Scorer files (1566832, 4 min): ONNX and Keras both PASS (largest difference 4.7e-6).
+  - Release (1566833): `benchmark/` (folds.tsv, qc.tsv, summary.tsv; no eQTL rows) and `scorer/`; no private paths.
+    Its card still carries the old trust text ("no scorer"), until the nulls are done.
 
 ## Licence and serving (G, 2026-11-24)
 
