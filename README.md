@@ -6,7 +6,9 @@ AQUA-FAANG ATAC-seq at NMBU. They predict how a SNP changes accessibility, for
 `reports/` holds the details of each step.
 
 Released models (with QC, benchmark and model card): `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/` on
-[salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/). The first is **Gill**.
+[salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), all 14 (six BodyMap tissues,
+three ImmunoMap head kidney treatments, five DevMap stages). The folder's
+[README](https://salmobase.org/datafiles/datasets/chrombpnet/) (source `salmobase/README.md`) introduces them.
 Each release also carries the scorer, `scorer/chrombpnet_predict.py`.
 Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
 commercial use needs NMBU's permission.
@@ -32,7 +34,7 @@ scripts/predict.sh my_snps.vcf.gz my_results/
 This submits a CPU job (16 cores) with the Gill model. Options:
 
 - `--gpu`: run on a GPU, for tens of thousands of SNPs or more;
-- `--models Gill,Liver`: score with several models, once they are released;
+- `--models Gill,Liver`: score with several models;
 - `--all-folds`: the five-fold mean;
 - `--top N`: how many SNPs get profiles and plots (default 20).
 

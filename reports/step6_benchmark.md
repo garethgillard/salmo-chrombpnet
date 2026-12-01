@@ -895,6 +895,24 @@ on the login node (`setsid -w env MODE=run scripts/08_salmobase_sync.sh <the fiv
 - **When** (G, 08:25 on 1 December): "Wait until all the nulls are finished". The trust and warnings sections are
   drafted for G's review after the last null (Ovary, about 13:45) and Ovary's summary and scorer files.
 
+## The chrombpnet folder's README on salmobase (2026-12-01)
+
+G (11:00): "add to the chrombpnet folder on salmobase a README that describes clearly and briefly the 'project' here
+and the data, and importantly link to the now open github repo. Put useful info for people discovering this data,
+but not too long ... Push this to salmobase."
+
+- Source `salmobase/README.md` (102 lines): what the models are, a table of the 14 (AQUA-FAANG samples, training
+  peaks, mean held-out counts r), what each model folder holds, scoring your own SNPs in five commands, how they were
+  made, licence and citation; the GitHub repository (public; checked) linked at the top and throughout.
+- `scripts/08_salmobase_readme.sh` renders it with pandoc 3.1.11 in the AQUA-FAANG README's style (the share's
+  `datasets/Aqua-Faang/readme.css`, embedded) and sends README.md and README.html, only these two, to
+  `datafiles/datasets/chrombpnet/` (rsync -rlt --chmod=D755,F644, no --delete), staged in the share first. The
+  server's directory listing shows README.html under the file list, as for Aqua-Faang.
+- Dry run, then sent 11:18 (`logs/salmobase_readme_20261201_1118.log`). The licence link had a trailing slash
+  (polyformproject.org answers 404 to it); fixed and sent again 11:19 (`salmobase_readme_20261201_1119.log`). Both
+  files match the share's over HTTPS, and every link in the page answers (GitHub, salmo-snp, ChromBPNet, the DOIs,
+  the licence, the AQUA-FAANG README, `AtlanticSalmon/v1/`).
+
 ## Licence and serving (G, 2026-11-24)
 
 - Licence of the released models (G: "PolyForm NC, as salmo-snp"): PolyForm Noncommercial 1.0.0 with NMBU's Required
