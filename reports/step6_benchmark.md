@@ -948,6 +948,8 @@ BodyMap and gill models. Now they get the same steps:
   | LateSomitogenesis | 1566866 | 1566867 | 1566868 | 1566869 | 1566870 |
 
   Cross-model tables 1566871 after every model's tests.
+- Task 1 (HeadKidney_invivo_pbs fold 0, held-out: 52,923 SNPs, 144,311 peaks) done 20:49 on gn-0 in 28 min 43 s,
+  with its variant and peak scores; task 2 started on gn-3.
 
 ## Licence and serving (G, 2026-11-24)
 
