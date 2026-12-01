@@ -988,6 +988,28 @@ BodyMap and gill models. Now they get the same steps:
     counts r 0.608.
   - Scorer files (1566862, 5 min): both backends PASS (largest difference 8.2e-6).
   - Release (1566863): `benchmark/` and `scorer/`; checksums OK; no private paths. Scoring at 72 of 80 tasks.
+- **LateSomitogenesis** done 00:24 on 2 December:
+  - Tests (1566866, 1 min): fold agreement r 0.781 (0.756-0.810; held-out fold against the other four, r 0.844), the
+    highest of the 14 models; counts r 0.620.
+  - Scorer files (1566867, 5 min): both backends PASS (largest difference 8.0e-6).
+  - Release (1566868): `benchmark/` and `scorer/`; checksums OK; no private paths.
+- All 80 scoring tasks done 00:19 (20:20 to 00:19; none failed). The null array 1566830 started 00:19, six at once.
+- **Cross-model tables** (1566871, 00:21; `<results>/benchmark/results/cross/`): the eight models' held-out scores on
+  the BodyMap tissues' significant allelic-imbalance fish-sites (direction agreement, 95% interval):
+
+  | Fish-sites of (n) | Own model | Head kidney (3) | DevMap (5) |
+  |---|---|---|---|
+  | Brain (5,769) | 0.619 | 0.548-0.568 | 0.543-0.576 |
+  | Liver (2,949) | 0.701 | 0.561-0.570 | 0.551-0.594 |
+  | Muscle (282) | 0.617 | 0.521-0.571 | 0.447-0.528 |
+  | Testis (336) | 0.545 | 0.506-0.539 | 0.506-0.554 |
+  | Ovary (82) | 0.671 | 0.573-0.646 | 0.537-0.646 |
+
+  - On the two large site sets (brain and liver), every head kidney and DevMap model is right more often than chance:
+    each interval lies above 0.5, about 0.53-0.61.
+  - Every one falls below the matching tissue's own model. This is the only allele-level check these eight models
+    have: there are no genotyped fish or caQTL of their own.
+  - Gill's 10 sites are too few to read.
 
 ## Licence and serving (G, 2026-11-24)
 
