@@ -1,6 +1,7 @@
 - **Accuracy is not variant accuracy.** Counts r says how well the model predicts how open a region is on chromosomes it
-  never saw. It does not say whether a SNP's predicted effect is right. Only the BodyMap models were tested on SNPs
-  (allelic imbalance, caQTL); their results are on their cards.
+  never saw. It does not say whether a SNP's predicted effect is right. Only the BodyMap models were tested on SNPs of
+  their own tissue (allelic imbalance, caQTL); the head kidney and embryo models only on the BodyMap tissues' allelic
+  imbalance, as there are no genotyped fish or caQTL of their own. The results are on each model's card.
 - **Large effects are the reliable ones.** In the allelic-imbalance tests of Liver, Brain, Testis and Muscle, the share
   of SNPs with the right direction rose with the size of the predicted effect, from near chance (49-58%) in the smallest
   quarter of |logFC| to 65-89% in the largest. Small predicted effects are close to noise.
