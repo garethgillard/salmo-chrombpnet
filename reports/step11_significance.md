@@ -609,6 +609,28 @@ shared text and both READMEs), then the five DevMap models.
     fold agreement 0.69-0.74; P-values 0.8% held out and 0.5% mean of five.
   - Release 1570672 (10:09, card ab47917), `predict_test.sbatch` 1570673 (5 min): every test passes; against the
     share only MODEL_CARD.md changes, and `benchmark/` and `scorer/` are new; 642 MB. Not uploaded yet.
+- **HeadKidney_invivo_vibrio:**
+  - Nulls: tasks 11-15, done 10:31-14:40 (4 h 44 min-5 h 4 min, 44-52 GB).
+  - Summary 1566844 (21 s): |logFC| P < 0.01 0.85% held out, 0.49% mean of five (P < 0.05 3.84% and 2.25%); JSD
+    0.77% and 0.53%; the null again a little wider than the random SNPs (0.254 against 0.237 at the 99th percentile).
+  - Null scorer files 1566845 (5 min 47 s): both backends PASS, scorer 1.2.0, no private paths.
+    `scripts/14_null_publish.sh` 14:48.
+  - Trust text (344905e): allelic imbalance 56.4% (55.1-57.7%) of brain and 56.7% (54.9-58.5%) of liver fish-sites;
+    fold agreement 0.69-0.74; P-values 0.9% held out and 0.5% mean of five.
+  - Release 1571344 (14:48, card 344905e), `predict_test.sbatch` 1571345 (6 min 43 s): every test passes; against
+    the share only MODEL_CARD.md changes, and `benchmark/` and `scorer/` are new.
+- **The six BodyMap cards** for the new shared text: releases 1571337-1571342 (14:43, card 344905e); against the
+  share only MODEL_CARD.md changes, and in it only the "Accuracy is not variant accuracy" lines.
+- **Uploaded 14:58-15:01** (`<results>/logs/salmobase_sync_HK3_bodymap6_20261202_1458.log`; G's "delivered live on
+  salmobase datafiles"): the three head kidney models about 154 MB each, the six BodyMap models about 0.4 MB each.
+  Every server copy matches SHA256SUMS. Over HTTPS: the nine SHA256SUMS equal Orion's; the head kidney models' card,
+  scorer files (with null.npz and background_mean.npz) and `benchmark/` files match their lines; the six BodyMap cards
+  match. A second dry run sends nothing (`salmobase_sync_dry_after_HK3_bodymap6_20261202_1503.log`).
+- **READMEs** (8553dce): the GitHub README and salmobase/README.md say the BodyMap and head kidney releases carry the
+  scorer, its nulls and `benchmark/`, and the embryo models' follow; the salmobase README's checks add the head kidney
+  and embryo models' tests. Sent 15:03 by `scripts/08_salmobase_readme.sh`; both files match over HTTPS.
+- Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
+  then both READMEs say all 14.
 
 ## The steps after the nulls
 
