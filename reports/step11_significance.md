@@ -639,7 +639,9 @@ shared text and both READMEs), then the five DevMap models.
   - Trust text (8e2fda7): allelic imbalance 55.8% (54.5-57.1%) of brain and 55.1% (53.3-56.9%) of liver fish-sites;
     fold agreement 0.77-0.79, which "Comparing stages" now gives as a measure of training noise; P-values 0.9% held
     out and 0.5% mean of five.
-  - Release 1571572 (19:25, card 8e2fda7), `predict_test.sbatch` 1571573 afterok.
+  - Release 1571572 (19:25, card 8e2fda7), `predict_test.sbatch` 1571573 (6 min 39 s): every test passes; against
+    the share only MODEL_CARD.md changes, and `benchmark/` (3 files) and `scorer/` (13) are new; 640 MB. Not
+    uploaded yet.
 - MidGastrulation's tasks 21-25: folds 0-2 done 19:18-19:30 (4 h 38 min-4 h 44 min); folds 3-4 running.
   EarlySomitogenesis's tasks 26-29 started 19:16-19:30.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);

@@ -1076,7 +1076,7 @@ Details and job logs: `reports/step0_setup.md`.
     The three head kidney models (trust texts 48933e3, ab47917, 344905e) and the six BodyMap cards (the new
     `cards/common_trust.md` text) uploaded 14:58-15:01 on 2 December, checked over HTTPS; READMEs (8553dce) sent 15:03
     (step 11 report, "The head kidney and DevMap models' p-values"). LateBlastulation's nulls done 19:16 on 2 December
-    (about 4 h 40 min-5 h each); trust text 8e2fda7, release 1571572 and its test 1571573 at 19:25. Next: the five DevMap
+    (about 4 h 40 min-5 h each); trust text 8e2fda7, release 1571572 and its test 1571573 (all pass) at 19:25-19:32. Next: the five DevMap
     models together once their nulls end (about 10:00 on 3 December), then both READMEs say all 14. Don't rebuild a
     DevMap release while its own nulls run (they read its `scorer/`). Check each with
     `<scratchpad>/check_catchup_releases.sh` (only MODEL_CARD.md changes against the share; `benchmark/` and `scorer/`
