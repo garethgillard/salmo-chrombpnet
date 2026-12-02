@@ -598,6 +598,17 @@ shared text and both READMEs), then the five DevMap models.
     OK. Release rebuilt by 1570492 (05:39, card 48933e3): against the share's copy only MODEL_CARD.md changes, and
     `benchmark/` (3 files) and `scorer/` (13) are new; scorer 1.2.0; no eQTL rows; no private paths; 642 MB. Not
     uploaded yet.
+- **HeadKidney_invivo_polyIC:**
+  - Nulls: tasks 6-10, done 05:05-09:59 (4 h 46 min-4 h 51 min, 37-49 GB).
+  - Summary 1566839 (22 s): |logFC| P < 0.01 0.83% held out, 0.49% mean of five (P < 0.05 3.82% and 2.29%); JSD
+    0.78% and 0.54%. As for PBS, the null's quantiles lie a little above the random SNPs' (|logFC| 0.230 against 0.212
+    at the 99th percentile).
+  - Null scorer files 1566840 (4 min 31 s): both backends PASS, scorer 1.2.0, no private paths.
+    `scripts/14_null_publish.sh` 10:09.
+  - Trust text (ab47917): allelic imbalance 56.8% (55.5-58.0%) of brain and 56.1% (54.3-57.8%) of liver fish-sites;
+    fold agreement 0.69-0.74; P-values 0.8% held out and 0.5% mean of five.
+  - Release 1570672 (10:09, card ab47917), `predict_test.sbatch` 1570673 (5 min): every test passes; against the
+    share only MODEL_CARD.md changes, and `benchmark/` and `scorer/` are new; 642 MB. Not uploaded yet.
 
 ## The steps after the nulls
 
