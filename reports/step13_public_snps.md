@@ -1,0 +1,106 @@
+# Step 13: every public SNP's effects, precomputed for salmo-snp
+
+G (2026-12-02 20:45, answering "Start the public SNP scoring Thursday, with the mean of five for SNPs in peaks?"):
+**"Yes start the public SNP scoring then"**, with salmo-snp's brief. The brief points to salmo-snp's docs/CHROMBPNET.md,
+section "Every model in the portal, and precomputed effects for every public SNP"; that section is not on salmo-snp's
+GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the reference here.
+
+## The brief
+
+- The SNPs: every single-base SNP of salmo-snp release atlantic_salmon-Ssal_v3.1-2026-11-26 (`public_af.parquet` and
+  `synchrosmolt_af.parquet`: 9,287,918 distinct chrom, end, ref, alt), plus the SNP rows of `catalog/known_loci.tsv`
+  not among them. 1,581,498 of them lie in a training peak of at least one model.
+- The models: all 14, all five folds each, scored as the nulls were (variant-scorer 0e1e341, both strands), then the
+  mean of five with geometric-mean p-values against each fold's null (salmo-snp DECISIONS #81, #82).
+- First: the SNP list and the work folders, a timing pilot (one model, one fold, about 100,000 SNPs), and the estimate
+  to G before any long run. Proposed for G: stage 1, the in-peak SNPs with all 14 models; stage 2, the other 7.7
+  million, nearest the peaks first, as G decides.
+- Hand back, per model (salmo-snp's keys, `chrombpnet_brain` ... `chrombpnet_late_somitogenesis`):
+  `scores/chrombpnet_<key>.tsv.gz` (chrom pos ref alt score effect percentile pvalue jsd_pvalue, from the mean of
+  five), `scores/chrombpnet_<key>.parquet` (every fold's scores and p-values, the mean of five and the held-out
+  fold's, float32), both into the model's salmobase folder when G says, and a summary.
+- Already done, from the brief's list: the nulls of Muscle and the three head kidney models (step 11; the five DevMap
+  models' end about 10:00 on 3 December), `scorer/` in all eight models that lacked one, and
+  `scorer/background_mean.npz` in ten releases (the four DevMap ones still to publish get theirs with their nulls).
+
+## The SNP list (job 1571642, 20:55-21:02, 6 min 20 s)
+
+`scripts/16_public_list.sbatch`; settings in `config.yaml` `public`; output in `<results>/public/v1/lists/`.
+
+- Read from the Orion copy of salmobase, each file checked against the release's SHA256SUMS: `public_af.parquet`
+  (eb3ada69...), `synchrosmolt_af.parquet` (949bd085...), `catalog/known_loci.tsv` (0791fce0...).
+- 9,287,924 SNPs: 9,287,918 from the two tables, as the brief counts them (5,293,969 public only, 2,278,571 in both,
+  1,715,378 Synchrosmolt only), and 6 of known_loci's 35 SNP rows that are in neither. Every allele is A, C, G or T.
+- In a training peak (the narrowPeak interval of `training_peaks.narrowPeak.gz`) of at least one model: 1,581,500,
+  that is the brief's 1,581,498 and two known_loci SNPs (25:28980165 G/A, 26:15243390 C/T). Gill's own count, 216,592,
+  is the gill layer's. Within 500 bp of a summit (ChromBPNet's output window): 3,644,686.
+
+  | Model | Peaks | SNPs in its peaks | Within 500 bp of a summit |
+  |---|---|---|---|
+  | Gill | 212,433 | 216,592 | 790,334 |
+  | Liver | 392,222 | 441,907 | 1,353,117 |
+  | Brain | 275,643 | 416,479 | 876,696 |
+  | Testis | 263,642 | 365,931 | 991,491 |
+  | Ovary | 441,527 | 529,648 | 1,579,559 |
+  | Muscle | 624,196 | 824,271 | 2,212,057 |
+  | HeadKidney_invivo_pbs | 144,326 | 199,596 | 558,196 |
+  | HeadKidney_invivo_polyIC | 149,491 | 198,002 | 563,041 |
+  | HeadKidney_invivo_vibrio | 130,987 | 191,490 | 483,694 |
+  | LateBlastulation | 91,294 | 180,001 | 342,875 |
+  | MidGastrulation | 87,681 | 218,294 | 312,730 |
+  | EarlySomitogenesis | 124,487 | 190,452 | 428,437 |
+  | MidSomitogenesis | 123,990 | 201,617 | 414,684 |
+  | LateSomitogenesis | 125,576 | 194,325 | 407,628 |
+  | Any model | | 1,581,500 | 3,644,686 |
+
+- Files: `snps.tsv.gz` (every SNP, its source, and bit masks of the models whose peaks and summit windows hold it, in
+  models.tsv order), `all.variants.tsv` and `inpeak.variants.tsv` (variant-scorer's list format), the in-peak list in
+  7 chunks of up to 250,000 (`inpeak.chunk_<c>.tsv`), `pilot.variants.tsv` (every 16th in-peak SNP, 98,844),
+  `counts.tsv`, `check.txt`, SHA256SUMS.
+
+## Scoring and merging
+
+- `scripts/17_public_array.sbatch <task file>`: one task scores one list with one fold model against that fold's null
+  (`scripts/11_null.sbatch <model> <fold> sh ...`, as the gill layer was scored), into
+  `<results>/public/v1/<model>/chunk_<c>/fold_<k>.variant_scores.tsv`. Task files: `scripts/17_public_tasks.sh
+  pilot|inpeak` (in-peak: 14 models x 7 chunks x 5 folds, 490 tasks, models in models.tsv order so the DevMap ones,
+  whose nulls end last, come last).
+- `scripts/18_public_merge.sbatch <model>`: the mean of five per chunk (variant-scorer's
+  `variant_summary_across_folds.py`), then `scripts/public_merge.py`: `chrombpnet_<key>.tsv.gz` exactly as the gill
+  layer's file is made (score `abs_logfc.mean`, effect `logfc.mean`, percentile against the 100,000 random SNPs' mean
+  of five in `background_mean.npz`, pvalue `abs_logfc.mean.pval`, jsd_pvalue `jsd.mean.pval`), genome order; and
+  `chrombpnet_<key>.parquet` (DuckDB, as the image has no pyarrow): per fold logfc, abs_logfc, jsd,
+  active_allele_quantile and the three p-values, the same for the mean of five and the held-out fold (with
+  heldout_fold), the percentile, and in_peak and near_summit for this model; with a summary JSON of the P < 0.01 and
+  P < 0.05 shares. Keys: `config.yaml` `public.keys` (the DevMap ones, e.g. `late_somitogenesis`, follow the brief's
+  pattern; salmo-snp's models.yaml with them is not on GitHub yet).
+
+- Tested on a copy of the gill layer's five fold tables (job 1571645, 1 min 16 s; `MODEL_DIR`, `OUT_DIR`, `LISTS=-`):
+  its 216,586 SNPs' `chrombpnet_gill.tsv.gz` equals the published mean-of-five file (step 11) in every row and
+  column; P < 0.01 2.34% held out and 1.32% mean of five, as step 11 found; the Parquet has 57 columns (float32,
+  heldout_fold TINYINT, in_peak and near_summit BOOLEAN), its held-out scores those of step 11's held-out table.
+  Sizes for Gill's 216,586 SNPs: 5.1 MB TSV and 40 MB Parquet, so about 37 MB and 290 MB a model for stage 1. The
+  test's files were removed.
+
+## Timing and the estimate (21:20 on 2 December, for G)
+
+- Measured: the gill layer's 216,592 SNPs against each fold's null (the same scoring) took 3,063-3,222 s a fold on
+  gn-0 and gn-1 (RTX 8000), mean 3,152 s: **14.55 ms a SNP per fold model**, start-up included (step 4's 13.7 ms was
+  prediction alone).
+- At that rate, on six GPUs:
+
+  | What | SNP-fold scorings | GPU-hours | On six GPUs |
+  |---|---|---|---|
+  | Stage 1: the 1,581,500 in-peak SNPs, all 14 models | 110.7 M | 447 | 3.1 days |
+  | Each model on its own peaks only (4,368,605 SNP-models) | 21.8 M | 88 | 15 h |
+  | Stage 2: the other 7,706,424 SNPs, all 14 models | 539.4 M | 2,181 | 15.1 days |
+  | All 9,287,924, all 14 models | 650.2 M | 2,628 | 18.2 days |
+
+- The brief's missing nulls (243 GPU-hours) are spent already but for the DevMap models' last 16 tasks, which end
+  about 10:00 on Thursday 3 December. Stage 1 can start then and end about midday Sunday 6 December (490 tasks of
+  about an hour each; the hand-back files a few hours later).
+- Disk: about 600 bytes a SNP per fold in variant-scorer's tables, about 70 GB for stage 1 under `<results>/public/`,
+  removable after the merge; the hand-back files about 330 MB a model, 4.6 GB for all 14 (salmobase has 1.2 TB free).
+- Pilot: Gill fold 0 on the 98,844 pilot SNPs, job 1571643, queued at 21:09 to start when null tasks 31-35 have ended
+  (about 05:00 on 3 December), so that our GPU jobs stay at six. It checks the timing, the memory for 250,000-SNP
+  chunks, and the scores against the gill layer's for the SNPs in both.

@@ -81,6 +81,15 @@ null:  # significance (G, 2026-11-29; salmo-snp docs/CHROMBPNET.md, "Significanc
   total_shuf: 1000000  # null variants per fold model, as Marderstein, Kundu et al. 2025 (variant-scorer --total_shuf)
   random_seed: 1234  # variant-scorer's default (--random_seed)
 
+public:  # every public SNP's effects, precomputed for salmo-snp (G, 2026-12-02: "Yes start the public SNP scoring"; salmo-snp's brief, docs/CHROMBPNET.md "Every model in the portal, and precomputed effects for every public SNP"): scripts/16_public_list.sbatch, scripts/17_public_array.sbatch
+  dir: public  # under paths.results: <dir>/<release.version>/ (lists/, the SNP lists and chunks; <model>/fold_<k>/chunk_<c>/, the scores)
+  release: atlantic_salmon-Ssal_v3.1-2026-11-26  # the salmo-snp release whose SNPs are scored
+  release_dir: datasets/salmo-snp/releases  # under release.salmobase_share: <this>/<public.release>/ (public_af.parquet, synchrosmolt_af.parquet, catalog/known_loci.tsv, checked against its SHA256SUMS)
+  summit_flank: 500  # the second peak measure: SNPs within this of a training peak's summit (ChromBPNet's 1,000-bp output window), beside the narrowPeak interval itself
+  chunk: 250000  # SNPs a scoring task: about an hour of one fold model at 14.5 ms a SNP (the gill layer's -sh runs), and memory well under the null tasks' 37-52 GB
+  pilot: 100000  # SNPs of the timing pilot (one model, one fold), every n-th in-peak SNP
+  keys: Gill=gill,Liver=liver,Brain=brain,Testis=testis,Ovary=ovary,Muscle=muscle,HeadKidney_invivo_pbs=head_kidney_pbs,HeadKidney_invivo_polyIC=head_kidney_polyic,HeadKidney_invivo_vibrio=head_kidney_vibrio,LateBlastulation=late_blastulation,MidGastrulation=mid_gastrulation,EarlySomitogenesis=early_somitogenesis,MidSomitogenesis=mid_somitogenesis,LateSomitogenesis=late_somitogenesis  # model=key: the files are scores/chrombpnet_<key>.*, as salmo-snp's models.yaml names its layers (its brief: chrombpnet_brain ... chrombpnet_late_somitogenesis)
+
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)
   eqtl_commit: 0ecaccd14836ac25f35c78e520fda3e5d97e9b5c  # github.com/celiand/eQTL_WGD_salmo (Synchrosmolt gill eQTLs; no licence: internal test)
