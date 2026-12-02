@@ -629,6 +629,10 @@ shared text and both READMEs), then the five DevMap models.
 - **READMEs** (8553dce): the GitHub README and salmobase/README.md say the BodyMap and head kidney releases carry the
   scorer, its nulls and `benchmark/`, and the embryo models' follow; the salmobase README's checks add the head kidney
   and embryo models' tests. Sent 15:03 by `scripts/08_salmobase_readme.sh`; both files match over HTTPS.
+- **LateBlastulation:**
+  - Nulls: tasks 16-20. Folds 0-3 done 14:41-19:14 (4 h 39 min-5 h 0 min, 39-43 GB); fold 4 (task 20) running since
+    14:37. Then its summary 1566849 and null scorer files 1566850. MidGastrulation's five (tasks 21-25) run since
+    14:39-19:14.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
 
