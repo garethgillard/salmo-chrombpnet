@@ -573,6 +573,32 @@ datafiles for salmo-snp to use them."**
 - All six BodyMap models now have p-values on salmobase. The eight head kidney and DevMap models follow (step 6 report,
   last section; null array 1566830).
 
+## The head kidney and DevMap models' p-values (2026-12-02)
+
+Each model's five nulls (array 1566830), then its summary and null scorer files (`<results>/benchmark/chain_jobs_catchup.tsv`),
+then the same publishing as the BodyMap models. Their trust texts lose "no scorer" and gain a fold-agreement bullet,
+their allelic-imbalance agreement on the brain and liver fish-sites (the cross-model tables, step 6 report, last
+section; they have no genotyped fish or caQTL of their own) and the P-values bullet. `cards/common_trust.md` now says
+so too ("the head kidney and embryo models only on the BodyMap tissues' allelic imbalance"), which changes all 14
+cards. To be uploaded by tissue group: the three head kidney models together (with the six BodyMap cards rebuilt for the
+shared text and both READMEs), then the five DevMap models.
+
+- **HeadKidney_invivo_pbs:**
+  - Nulls: tasks 1-5, 00:20 to 05:27 (4 h 46 min-5 h 8 min, 37-49 GB).
+  - Summary 1566834 (23 s): random public SNPs |logFC| P < 0.01 0.84% held out, 0.47% mean of five (P < 0.05 3.90%
+    and 2.30%); JSD 0.81% and 0.54%. Fewer than any BodyMap model (1.27-2.74% held out): the null's quantiles lie a
+    little above the random SNPs' (|logFC| 0.237 against 0.221 at the 99th percentile, 0.514 against 0.490 at the
+    99.9th).
+  - Null scorer files 1566835 (4 min 35 s): both backends PASS, scorer 1.2.0, no private paths.
+  - `scripts/14_null_publish.sh` 05:33 (replaced files in `<results>/scorer/v1/superseded/HeadKidney_invivo_pbs_20261202/`).
+  - Trust text (48933e3): allelic imbalance 54.8% (53.5-56.1%) of 5,769 brain and 57.0% (55.2-58.8%) of 2,949 liver
+    fish-sites; fold agreement 0.65-0.73, which the "Comparing treatments" bullet now gives as a measure of training
+    noise; P-values 0.8% held out and 0.5% mean of five.
+  - `predict_test.sbatch` 1570478 (5 min): self-test PASS; table and VCF the same; salmo-snp's reader OK; `--folds all`
+    OK. Release rebuilt by 1570492 (05:39, card 48933e3): against the share's copy only MODEL_CARD.md changes, and
+    `benchmark/` (3 files) and `scorer/` (13) are new; scorer 1.2.0; no eQTL rows; no private paths; 642 MB. Not
+    uploaded yet.
+
 ## The steps after the nulls
 
 - `scripts/12_null_summary.sbatch <model> [<layer> <published score file>]` (CPU): variant-scorer's
