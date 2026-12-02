@@ -630,9 +630,17 @@ shared text and both READMEs), then the five DevMap models.
   scorer, its nulls and `benchmark/`, and the embryo models' follow; the salmobase README's checks add the head kidney
   and embryo models' tests. Sent 15:03 by `scripts/08_salmobase_readme.sh`; both files match over HTTPS.
 - **LateBlastulation:**
-  - Nulls: tasks 16-20. Folds 0-3 done 14:41-19:14 (4 h 39 min-5 h 0 min, 39-43 GB); fold 4 (task 20) running since
-    14:37. Then its summary 1566849 and null scorer files 1566850. MidGastrulation's five (tasks 21-25) run since
-    14:39-19:14.
+  - Nulls: tasks 16-20, done 14:41-19:16 (4 h 39 min-5 h 0 min, 39-43 GB).
+  - Summary 1566849 (26 s): |logFC| P < 0.01 0.85% held out, 0.46% mean of five (P < 0.05 4.04% and 2.73%); JSD
+    0.81% and 0.52%. As for the head kidney models, the null lies a little above the random SNPs (|logFC| 0.169 against
+    0.159 at the 99th percentile).
+  - Null scorer files 1566850 (7 min): both backends PASS, scorer 1.2.0, no private paths.
+    `scripts/14_null_publish.sh` 19:24.
+  - Trust text (8e2fda7): allelic imbalance 55.8% (54.5-57.1%) of brain and 55.1% (53.3-56.9%) of liver fish-sites;
+    fold agreement 0.77-0.79, which "Comparing stages" now gives as a measure of training noise; P-values 0.9% held
+    out and 0.5% mean of five.
+  - Release 1571572 (19:25, card 8e2fda7), `predict_test.sbatch` 1571573 afterok.
+- MidGastrulation's tasks 21-25: fold 0 done 19:18 (4 h 38 min); the other four running.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
 
