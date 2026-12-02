@@ -1,6 +1,6 @@
 # Step 13: every public SNP's effects, precomputed for salmo-snp
 
-G (2026-12-02 20:45, answering "Start the public SNP scoring Thursday, with the mean of five for SNPs in peaks?"):
+G (2026-12-02 evening, answering "Start the public SNP scoring Thursday, with the mean of five for SNPs in peaks?"):
 **"Yes start the public SNP scoring then"**, with salmo-snp's brief. The brief points to salmo-snp's docs/CHROMBPNET.md,
 section "Every model in the portal, and precomputed effects for every public SNP"; that section is not on salmo-snp's
 GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the reference here.
@@ -82,7 +82,7 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   Sizes for Gill's 216,586 SNPs: 5.1 MB TSV and 40 MB Parquet, so about 37 MB and 290 MB a model for stage 1. The
   test's files were removed.
 
-## Timing and the estimate (21:20 on 2 December, for G)
+## Timing and the estimate (about 21:05 on 2 December, for G)
 
 - Measured: the gill layer's 216,592 SNPs against each fold's null (the same scoring) took 3,063-3,222 s a fold on
   gn-0 and gn-1 (RTX 8000), mean 3,152 s: **14.55 ms a SNP per fold model**, start-up included (step 4's 13.7 ms was
@@ -101,13 +101,13 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   about an hour each; the hand-back files a few hours later).
 - Disk: about 600 bytes a SNP per fold in variant-scorer's tables, about 70 GB for stage 1 under `<results>/public/`,
   removable after the merge; the hand-back files about 330 MB a model, 4.6 GB for all 14 (salmobase has 1.2 TB free).
-- Pilot: Gill fold 0 on the 98,844 pilot SNPs, job 1571643, queued at 21:09 to start when null tasks 31-35 have ended
+- Pilot: Gill fold 0 on the 98,844 pilot SNPs, job 1571643, queued at 21:02 to start when null tasks 31-35 have ended
   (about 05:00 on 3 December), so that our GPU jobs stay at six. It checks the timing, the memory for 250,000-SNP
   chunks, and the scores against the gill layer's for the SNPs in both.
 
-## Stage 1 (G, 21:20 on 2 December: "Yes, stage 1")
+## Stage 1 (G, 2 December, after the estimate: "Yes, stage 1")
 
-- Queued 21:24: the array 1571647 (`scripts/submit.sh --nice=1000 --hold --array=1-490%1
+- Queued 21:08: the array 1571647 (`scripts/submit.sh --nice=1000 --hold --array=1-490%1
   scripts/17_public_array.sbatch <results>/public/v1/tasks_inpeak.tsv`), held until the pilot checks out (timing,
   memory, its scores against the gill layer's); then released one at a time while the DevMap nulls hold the other GPUs,
   and raised as they end, so that our GPU jobs stay at six. Tasks 35m+1 to 35m+35 are the m-th model of models.tsv

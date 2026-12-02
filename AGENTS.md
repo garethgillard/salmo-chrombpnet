@@ -151,7 +151,7 @@ Not part of this work:
     fSalSal1. Coordinates, peaks, tracks and score tables are redone, and alleles are swapped where fSalSal1's base
     is v3.1's alt.
   - An fSalSal1-trained model only if a later one-model check shows a gain.
-- **Stop before scoring the public SNPs** (G, 2026-11-24): G will add to the SNP set first. Lifted 2026-12-02 20:45
+- **Stop before scoring the public SNPs** (G, 2026-11-24): G will add to the SNP set first. Lifted 2026-12-02 evening
   (G: "Yes start the public SNP scoring then", with salmo-snp's brief): the SNPs of salmo-snp release
   atlantic_salmon-Ssal_v3.1-2026-11-26, all 14 models, step 13 report. The brief asks for the estimate to G before
   any long run: stage 1 (the 1,581,500 in-peak SNPs, 447 GPU-hours) waits for G's word after the pilot.
@@ -1084,12 +1084,12 @@ Details and job logs: `reports/step0_setup.md`.
     DevMap release while its own nulls run (they read its `scorer/`). Check each with
     `<scratchpad>/check_catchup_releases.sh` (only MODEL_CARD.md changes against the share; `benchmark/` and `scorer/`
     new).
-  - **Public SNP scoring (G, 2026-12-02 20:45: "Yes start the public SNP scoring then", with salmo-snp's brief; step
+  - **Public SNP scoring (G, 2026-12-02 evening: "Yes start the public SNP scoring then", with salmo-snp's brief; step
     13 report):** SNP list 1571642 done 21:02 (9,287,924 SNPs; 1,581,500 in a model's peaks, the brief's 1,581,498
     plus two known_loci SNPs; 7 chunks). Estimate from the gill layer's runs (14.55 ms a SNP per fold model): stage 1,
     the in-peak SNPs with all 14 models, 447 GPU-hours, 3.1 days on six GPUs; stage 2, the other 7.7 million, 2,181.
     Pilot 1571643 (Gill fold 0, 98,844 SNPs) waits for null tasks 31-35 to end (about 05:00 on 3 December), so our
-    GPU jobs stay at six. Stage 1 approved (G, 21:20: "Yes, stage 1"): array 1571647 (490 tasks) queued held;
+    GPU jobs stay at six. Stage 1 approved (G, 2 December: "Yes, stage 1"): array 1571647 (490 tasks) queued held;
     after the pilot checks out (`<scratchpad>/check_pilot.sh`), `scontrol release 1571647`, at %1 while the DevMap
     nulls run, raised with `scontrol update JobId=1571647 ArrayTaskThrottle=<n>` as they end (all our GPU jobs at
     most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
