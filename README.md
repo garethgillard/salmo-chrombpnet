@@ -9,8 +9,8 @@ Released models (with QC, benchmark and model card): `datafiles/datasets/chrombp
 [salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), all 14 (six BodyMap tissues,
 three ImmunoMap head kidney treatments, five DevMap stages). The folder's
 [README](https://salmobase.org/datafiles/datasets/chrombpnet/) (source `salmobase/README.md`) introduces them.
-The six BodyMap releases also carry the scorer, `scorer/chrombpnet_predict.py`, with each fold's null for empirical
-p-values; the head kidney and embryo releases have no scorer yet.
+The six BodyMap and three head kidney releases also carry the scorer, `scorer/chrombpnet_predict.py`, with each
+fold's null for empirical p-values; the five embryo releases get theirs once their nulls are done.
 Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
 commercial use needs NMBU's permission.
 

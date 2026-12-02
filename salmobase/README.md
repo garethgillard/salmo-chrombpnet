@@ -53,16 +53,17 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
   how to use it, licence.
 - `folds/fold_<k>/chrombpnet_nobias.h5`: the five bias-free models (Keras), one per chromosome fold. Score a SNP with
   the fold that held its chromosome out. `chrombpnet.h5` is the same model with the Tn5 bias model added back.
-- `scorer/` (the six BodyMap tissues): ONNX copies of the models, `chrombpnet_predict.py`, the SNP scorer (no
-  TensorFlow needed), and each fold's null of 1,000,000 dinucleotide-shuffled variants for the p-values.
+- `scorer/` (the BodyMap and head kidney models; the embryo models' follow): ONNX copies of the models,
+  `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed), and each fold's null of 1,000,000
+  dinucleotide-shuffled variants for the p-values.
 - `training_peaks.narrowPeak.gz`, `qc.tsv`, `motifs_fold4.txt` (TF-MoDISco motifs), `LICENSE` and `SHA256SUMS`;
-  `benchmark/` for the BodyMap models.
+  `benchmark/` for the BodyMap and head kidney models (the embryo models' follow).
 
 Each folder is 500-650 MB, mostly the Keras models. The scorer needs only about 150 MB of it.
 
 ## Score your own SNPs
 
-With the scorer of a BodyMap model (the head kidney and embryo models have none yet):
+With the scorer of a BodyMap or head kidney model (the embryo models' follow):
 
 ```bash
 git clone https://github.com/garethgillard/salmo-chrombpnet && cd salmo-chrombpnet
@@ -91,7 +92,9 @@ predicted signal. It runs on a laptop CPU; the
   checked.
 - **Checks:** accuracy on held-out chromosomes and TF-MoDISco motifs for every model. The BodyMap models were also
   benchmarked on SNPs: allelic imbalance in the ATAC-seq reads of the genotyped fish, caQTL lead SNPs (not Gill), and
-  agreement between folds. Each card gives its model's results; the full reports are in the repository's `reports/`.
+  agreement between folds. The head kidney and embryo models have no genotyped fish or caQTL of their own, so theirs
+  is agreement between folds and the BodyMap tissues' allelic imbalance. Each card gives its model's results; the full
+  reports are in the repository's `reports/`.
 
 They are predictions, not measurements. Use the scores to rank variants for follow-up, and read the model card's
 "How far to trust this model" section first: it says what was tested, what wasn't, and each model's weak spots.
