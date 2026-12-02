@@ -1071,7 +1071,8 @@ Details and job logs: `reports/step0_setup.md`.
     backends PASS) and releases with `benchmark/` and `scorer/`. Fold agreement r: 0.70-0.72 for head kidney and
     0.75-0.78 for DevMap. On the brain and liver allelic-imbalance sites they are right at 0.54-0.59, above chance but
     below the matching tissue's model (step 6 report, last section). The null array 1566830 runs six at once from
-    00:19.
+    00:19. The first four (PBS folds 0, 2 and 4, polyIC fold 0) were done by 05:09 (about 4 h 47 min each), so the
+    last end about 10:00 on Thursday 3 December.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

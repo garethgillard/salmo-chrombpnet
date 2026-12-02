@@ -542,7 +542,9 @@ datafiles for salmo-snp to use them."**
   model"): their benchmark scoring and scorer files first (step 6 report, last section), then the null array 1566830
   (40 tasks, `<results>/null/v1/tasks_catchup.tsv`, after the scoring array 1566829), each model's summary and scorer
   files behind its five tasks (`<results>/benchmark/chain_jobs_catchup.tsv`, columns 5 and 6); then the same
-  publishing.
+  publishing. Tasks 1-6 started 00:20 on 2 December, six at once. Tasks 5, 6, 1 and 3 (PBS folds 4, 0 and 2; polyIC
+  fold 0) were done by 05:05-05:09 (4 h 46 min-4 h 49 min, 37-47 GB, 100,000 SNPs each); tasks 7-10 started as they
+  ended. At that pace the last tasks end about 10:00 on Thursday 3 December.
 
 ## Muscle's p-values on salmobase (2026-12-01 21:42)
 
