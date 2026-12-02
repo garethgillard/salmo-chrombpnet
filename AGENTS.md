@@ -1089,8 +1089,11 @@ Details and job logs: `reports/step0_setup.md`.
     plus two known_loci SNPs; 7 chunks). Estimate from the gill layer's runs (14.55 ms a SNP per fold model): stage 1,
     the in-peak SNPs with all 14 models, 447 GPU-hours, 3.1 days on six GPUs; stage 2, the other 7.7 million, 2,181.
     Pilot 1571643 (Gill fold 0, 98,844 SNPs) waits for null tasks 31-35 to end (about 05:00 on 3 December), so our
-    GPU jobs stay at six. Stage 1 (`scripts/17_public_tasks.sh inpeak`, 490 tasks) waits for G's word on the
-    estimate; hand-back files by `scripts/18_public_merge.sbatch`; uploads only when G says.
+    GPU jobs stay at six. Stage 1 approved (G, 21:20: "Yes, stage 1"): array 1571647 (490 tasks) queued held;
+    after the pilot checks out (`<scratchpad>/check_pilot.sh`), `scontrol release 1571647`, at %1 while the DevMap
+    nulls run, raised with `scontrol update JobId=1571647 ArrayTaskThrottle=<n>` as they end (all our GPU jobs at
+    most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
+    uploads only when G says.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

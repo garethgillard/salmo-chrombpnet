@@ -2,7 +2,7 @@
 #SBATCH --job-name=public_merge
 #SBATCH --partition=orion
 #SBATCH --cpus-per-task=2
-#SBATCH --mem=48G
+#SBATCH --mem=24G  # the gill layer test (216,586 SNPs) used 1.5 GB; most of it the 9.3M-row peak masks
 # Public SNP effects (step 13): one model's scored chunks (scripts/17_public_array.sbatch) as salmo-snp's files.
 #   1. variant-scorer's variant_summary_across_folds.py in each chunk: the mean of five, geometric-mean p-values
 #      (as scripts/12_null_summary.sbatch makes them);

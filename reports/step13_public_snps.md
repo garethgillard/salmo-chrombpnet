@@ -104,3 +104,16 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Pilot: Gill fold 0 on the 98,844 pilot SNPs, job 1571643, queued at 21:09 to start when null tasks 31-35 have ended
   (about 05:00 on 3 December), so that our GPU jobs stay at six. It checks the timing, the memory for 250,000-SNP
   chunks, and the scores against the gill layer's for the SNPs in both.
+
+## Stage 1 (G, 21:20 on 2 December: "Yes, stage 1")
+
+- Queued 21:24: the array 1571647 (`scripts/submit.sh --nice=1000 --hold --array=1-490%1
+  scripts/17_public_array.sbatch <results>/public/v1/tasks_inpeak.tsv`), held until the pilot checks out (timing,
+  memory, its scores against the gill layer's); then released one at a time while the DevMap nulls hold the other GPUs,
+  and raised as they end, so that our GPU jobs stay at six. Tasks 35m+1 to 35m+35 are the m-th model of models.tsv
+  (Gill 1-35 ... LateSomitogenesis 456-490); in each, chunk by chunk, folds 0-4.
+- Each model's merge, `scripts/18_public_merge.sbatch <model>` (CPU, 24 GB, a 2-hour limit for a job of minutes),
+  queued afterok its 35 tasks: Gill 1571648, Liver 1571649, Brain 1571650, Testis 1571651, Ovary 1571652, Muscle
+  1571653, HeadKidney_invivo_pbs 1571654, polyIC 1571655, vibrio 1571656, LateBlastulation 1571657, MidGastrulation
+  1571658, EarlySomitogenesis 1571659, MidSomitogenesis 1571660, LateSomitogenesis 1571661
+  (`<results>/public/v1/jobs_stage1.tsv`). Output in `<results>/public/v1/scores/`; uploads only when G says.
