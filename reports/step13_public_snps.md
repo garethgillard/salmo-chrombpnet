@@ -139,3 +139,4 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Tasks 1-5 done by 08:46 (58-61 min each); null task 37 ended 09:19; the throttle raised to 3 at 09:20; task 8
   started 09:20 on gn-1.
 - Null task 38 ended 09:24; the throttle raised to 4 at 09:26.
+- Null task 39 ended 09:31; the throttle raised to 5 at 09:32.
