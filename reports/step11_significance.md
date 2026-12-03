@@ -688,7 +688,12 @@ shared text and both READMEs), then the five DevMap models.
   - Null scorer files 1566870 (4 min 29 s): both backends PASS. `scripts/14_null_publish.sh` 09:53.
   - Trust text (7b2e6f9): allelic imbalance 56.6% (55.3-57.9%) of brain and 59.4% (57.6-61.1%) of liver fish-sites;
     fold agreement 0.76-0.81; P-values 1.2% held out and 0.7% mean of five; the weaker-fold note kept.
-  - Release 1571890 and `predict_test.sbatch` 1571891 (afterok) queued 09:53. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
+  - Release 1571890 (09:53, card 7b2e6f9, 7 s), `predict_test.sbatch` 1571891 (5 min 3 s): every test passes;
+    against the share only MODEL_CARD.md changes, and `benchmark/` (3 files) and `scorer/` (13) are new; 643 MB.
+- All five DevMap releases checked together (`<scratchpad>/check_catchup_releases.sh`): OK. Dry run 09:54
+  (`<results>/logs/salmobase_sync_dry_DevMap5_20261203_0954.log`): checksums OK, nothing deleted, 16 new files each.
+  READMEs (fc1bb6c): every release carries the scorer and `benchmark/`; no more "the embryo models' follow".
+  Upload started 10:01 (G's "delivered live on salmobase datafiles"). The last (tasks 37-40) end about 09:30-10:00 on 3 December.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
 

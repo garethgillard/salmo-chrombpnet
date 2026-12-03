@@ -1086,7 +1086,7 @@ Details and job logs: `reports/step0_setup.md`.
     1571772 (all pass) at 01:45-01:50. MidSomitogenesis's nulls done 05:10; summary 1566864, scorer 1566865 (PASS),
     trust text cfc6cc5, published 05:19; release 1571777 and its test 1571778 (all pass) at 05:19-05:25. LateSomitogenesis's nulls done 09:44 (all 40 done);
     summary 1566869, scorer 1566870 (PASS), trust text 7b2e6f9, published 09:53; release 1571890 and its test 1571891
-    queued 09:53. Next: the five DevMap
+    (all pass) at 09:53-09:58. Upload of the five started 10:01; READMEs (fc1bb6c) to send after it. Next: the five DevMap
     models together once their nulls end (about 10:00 on 3 December), then both READMEs say all 14. Don't rebuild a
     DevMap release while its own nulls run (they read its `scorer/`). Check each with
     `<scratchpad>/check_catchup_releases.sh` (only MODEL_CARD.md changes against the share; `benchmark/` and `scorer/`
