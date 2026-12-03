@@ -667,8 +667,8 @@ shared text and both READMEs), then the five DevMap models.
   - Release 1571771 (01:45, card 79bf314, 8 s), `predict_test.sbatch` 1571772 (5 min 11 s): every test passes;
     against the share only MODEL_CARD.md changes, and `benchmark/` (3 files) and `scorer/` (13) are new; 641 MB. Not
     uploaded yet.
-- MidSomitogenesis's tasks 31-32 done 04:37-04:41 (4 h 42 min-4 h 44 min), 33-35 running (started 00:01-00:20);
-  LateSomitogenesis's tasks 36-38 started 01:36-04:41. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
+- MidSomitogenesis's tasks 31-33 done 04:37-04:46 (4 h 42 min-4 h 45 min), 34-35 running (started 00:10-00:20);
+  LateSomitogenesis's tasks 36-39 started 01:36-04:46. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
 
