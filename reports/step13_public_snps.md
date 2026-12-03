@@ -131,3 +131,6 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   MinMemoryNode=24576`), released 05:37 (`scontrol release 1571647`) at one task at a time; task 1 started 05:37 on
   gn-1, our sixth GPU beside LateSomitogenesis's five null tasks. The throttle goes up as they end, keeping our GPU
   jobs at six.
+- Task 1 (Gill chunk 1, fold 0; 250,000 SNPs): 05:37-06:35 on gn-1 (57 min 56 s, 13.9 ms a SNP), peak memory 7.8 GB;
+  249,990 scored, the 10 others all within 950 bp of chromosome 2's start. Task 2 started 06:35. Each task's end is
+  not logged here; the throttle changes, the merges and any failures are.
