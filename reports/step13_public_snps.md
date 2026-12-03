@@ -136,3 +136,5 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   not logged here; the throttle changes, the merges and any failures are.
 - Null task 36 (LateSomitogenesis fold 0) ended 06:40; the throttle raised to 2 at 06:44 (`scontrol update
   JobId=1571647 ArrayTaskThrottle=2`); task 3 started 06:44 on gn-0.
+- Tasks 1-5 done by 08:46 (58-61 min each); null task 37 ended 09:19; the throttle raised to 3 at 09:20; task 8
+  started 09:20 on gn-1.
