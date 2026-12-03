@@ -1081,7 +1081,9 @@ Details and job logs: `reports/step0_setup.md`.
     (step 11 report, "The head kidney and DevMap models' p-values"). LateBlastulation's nulls done 19:16 on 2 December
     (about 4 h 40 min-5 h each); trust text 8e2fda7, release 1571572 and its test 1571573 (all pass) at 19:25-19:32.
     MidGastrulation's nulls done 23:53 on 2 December; summary 1566854, scorer 1566855 (both backends PASS), trust text
-    c45e362, published 00:05 on 3 December; release 1571765 and its test 1571766 (all pass) at 00:05-00:11. Next: the five DevMap
+    c45e362, published 00:05 on 3 December; release 1571765 and its test 1571766 (all pass) at 00:05-00:11. EarlySomitogenesis's nulls done 01:36;
+    summary 1566859, scorer 1566860 (PASS), trust text 79bf314, published 01:45; release 1571771 and its test
+    1571772 queued 01:45. Next: the five DevMap
     models together once their nulls end (about 10:00 on 3 December), then both READMEs say all 14. Don't rebuild a
     DevMap release while its own nulls run (they read its `scorer/`). Check each with
     `<scratchpad>/check_catchup_releases.sh` (only MODEL_CARD.md changes against the share; `benchmark/` and `scorer/`

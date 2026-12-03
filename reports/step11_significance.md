@@ -654,8 +654,18 @@ shared text and both READMEs), then the five DevMap models.
   - Release 1571765 (00:05 on 3 December, card c45e362, 12 s), `predict_test.sbatch` 1571766 (5 min 43 s): every
     test passes; against the share only MODEL_CARD.md changes, and `benchmark/` (3 files) and `scorer/` (13) are new;
     640 MB. Not uploaded yet.
-- EarlySomitogenesis's tasks 26-29 done 23:58-00:20 (4 h 42 min-4 h 51 min), task 30 (fold 4) running since 20:32;
-  MidSomitogenesis's tasks 31-35 started 23:54-00:20. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
+- **EarlySomitogenesis:**
+  - Nulls: tasks 26-30, done 23:58-01:36 (4 h 42 min-5 h 4 min, 38-49 GB).
+  - Summary 1566859 (22 s): |logFC| P < 0.01 1.30% held out, 0.77% mean of five (P < 0.05 5.04% and 3.55%); JSD
+    0.91% and 0.64%. Unlike the other DevMap models so far, the null lies below the random SNPs in the top 1%
+    (|logFC| 0.178 against 0.197 at the 99th percentile, 0.354 against 0.471 at the 99.9th), above them at the
+    median (0.0200 against 0.0181).
+  - Null scorer files 1566860 (4 min 40 s): both backends PASS. `scripts/14_null_publish.sh` 01:45.
+  - Trust text (79bf314): allelic imbalance 56.9% (55.7-58.2%) of brain and 55.1% (53.3-56.9%) of liver fish-sites;
+    fold agreement 0.73-0.78; P-values 1.3% held out and 0.8% mean of five, at the low end of the BodyMap models
+    (1.3-2.7%), so not "fewer than any" as for LateBlastulation and MidGastrulation.
+  - Release 1571771 and `predict_test.sbatch` 1571772 (afterok) queued 01:45.
+- MidSomitogenesis's tasks 31-35 started 23:54-00:20; LateSomitogenesis's first (task 36) started 01:36. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
 
