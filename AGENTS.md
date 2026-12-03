@@ -1101,7 +1101,8 @@ Details and job logs: `reports/step0_setup.md`.
     after the pilot checks out (`<scratchpad>/check_pilot.sh`), `scontrol release 1571647`, at %1 while the DevMap
     nulls run, raised with `scontrol update JobId=1571647 ArrayTaskThrottle=<n>` as they end (all our GPU jobs at
     most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
-    uploads only when G says. Pilot done 05:34 on 3 December: 14.64 ms a SNP, 4.9 GB, scores as the gill layer's
+    uploads only when G says: ask before each model's, even once its checks pass (G, 3 December: "Ask me first").
+    Pilot done 05:34 on 3 December: 14.64 ms a SNP, 4.9 GB, scores as the gill layer's
     (two SNPs near chromosome starts can't be scored). Array memory lowered to 24 GB and released 05:37 at %1; task 1
     started 05:37. Raised to %2 at 06:44 (null task 36 ended 06:40), %3 at 09:20 (task 37 ended), %4 at 09:26 (task 38), %5 at 09:32 (task 39), %6 at 09:47 (task 40, the last null, ended 09:44); keep it at %6. 14:32: 26 tasks done (58 min each, 8 GB),
     none failed, but only two run: another user's array holds three GPUs until about Friday evening and whole-node
