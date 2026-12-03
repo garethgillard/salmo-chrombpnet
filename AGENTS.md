@@ -1107,7 +1107,8 @@ Details and job logs: `reports/step0_setup.md`.
     started 05:37. Raised to %2 at 06:44 (null task 36 ended 06:40), %3 at 09:20 (task 37 ended), %4 at 09:26 (task 38), %5 at 09:32 (task 39), %6 at 09:47 (task 40, the last null, ended 09:44); keep it at %6. 14:32: 26 tasks done (58 min each, 8 GB),
     none failed, but only two run: another user's array holds three GPUs until about Friday evening and whole-node
     jobs hold gn-2 and gn-3; end Monday 7 to Wednesday 9 December. Check each model's files with
-    `<scratchpad>/check_handback.sh <model> <key>` when its merge ends (Gill's about 17:00 on 3 December).
+    `<scratchpad>/check_handback.sh <model> <key>` when its merge ends. Gill's files done 16:47 (merge 1571648; 30.6 GPU-h) and every check passes: the same values as the
+    live gill layer on its 216,586 SNPs. Their upload waits for G; the TSV would replace that layer on salmobase.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

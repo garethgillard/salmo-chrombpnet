@@ -156,3 +156,30 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   GPU-hours are left: the end is about Monday 7 December if we then get five or six GPUs, about Wednesday 9 December
   on three. Gill's merge moves to about 17:00 today (its last two full tasks, then five short chunk-7 tasks of about
   20 min, on two GPUs).
+
+## Gill's files (merge 1571648, 3 December)
+
+- Tasks 1-35 (Gill, 05:37-16:41): 30.6 GPU-hours, none failed. Merge 1571648 ran 16:41:35-16:47:04 on cn-31
+  (`<results>/logs/public_merge-1571648.out`).
+- 1,581,477 of the 1,581,500 listed SNPs are scored by all five folds. The other 23 lie within about 1,057 bp of a
+  chromosome end (10 in chunk 1, 7 in chunk 2, 6 in chunk 4), too close for the model's 2,114 bp input.
+- In `<results>/public/v1/scores/`: `chrombpnet_gill.tsv.gz` (37 MB, sha256 2e431c52...),
+  `chrombpnet_gill.parquet` (292 MB, sha256 f5758932...), `chrombpnet_gill.SHA256SUMS` and
+  `chrombpnet_gill.summary.json`.
+- `<scratchpad>/check_handback.sh Gill gill`: the checksums match. The TSV has the nine columns, one row per SNP in
+  genome order, no missing or out-of-range values, and only single-base A/C/G/T alleles. The Parquet has the same
+  1,581,477 SNPs in 57 columns (50 float32, plus chrom, pos, ref, alt, heldout_fold, in_peak and near_summit), and
+  its mean |logFC| equals the TSV's score within 5.2e-7.
+- Against the live gill layer (216,586 SNPs, sha256 0da409ca...): every layer SNP is in the new file, and it is the
+  same 216,586 that the Parquet flags in_peak. Their values match within 1.1e-6 (score, effect), 7.0e-5
+  (percentile) and 3.2e-5 (p-values). 474,100 SNPs are near_summit, 210,346 of them also in a peak.
+- Shares at P < 0.01 / P < 0.05, by the mean of five:
+  - |logFC|: 0.86% / 3.71% of all 1,581,477; 1.32% / 5.15% of the 216,586 in Gill's peaks (as the gill layer's).
+  - JSD: 0.99% / 5.66% of all; 1.75% / 8.94% in Gill's peaks.
+  - By the held-out fold: |logFC| 1.67% / 6.35% of all, 2.34% / 7.88% in peaks; JSD 2.03% / 9.35% and 3.13% /
+    12.43%.
+- Not uploaded: G is asked before each model's upload (3 December: "Ask me first"). On salmobase the TSV would
+  replace the live layer at salmo-snp's address,
+  `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scores/chrombpnet_gill.tsv.gz`, with the full set (the same
+  values on its 216,586 SNPs); the Parquet is new. `scripts/08_salmobase_layer.sh` needs a `.sha256` beside each
+  file.
