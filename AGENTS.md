@@ -1098,7 +1098,9 @@ Details and job logs: `reports/step0_setup.md`.
     after the pilot checks out (`<scratchpad>/check_pilot.sh`), `scontrol release 1571647`, at %1 while the DevMap
     nulls run, raised with `scontrol update JobId=1571647 ArrayTaskThrottle=<n>` as they end (all our GPU jobs at
     most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
-    uploads only when G says.
+    uploads only when G says. Pilot done 05:34 on 3 December: 14.64 ms a SNP, 4.9 GB, scores as the gill layer's
+    (two SNPs near chromosome starts can't be scored). Array memory lowered to 24 GB and released 05:37 at %1; task 1
+    started 05:37. Raise to %2 when null task 36 ends (about 06:25), to %6 when tasks 37-40 end (about 09:30-09:45).
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

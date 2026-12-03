@@ -117,3 +117,17 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   1571653, HeadKidney_invivo_pbs 1571654, polyIC 1571655, vibrio 1571656, LateBlastulation 1571657, MidGastrulation
   1571658, EarlySomitogenesis 1571659, MidSomitogenesis 1571660, LateSomitogenesis 1571661
   (`<results>/public/v1/jobs_stage1.tsv`). Output in `<results>/public/v1/scores/`; uploads only when G says.
+
+## The pilot (job 1571643, 3 December)
+
+- Gill fold 0 on the 98,844 pilot SNPs against fold 0's null, 05:10-05:34 on gn-1 (24 min 8 s): 98,842 scored in
+  1,447 s, **14.64 ms a SNP**, against the estimate's 14.55. Peak memory 4.9 GB.
+- Not scored: 2:918 C/T and 6:714 C/T, within 1,057 bp of a chromosome's start, where variant-scorer can't take the
+  model's 2,114 bp input. A few such SNPs will be missing from every model's files (the gill layer lost 6 of 216,592
+  the same way).
+- Against the gill layer's fold 0 scores for the 13,409 SNPs in both: logFC and |logFC| within 1.1e-6, JSD identical,
+  active-allele quantile within 4.7e-6, p-values within 4.4e-5 (JSD's identical).
+- So stage 1 went ahead as planned: the array's memory lowered from 48 to 24 GB (`scontrol update JobId=1571647
+  MinMemoryNode=24576`), released 05:37 (`scontrol release 1571647`) at one task at a time; task 1 started 05:37 on
+  gn-1, our sixth GPU beside LateSomitogenesis's five null tasks. The throttle goes up as they end, keeping our GPU
+  jobs at six.
