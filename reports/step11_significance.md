@@ -693,9 +693,14 @@ shared text and both READMEs), then the five DevMap models.
 - All five DevMap releases checked together (`<scratchpad>/check_catchup_releases.sh`): OK. Dry run 09:54
   (`<results>/logs/salmobase_sync_dry_DevMap5_20261203_0954.log`): checksums OK, nothing deleted, 16 new files each.
   READMEs (fc1bb6c): every release carries the scorer and `benchmark/`; no more "the embryo models' follow".
-  Upload started 10:01 (G's "delivered live on salmobase datafiles"). The last (tasks 37-40) end about 09:30-10:00 on 3 December.
-- Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
-  then both READMEs say all 14.
+- **Uploaded 10:01-10:03 on 3 December** (`<results>/logs/salmobase_sync_DevMap5_20261203_1001.log`; G's "delivered
+  live on salmobase datafiles"): the five DevMap models, about 153 MB each; every server copy matches SHA256SUMS.
+  Over HTTPS: the five SHA256SUMS equal Orion's; the card, the scorer files (with null.npz, background_mean.npz,
+  onnx_check.tsv, peak_counts.npz) and the three `benchmark/` files match their lines. A second dry run sends nothing
+  (`salmobase_sync_dry_after_DevMap5_20261203_1004.log`). The salmobase README sent 10:04
+  (`scripts/08_salmobase_readme.sh`); README.md and README.html match over HTTPS.
+- So all 14 releases now carry `scorer/` (with each fold's null and the random SNPs' mean of five), `benchmark/` and
+  a card with the P-values bullet, on Orion and on salmobase. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
 
 ## The steps after the nulls
 
