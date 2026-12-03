@@ -134,3 +134,5 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Task 1 (Gill chunk 1, fold 0; 250,000 SNPs): 05:37-06:35 on gn-1 (57 min 56 s, 13.9 ms a SNP), peak memory 7.8 GB;
   249,990 scored, the 10 others all within 950 bp of chromosome 2's start. Task 2 started 06:35. Each task's end is
   not logged here; the throttle changes, the merges and any failures are.
+- Null task 36 (LateSomitogenesis fold 0) ended 06:40; the throttle raised to 2 at 06:44 (`scontrol update
+  JobId=1571647 ArrayTaskThrottle=2`); task 3 started 06:44 on gn-0.
