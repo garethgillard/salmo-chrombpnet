@@ -1103,7 +1103,9 @@ Details and job logs: `reports/step0_setup.md`.
     most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
     uploads only when G says. Pilot done 05:34 on 3 December: 14.64 ms a SNP, 4.9 GB, scores as the gill layer's
     (two SNPs near chromosome starts can't be scored). Array memory lowered to 24 GB and released 05:37 at %1; task 1
-    started 05:37. Raised to %2 at 06:44 (null task 36 ended 06:40), %3 at 09:20 (task 37 ended), %4 at 09:26 (task 38), %5 at 09:32 (task 39), %6 at 09:47 (task 40, the last null, ended 09:44); keep it at %6 when tasks 37-40 end (about 09:30-09:45).
+    started 05:37. Raised to %2 at 06:44 (null task 36 ended 06:40), %3 at 09:20 (task 37 ended), %4 at 09:26 (task 38), %5 at 09:32 (task 39), %6 at 09:47 (task 40, the last null, ended 09:44); keep it at %6. 11:42: 18 tasks done (58 min each, 8 GB),
+    none failed; end about Sunday 6 December. Check each model's files with `<scratchpad>/check_handback.sh <model>
+    <key>` when its merge ends (Gill's about 15:00 on 3 December) when tasks 37-40 end (about 09:30-09:45).
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

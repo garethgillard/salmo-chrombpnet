@@ -141,3 +141,10 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Null task 38 ended 09:24; the throttle raised to 4 at 09:26.
 - Null task 39 ended 09:31; the throttle raised to 5 at 09:32.
 - Null task 40, the last, ended 09:44; the throttle raised to 6 at 09:47, where it stays (task 13 started 09:47).
+- 11:42 on 3 December: 18 tasks done (56-61 min each, mean 58.1; peak memory 8.0 GB), 5 running, none failed. The
+  sixth GPU went to another user's job when one of ours ended, so five run for now. Each full chunk's five fold tables
+  take about 1 GB, so stage 1 needs about 95 GB under `<results>/public/` (not 70), removable after the merges. At
+  58 min a task: about 410 GPU-hours left, so the end is about Sunday morning on six GPUs, Sunday evening on five.
+  Gill's merge (1571648) should run about 15:00 today; `<scratchpad>/check_handback.sh <model> <key>` checks each
+  model's files (checksums, columns, genome order, ranges, the Parquet's 57 columns) and Gill's against the live gill
+  layer.
