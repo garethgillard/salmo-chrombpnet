@@ -14,6 +14,8 @@
 #   - LICENSE: PolyForm Noncommercial 1.0.0 with NMBU's Required Notice, as salmo-snp (LICENSE_MODELS; G, 2026-11-24);
 #   - scorer/: the files of scripts/chrombpnet_predict.py, the scorer of your own SNPs (ONNX models, references, test
 #     SNPs; 09_scorer_bundle.sbatch), when the model has them;
+#   - scores/: the model's scores of the public SNPs (chrombpnet_<key>.tsv.gz and .parquet, 18_public_merge.sbatch),
+#     each with its .sha256 (salmo-snp reads the layer there), when the model has them;
 #   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
 # Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead.
 # Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>,afterany:<scorer job>] scripts/07_release.sbatch <model>
@@ -53,6 +55,16 @@ else
 fi
 scorer=$RESULTS/$(cfg scorer.dir)/$version/$model
 if [ -s "$scorer/manifest.json" ]; then cp -r "$scorer" "$rel.part/scorer"; fi
+key=$(tr ',' '\n' <<< "$(cfg public.keys)" | awk -F= -v m="$model" '$1 == m { print $2 }')
+pub=$RESULTS/$(cfg public.dir)/$version/scores
+if [ -n "$key" ] && [ -s "$pub/chrombpnet_$key.SHA256SUMS" ]; then
+  (cd "$pub" && sha256sum -c --quiet "chrombpnet_$key.SHA256SUMS") || { echo "$pub: chrombpnet_$key fails its checksums" >&2; exit 1; }
+  mkdir -p "$rel.part/scores"
+  for f in "chrombpnet_$key.tsv.gz" "chrombpnet_$key.parquet"; do
+    cp "$pub/$f" "$rel.part/scores/"
+    (cd "$rel.part/scores" && sha256sum "$f" > "$f.sha256")
+  done
+fi
 in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" 2>&1 | sed "s|$RESULTS/models/$run/||" \
   > "$rel.part/motifs_fold4.txt" || true
 # the repository commit, without git (none on compute nodes)
@@ -62,7 +74,7 @@ case $head in
   *) commit=$head ;;
 esac
 in_image python "$REPO/scripts/release_card.py" "$REPO" "$RESULTS" "$run" "$model" "$rel.part" "$version" "${commit:0:7}" \
-  "$(cfg image.repository)@$(cfg image.digest)" "$bench" > "$rel.part/MODEL_CARD.md"
+  "$(cfg image.repository)@$(cfg image.digest)" "$bench" "$(cfg public.release)" > "$rel.part/MODEL_CARD.md"
 (cd "$rel.part" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
 rm -rf "$rel" && mv "$rel.part" "$rel"
 echo "release $version/$model: $(du -sh "$rel" | cut -f1), $(wc -l < "$rel/SHA256SUMS") files"

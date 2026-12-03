@@ -13,7 +13,7 @@ accessions from cards/ena_libraries.tsv (scripts/ena_libraries.py; G, 2026-12-01
 accession numbers to samples for traceability").
 
 Usage (ChromBPNet image): python release_card.py <repo> <results> <run> <model> <release dir> <version> <commit>
-                                                 <image> <release benchmark dir or ->
+                                                 <image> <release benchmark dir or -> [<salmo-snp release of scores/>]
 """
 import json
 import os
@@ -23,6 +23,7 @@ import sys
 import pandas as pd
 
 repo, res, run, model, rel, version, commit, image, bench = sys.argv[1:10]
+snp_release = sys.argv[10] if len(sys.argv) > 10 else ""
 models = pd.read_csv(os.path.join(repo, "models.tsv"), sep="\t", dtype=str).fillna("")
 row = models[models["model"] == model].iloc[0]
 members = row["members"].split(",")
@@ -58,6 +59,22 @@ has_scorer = os.path.isfile(os.path.join(rel, "scorer", "manifest.json"))
 scorer_manifest = json.load(open(os.path.join(rel, "scorer", "manifest.json"))) if has_scorer else {}
 has_null = "null" in scorer_manifest  # scorer/null.npz: p-values (step 11; published with G's go-ahead)
 has_bg_mean = "background_mean" in scorer_manifest
+# scores/: the model's scores of the public SNPs (07_release.sbatch copies them from 18_public_merge.sbatch's output;
+# G, 2026-12-03: "Yes, upload Gill"), when it has them
+scores_dir = os.path.join(rel, "scores")
+scores = sorted(f for f in os.listdir(scores_dir) if not f.endswith(".sha256")) if os.path.isdir(scores_dir) else []
+scores_tsv = [f for f in scores if f.endswith(".tsv.gz")]
+scores_pq = [f for f in scores if f.endswith(".parquet")]
+if scores and (len(scores) != 2 or len(scores_tsv) != 1 or len(scores_pq) != 1):
+    sys.exit(f"{scores_dir}: expected one .tsv.gz and one .parquet, found {scores}")
+snp_set = f"SNPs of salmo-snp release `{snp_release}`" if snp_release else "public SNPs of salmo-snp"
+scores_lines = [
+    f"- `scores/`: this model's scores of the {snp_set} that lie in a training peak of any of the {len(models)} "
+    f"models, precomputed for salmo-snp: `{scores_tsv[0]}` (chrom, pos, ref, alt; `score` and `effect`, the |logFC| "
+    "and logFC of the mean of the five folds; `percentile`, among the 100,000 random public SNPs; `pvalue` and "
+    f"`jsd_pvalue`, against each fold's null, combined over the five) and `{scores_pq[0]}` (also each fold's values, "
+    "the held-out fold's, and whether the SNP lies in this model's peaks or within 500 bp of a summit), each with a "
+    "`.sha256`."] if scores else []
 trust_file = os.path.join(repo, "cards", "trust", f"{model}.md")
 if not os.path.isfile(trust_file):
     sys.exit(f"no {trust_file}: write the model's trust section first (reports/step12_card_trust.md)")
@@ -171,7 +188,7 @@ lines += [f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, 
            + (" Also each fold's null of 1,000,000 dinucleotide-shuffled variants (`null.npz`, for p-values)"
               + (" and the same random SNPs' mean of five folds (`background_mean.npz`, for the percentiles of "
                  "`--folds all`)" if has_bg_mean else "") + "." if has_null else "")]
-          if has_scorer else []) + [
+          if has_scorer else []) + scores_lines + [
           "", "## Quality on held-out chromosomes", "",
           "| Fold | Test chromosomes | Epochs (best) | Counts r in test peaks | Profile median JSD | Bias model alone: "
           "counts r | Tn5 bias | Ss4R LORe, homeolog in training | Ss4R AORe, homeolog in training | Ss4R, no homeologous block |",
