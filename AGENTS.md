@@ -1084,7 +1084,7 @@ Details and job logs: `reports/step0_setup.md`.
     c45e362, published 00:05 on 3 December; release 1571765 and its test 1571766 (all pass) at 00:05-00:11. EarlySomitogenesis's nulls done 01:36;
     summary 1566859, scorer 1566860 (PASS), trust text 79bf314, published 01:45; release 1571771 and its test
     1571772 (all pass) at 01:45-01:50. MidSomitogenesis's nulls done 05:10; summary 1566864, scorer 1566865 (PASS),
-    trust text cfc6cc5, published 05:19; release 1571777 and its test 1571778 queued 05:19. Next: the five DevMap
+    trust text cfc6cc5, published 05:19; release 1571777 and its test 1571778 (all pass) at 05:19-05:25. Next: the five DevMap
     models together once their nulls end (about 10:00 on 3 December), then both READMEs say all 14. Don't rebuild a
     DevMap release while its own nulls run (they read its `scorer/`). Check each with
     `<scratchpad>/check_catchup_releases.sh` (only MODEL_CARD.md changes against the share; `benchmark/` and `scorer/`

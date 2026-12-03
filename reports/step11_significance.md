@@ -676,7 +676,9 @@ shared text and both READMEs), then the five DevMap models.
   - Null scorer files 1566865 (4 min 27 s): both backends PASS. `scripts/14_null_publish.sh` 05:19.
   - Trust text (cfc6cc5): allelic imbalance 57.6% (56.4-58.9%) of brain and 58.0% (56.2-59.8%) of liver fish-sites;
     fold agreement 0.74-0.77; P-values 1.2% held out and 0.7% mean of five; the weaker-folds note kept.
-  - Release 1571777 and `predict_test.sbatch` 1571778 (afterok) queued 05:19.
+  - Release 1571777 (05:19, card cfc6cc5, 9 s), `predict_test.sbatch` 1571778 (5 min 7 s): every test passes;
+    against the share only MODEL_CARD.md changes, and `benchmark/` (3 files) and `scorer/` (13) are new; 642 MB. Not
+    uploaded yet.
 - LateSomitogenesis's tasks 36-40 started 01:36-04:55, so all 40 have started. The last (tasks 37-40) end about 09:30-10:00 on 3 December.
 - Next: the five DevMap models, the same steps, uploaded together once their nulls end (about 10:00 on 3 December);
   then both READMEs say all 14.
