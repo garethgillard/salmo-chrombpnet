@@ -1108,7 +1108,11 @@ Details and job logs: `reports/step0_setup.md`.
     none failed, but only two run: another user's array holds three GPUs until about Friday evening and whole-node
     jobs hold gn-2 and gn-3; end Monday 7 to Wednesday 9 December. Check each model's files with
     `<scratchpad>/check_handback.sh <model> <key>` when its merge ends. Gill's files done 16:47 (merge 1571648; 30.6 GPU-h) and every check passes: the same values as the
-    live gill layer on its 216,586 SNPs. Their upload waits for G; the TSV would replace that layer on salmobase.
+    live gill layer on its 216,586 SNPs. Uploaded 18:27-18:28 (G: "Yes, upload Gill"), checked over HTTPS: releases now carry `scores/` (f626949;
+    07_release.sbatch copies them in, with a `.sha256` each, and the card lists them), so the layer salmo-snp reads
+    has all 1,581,477 SNPs. Each next model: after its merge, `check_handback.sh`, rebuild its release
+    (`scripts/submit.sh scripts/07_release.sbatch <model>`), dry run, ask G, upload, `<scratchpad>/check_https_scores.sh
+    <model>`, second dry run. Both READMEs don't describe `scores/` yet.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

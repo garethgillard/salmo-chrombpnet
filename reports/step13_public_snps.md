@@ -183,3 +183,28 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scores/chrombpnet_gill.tsv.gz`, with the full set (the same
   values on its 216,586 SNPs); the Parquet is new. `scripts/08_salmobase_layer.sh` needs a `.sha256` beside each
   file.
+
+## Gill's upload (3 December)
+
+- G, 3 December: "Yes, upload Gill".
+- Releases now carry `scores/` (f626949). `07_release.sbatch` copies the model's `chrombpnet_<key>.tsv.gz` and
+  `.parquet` from `<results>/public/v1/scores/`, after checking them against their SHA256SUMS. It writes a `.sha256`
+  beside each, which salmo-snp's reader checks. `release_card.py` adds a `scores/` line to the card's file list. So
+  the model folder's SHA256SUMS lists the four files, as the brief asks.
+- Gill's release rebuilt (job 1574035, 18:26, 12 s; 36 files), and its checksums pass. Against the previous release
+  only `MODEL_CARD.md` changed (commit 344905e to f626949, and the `scores/` line), and the four `scores/` files are
+  new.
+- Dry run 18:27 (`<results>/logs/salmobase_sync_dry_Gill_scores_20261203_1827.log`): the card and SHA256SUMS
+  changed, `scores/chrombpnet_gill.tsv.gz` replaced, the Parquet and its `.sha256` new, the other files' timestamps
+  only, nothing deleted.
+- Upload from login-03, `setsid -w env MODE=run scripts/08_salmobase_sync.sh Gill`, 18:27-18:28:20
+  (`<results>/logs/salmobase_sync_Gill_scores_20261203_1827.log`): 329 MB sent, and the server copy matches
+  SHA256SUMS.
+  - `Gill/scores/chrombpnet_gill.tsv.gz`, the layer salmo-snp reads, now has all 1,581,477 SNPs (sha256
+    2e431c52...). The replaced layer (0da409ca..., 216,586 SNPs) stays on Orion in `<results>/null/v1/Gill/gill_layer/`.
+  - `chrombpnet_gill.parquet` is new.
+- Over HTTPS (`<scratchpad>/check_https_scores.sh Gill`): SHA256SUMS equals Orion's, and `MODEL_CARD.md` and the
+  four `scores/` files match their lines. The TSV has the nine columns and 1,581,477 rows. A second dry run sends
+  nothing (`<results>/logs/salmobase_sync_dry_after_Gill_scores_20261203_1828.log`).
+- Not yet: neither README (salmobase's and GitHub's) describes `scores/`. Update both when more models' scores are
+  up; the salmobase README's upload needs G's go-ahead.
