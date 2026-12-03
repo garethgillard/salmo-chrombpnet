@@ -53,17 +53,16 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
   how to use it, licence.
 - `folds/fold_<k>/chrombpnet_nobias.h5`: the five bias-free models (Keras), one per chromosome fold. Score a SNP with
   the fold that held its chromosome out. `chrombpnet.h5` is the same model with the Tn5 bias model added back.
-- `scorer/` (the BodyMap and head kidney models; the embryo models' follow): ONNX copies of the models,
-  `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed), and each fold's null of 1,000,000
-  dinucleotide-shuffled variants for the p-values.
+- `scorer/`: ONNX copies of the models, `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed), and each
+  fold's null of 1,000,000 dinucleotide-shuffled variants for the p-values.
 - `training_peaks.narrowPeak.gz`, `qc.tsv`, `motifs_fold4.txt` (TF-MoDISco motifs), `LICENSE` and `SHA256SUMS`;
-  `benchmark/` for the BodyMap and head kidney models (the embryo models' follow).
+  `benchmark/`, the model's SNP tests.
 
 Each folder is 500-650 MB, mostly the Keras models. The scorer needs only about 150 MB of it.
 
 ## Score your own SNPs
 
-With the scorer of a BodyMap or head kidney model (the embryo models' follow):
+With the scorer of any of the 14 models:
 
 ```bash
 git clone https://github.com/garethgillard/salmo-chrombpnet && cd salmo-chrombpnet
