@@ -148,3 +148,11 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   Gill's merge (1571648) should run about 15:00 today; `<scratchpad>/check_handback.sh <model> <key>` checks each
   model's files (checksums, columns, genome order, ranges, the Parquet's 57 columns) and Gill's against the live gill
   layer.
+- 14:32 on 3 December: 26 tasks done (56-61 min each), 2 running, none failed. From 12:13 another user's array (78
+  tasks of about 70 min, three at a time, 16 CPUs and 100 GB each) took three GPUs as ours ended. Its two tasks on
+  gn-1 use all 32 of gn-1's CPUs, so gn-1's third GPU stands idle, and gn-2 and gn-3 each run another user's job that
+  takes one GPU and all 32 CPUs. Our tasks (Nice 1000) start last, as intended, so two run, both on gn-0. At its pace
+  that array ends about Friday evening (4 December); a waiting whole-node job may then take gn-1. About 400
+  GPU-hours are left: the end is about Monday 7 December if we then get five or six GPUs, about Wednesday 9 December
+  on three. Gill's merge moves to about 17:00 today (its last two full tasks, then five short chunk-7 tasks of about
+  20 min, on two GPUs).
