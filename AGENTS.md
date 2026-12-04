@@ -1115,7 +1115,8 @@ Details and job logs: `reports/step0_setup.md`.
     <model>`, second dry run. Both READMEs don't describe `scores/` yet. Liver's files done 09:39 on 4 December
     (merge 1571649; 30.7 GPU-h): every check passes, and `<scratchpad>/check_vs_step11.sh liver Liver` matches step
     11's Liver scores of the random public SNPs in the list (18,786). Only one task runs since about 09:10 (other
-    users hold the GPUs); end about Tuesday 8 to Thursday 10 December.
+    users hold the GPUs); end about Tuesday 8 to Thursday 10 December. Liver's release rebuilt (1575065, 09:48) and
+    dry run 09:49: only the card, SHA256SUMS and the new `scores/` change; its upload waits for G.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

@@ -236,3 +236,13 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   user's array still holds three GPUs, and since about 09:10 a third user's GPU job takes the GPU we had on gn-1.
   About 370 GPU-hours are left: the end is about Tuesday 8 December if we get five or six GPUs from tonight, about
   Thursday 10 December on three.
+
+## Liver's upload (4 December)
+
+- Liver's release rebuilt (job 1575065, 09:48, 25 s; 37 files), and its checksums pass. Against the previous release
+  only `MODEL_CARD.md` changed (commit 344905e to 2b59c5a, and the `scores/` line), and the four `scores/` files are
+  new, identical to the hand-back files.
+- Dry run 09:49 (`<results>/logs/salmobase_sync_dry_Liver_scores_20261204_0949.log`, and the full rsync list): the
+  card and SHA256SUMS changed, `scores/` and its four files new (about 330 MB), the other 32 files' timestamps only,
+  nothing deleted.
+- Not uploaded: waiting for G's go-ahead (3 December: "Ask me first").
