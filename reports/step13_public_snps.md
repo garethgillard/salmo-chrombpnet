@@ -208,3 +208,31 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   nothing (`<results>/logs/salmobase_sync_dry_after_Gill_scores_20261203_1828.log`).
 - Not yet: neither README (salmobase's and GitHub's) describes `scores/`. Update both when more models' scores are
   up; the salmobase README's upload needs G's go-ahead.
+
+## Liver's files (merge 1571649, 4 December)
+
+- Tasks 36-70 (Liver, 16:26 on 3 December to 09:30 on 4 December): 30.7 GPU-hours, none failed. Two ran at a time
+  on gn-0 until 06:12. From 06:12 to 07:33 none ran: another user's two tasks took all 32 of gn-0's CPUs, leaving its
+  third GPU idle. From 07:33 they ran on gn-1. Merge 1571649 ran 09:30:04-09:39:20 on cn-37
+  (`<results>/logs/public_merge-1571649.out`).
+- The same 1,581,477 SNPs as Gill's file are scored by all five folds; the same 23 near chromosome ends are not.
+- In `<results>/public/v1/scores/`: `chrombpnet_liver.tsv.gz` (37 MB, sha256 9d5df237...),
+  `chrombpnet_liver.parquet` (293 MB, sha256 c3b100a5...), `chrombpnet_liver.SHA256SUMS` and
+  `chrombpnet_liver.summary.json`.
+- `<scratchpad>/check_handback.sh Liver liver`: every check passes, as Gill's. The Parquet's mean |logFC| equals the
+  TSV's score within 5.0e-6: the TSV keeps six significant digits, and 249 SNPs here have a mean |logFC| of 1 or more
+  (up to 2.23; Gill's largest is 0.84).
+- Against step 11's Liver scores of the 100,000 random public SNPs (`<results>/null/v1/Liver/fold_<k>.variant_scores.tsv`;
+  `<scratchpad>/check_vs_step11.sh liver Liver`): on the 18,786 in the list, each fold's logFC matches within 4.6e-6,
+  JSD within 1.4e-6 and p-values within 1.1e-4 (r 1.0). Against Gill's step 11 scores, the logFC correlation is
+  0.26-0.29, so the check tells the models apart: the tasks used Liver's model.
+- 441,902 SNPs are in Liver's peaks; 758,269 are near_summit, 418,196 of them also in a peak.
+- Shares at P < 0.01 / P < 0.05, by the mean of five:
+  - |logFC|: 0.77% / 3.80% of all 1,581,477; 1.59% / 6.86% of the 441,902 in Liver's peaks.
+  - JSD: 0.77% / 3.77% of all; 1.43% / 6.32% in Liver's peaks.
+  - By the held-out fold: |logFC| 1.41% / 6.07% of all, 2.58% / 9.75% in peaks; JSD 1.06% / 5.26% and 1.86% /
+    8.28%.
+- 09:47 on 4 December: 70 tasks done, none failed; only one of ours runs (Brain's first, task 71, on gn-1). Another
+  user's array still holds three GPUs, and since about 09:10 a third user's GPU job takes the GPU we had on gn-1.
+  About 370 GPU-hours are left: the end is about Tuesday 8 December if we get five or six GPUs from tonight, about
+  Thursday 10 December on three.
