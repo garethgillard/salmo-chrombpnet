@@ -261,5 +261,9 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   knows the job's end, so it put their start a year away (`squeue --start`) behind other users' queued jobs.
 - 61 full tasks took 56.0-61.1 min (mean 58.1) and the chunk-7 tasks at most 19.4 min: short jobs with a known run
   time, which G's rule (27 November) gives a limit. 10:50: `scontrol update JobId=1571647 TimeLimit=6:00:00` on tasks
-  72-490, as held-out scoring's 6 h; `17_public_array.sbatch` now carries it, and its memory at 24 GB, as the array
-  ran. A task cut off at 6 h would break its model's `afterok` merge: rerun the task and resubmit the merge.
+  72-490, as held-out scoring's 6 h. Still none started: SLURM's plan holds gn-1 for another user's queued job from
+  14:27 (when a running job there reaches its limit), and it seems to reserve the whole node, so only a job sure to
+  end by then can start there.
+- 10:58: lowered to 3 h (`TimeLimit=3:00:00`), three times the longest task; task 72 started within seconds on gn-1.
+  `17_public_array.sbatch` now carries the 3 h, and its memory at 24 GB, as the array ran. A task cut off at 3 h would
+  break its model's `afterok` merge: rerun the task and resubmit the merge (the watcher counts TIMEOUT as a failure).

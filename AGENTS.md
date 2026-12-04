@@ -226,8 +226,9 @@ Not part of this work:
     can backfill only jobs with a limit:
     - short jobs with a known run time get `--time`, well above their longest run: tests, cross tables, releases,
       scorer files and scorer tests 30 min-1 h (in their `#SBATCH` lines); held-out scoring 6 h (at most 1 h so
-      far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 6 h (56-61 min each;
-      `17_public_array.sbatch`, and set on stage 1's waiting tasks on 4 December);
+      far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 3 h (56-61 min each;
+      `17_public_array.sbatch`, and set on stage 1's waiting tasks on 4 December: with 6 h none could start, as
+      SLURM's backfill only fits a job into the time before another job's planned start on that node);
     - long jobs, or any without a known run time, get none: training (`05_train.sbatch`), TF-MoDISco, and
       one-off jobs. A job cut off by its limit breaks the `afterok` chain behind it.
 
@@ -1118,7 +1119,8 @@ Details and job logs: `reports/step0_setup.md`.
     11's Liver scores of the random public SNPs in the list (18,786). Only one task runs since about 09:10 (other
     users hold the GPUs); end about Tuesday 8 to Thursday 10 December. Liver's release rebuilt (1575065, 09:48) and
     dry run 09:49: only the card, SHA256SUMS and the new `scores/` change. Uploaded 10:43 (G: "Yes upload liver"),
-    checked over HTTPS; a second dry run sends nothing.
+    checked over HTTPS; a second dry run sends nothing. From 10:26 none of our tasks ran (no time limit, so SLURM
+    could not backfill them): 3 h set on tasks 72-490 at 10:58 (6 h at 10:50 was not enough), and task 72 started.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
