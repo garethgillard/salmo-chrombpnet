@@ -245,4 +245,11 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Dry run 09:49 (`<results>/logs/salmobase_sync_dry_Liver_scores_20261204_0949.log`, and the full rsync list): the
   card and SHA256SUMS changed, `scores/` and its four files new (about 330 MB), the other 32 files' timestamps only,
   nothing deleted.
-- Not uploaded: waiting for G's go-ahead (3 December: "Ask me first").
+- G, 4 December: "Yes upload liver".
+- Upload from login-03, `setsid -w env MODE=run scripts/08_salmobase_sync.sh Liver`, 10:43:22-10:43:45
+  (`<results>/logs/salmobase_sync_Liver_scores_20261204_1043.log`): 330 MB sent, and the server copy matches
+  SHA256SUMS. `Liver/scores/` is new on salmobase: `chrombpnet_liver.tsv.gz` (1,581,477 SNPs, sha256 9d5df237...)
+  and `chrombpnet_liver.parquet`, each with its `.sha256`.
+- Over HTTPS (`<scratchpad>/check_https_scores.sh Liver`): SHA256SUMS equals Orion's, and `MODEL_CARD.md` and the
+  four `scores/` files match their lines. The TSV has the nine columns and 1,581,477 rows. A second dry run sends
+  nothing (`<results>/logs/salmobase_sync_dry_after_Liver_scores_20261204_1044.log`).
