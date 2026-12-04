@@ -253,3 +253,13 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - Over HTTPS (`<scratchpad>/check_https_scores.sh Liver`): SHA256SUMS equals Orion's, and `MODEL_CARD.md` and the
   four `scores/` files match their lines. The TSV has the nine columns and 1,581,477 rows. A second dry run sends
   nothing (`<results>/logs/salmobase_sync_dry_after_Liver_scores_20261204_1044.log`).
+
+## A time limit for the waiting tasks (4 December)
+
+- From 10:26, when task 71 ended, none of our tasks ran, although gn-1 had a free GPU, 8 free CPUs and memory to
+  spare. The tasks had no time limit: SLURM (sched/backfill) can fit a lower-priority job into a gap only when it
+  knows the job's end, so it put their start a year away (`squeue --start`) behind other users' queued jobs.
+- 61 full tasks took 56.0-61.1 min (mean 58.1) and the chunk-7 tasks at most 19.4 min: short jobs with a known run
+  time, which G's rule (27 November) gives a limit. 10:50: `scontrol update JobId=1571647 TimeLimit=6:00:00` on tasks
+  72-490, as held-out scoring's 6 h; `17_public_array.sbatch` now carries it, and its memory at 24 GB, as the array
+  ran. A task cut off at 6 h would break its model's `afterok` merge: rerun the task and resubmit the merge.

@@ -226,7 +226,8 @@ Not part of this work:
     can backfill only jobs with a limit:
     - short jobs with a known run time get `--time`, well above their longest run: tests, cross tables, releases,
       scorer files and scorer tests 30 min-1 h (in their `#SBATCH` lines); held-out scoring 6 h (at most 1 h so
-      far) and agreement scoring 1 h (`06_bench_submit.sh`);
+      far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 6 h (56-61 min each;
+      `17_public_array.sbatch`, and set on stage 1's waiting tasks on 4 December);
     - long jobs, or any without a known run time, get none: training (`05_train.sbatch`), TF-MoDISco, and
       one-off jobs. A job cut off by its limit breaks the `afterok` chain behind it.
 
