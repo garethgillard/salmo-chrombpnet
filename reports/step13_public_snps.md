@@ -161,8 +161,8 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 
 - Tasks 1-35 (Gill, 05:37-16:41): 30.6 GPU-hours, none failed. Merge 1571648 ran 16:41:35-16:47:04 on cn-31
   (`<results>/logs/public_merge-1571648.out`).
-- 1,581,477 of the 1,581,500 listed SNPs are scored by all five folds. The other 23 lie within about 1,057 bp of a
-  chromosome end (10 in chunk 1, 7 in chunk 2, 6 in chunk 4), too close for the model's 2,114 bp input.
+- 1,581,477 of the 1,581,500 listed SNPs are scored by all five folds. The other 23 lie within 1,057 bp of a
+  chromosome's start (10 in chunk 1, 7 in chunk 2, 6 in chunk 4), too close for the model's 2,114 bp input.
 - In `<results>/public/v1/scores/`: `chrombpnet_gill.tsv.gz` (37 MB, sha256 2e431c52...),
   `chrombpnet_gill.parquet` (292 MB, sha256 f5758932...), `chrombpnet_gill.SHA256SUMS` and
   `chrombpnet_gill.summary.json`.
@@ -215,7 +215,7 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
   on gn-0 until 06:12. From 06:12 to 07:33 none ran: another user's two tasks took all 32 of gn-0's CPUs, leaving its
   third GPU idle. From 07:33 they ran on gn-1. Merge 1571649 ran 09:30:04-09:39:20 on cn-37
   (`<results>/logs/public_merge-1571649.out`).
-- The same 1,581,477 SNPs as Gill's file are scored by all five folds; the same 23 near chromosome ends are not.
+- The same 1,581,477 SNPs as Gill's file are scored by all five folds; the same 23 near chromosome starts are not.
 - In `<results>/public/v1/scores/`: `chrombpnet_liver.tsv.gz` (37 MB, sha256 9d5df237...),
   `chrombpnet_liver.parquet` (293 MB, sha256 c3b100a5...), `chrombpnet_liver.SHA256SUMS` and
   `chrombpnet_liver.summary.json`.
@@ -267,3 +267,138 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 - 10:58: lowered to 3 h (`TimeLimit=3:00:00`), three times the longest task; task 72 started within seconds on gn-1.
   `17_public_array.sbatch` now carries the 3 h, and its memory at 24 GB, as the array ran. A task cut off at 3 h would
   break its model's `afterok` merge: rerun the task and resubmit the merge (the watcher counts TIMEOUT as a failure).
+
+## The rest of stage 1 (4-7 December)
+
+G, 4 December, after Liver's upload: "Prioritize managing the jobs efficiently and quickly through the slurm queue.
+When a tissue is successfully finished you can upload it to salmobase as you go. Report when salmobase has all the
+results needed for salmo-snp. We will lastly update documentation and reports and push to the repo." Later the same
+day: "If it makes sense you can use the CPU nodes. Don't flood the server though, be mindful and considerate of other
+users", and "Use what is free though". From then on each model went up as soon as its checks passed, without asking.
+The dated log of every move is `<results>/public/v1/notes_stage1.md`. Each model's arrays, task ranges and merge job
+are in `<results>/public/v1/jobs_stage1.tsv`.
+
+- **Time limits (11:31 on 4 December):** the waiting GPU tasks got 1:30 and the short chunk-7 tasks 0:45. The full
+  tasks had taken 56.0-61.1 min and the chunk-7 tasks at most 19.4 min. SLURM can backfill a task only into the time
+  before another job's planned start on that node, so a limit close to the run time fits more gaps. None was cut
+  off. `17_public_array.sbatch` now carries 1:30.
+- **CPU nodes:** the scorer runs unchanged on the orion partition (`-p orion --gres=none -c 32`).
+  - Pilots on 2,000 SNPs (Brain fold 0, `<results>/public/v1/cpu_pilot/`) put a full 250,000-SNP task at about 9 h
+    on 32 CPUs. Its scores equal the GPU's as closely as two GPU runs do: logFC within 9.2e-6, p-values within
+    1.5e-4.
+  - At 11:58 the five DevMap models moved to a CPU array: 1575196, 32 CPUs a task, at most 24 at once (768 of the
+    partition's 2,304 CPUs).
+  - Busy nodes made the full tasks take 10.2-17.6 h (mean 12.8-13.7 h a model). Peak memory was 6 GB, so the array
+    ran at 10 GB.
+- **Moving models between the lanes**, to balance them (polyIC and vibrio to the CPU lane on 5 December, back to the
+  GPUs that evening, with LateSomitogenesis and part of MidSomitogenesis):
+  - waiting tasks and their merges were cancelled by ID;
+  - the same task lines were resubmitted in the other lane, with new merges;
+  - nothing that had run was lost.
+  - From 14:31 on 5 December the GPU lane had six GPUs, about six tasks an hour. A hand-over loop moved the GPUs from
+    array 1571647 to 1579264 one task at a time, so we never ran more than six GPU tasks at once (sacct).
+- **One slip:** `scontrol update MinMemoryNode` on CPU array 1575196 while it had running tasks (12:08 on 5 December)
+  made SLURM resize them.
+  - The array's throttle then stopped counting them, and extra tasks started on CPUs left stranded for lack of
+    memory: up to 37 ran instead of 24.
+  - They were left to finish. The waiting tasks were held and released one at a time by a loop, keeping us at 24.
+  - Rule since then: don't update the resources of an array with running tasks; hold and release instead.
+  - Task times count each task from its first start to its last end: a resized task has two sacct records.
+- **Results per model** (the mean of five; P from the |logFC| p-value; every model scores the same 1,581,477 SNPs):
+
+  | Model | Lane | Merge | SNPs in its peaks | P < 0.01, all / in its peaks | P < 0.05, all | On salmobase |
+  |---|---|---|---|---|---|---|
+  | Gill | GPU | 1571648 | 216,586 | 0.86% / 1.32% | 3.71% | 3 Dec 18:27 |
+  | Liver | GPU | 1571649 | 441,902 | 0.77% / 1.59% | 3.80% | 4 Dec 10:43 |
+  | Brain | GPU | 1571650 | 416,479 | 0.92% / 1.48% | 4.59% | 5 Dec 14:46 |
+  | LateBlastulation | CPU | 1575197 | 180,001 | 0.67% / 1.31% | 3.32% | 5 Dec 15:02 |
+  | Testis | GPU | 1571651 | 365,925 | 0.69% / 1.12% | 3.26% | 5 Dec 19:49 |
+  | Ovary | GPU | 1571652 | 529,642 | 0.78% / 1.04% | 3.78% | 6 Dec 00:53 |
+  | MidGastrulation | CPU | 1575198 | 218,294 | 0.78% / 1.39% | 3.74% | 6 Dec 01:52 |
+  | Muscle | GPU | 1571653 | 824,255 | 0.84% / 0.86% | 3.94% | 6 Dec 05:46 |
+  | HeadKidney_invivo_pbs | GPU | 1571654 | 199,590 | 0.72% / 1.57% | 3.34% | 6 Dec 10:32 |
+  | HeadKidney_invivo_polyIC | GPU | 1579265 | 197,996 | 0.69% / 1.61% | 3.17% | 6 Dec 15:13 |
+  | HeadKidney_invivo_vibrio | GPU | 1579266 | 191,485 | 0.69% / 1.69% | 3.19% | 6 Dec 19:53 |
+  | EarlySomitogenesis | CPU | 1575199 | 190,452 | 0.71% / 1.36% | 3.63% | 6 Dec 20:29 |
+  | LateSomitogenesis | GPU | 1579268 | 194,318 | 0.79% / 1.17% | 3.84% | 7 Dec 03:26 |
+  | MidSomitogenesis | CPU and GPU | 1579267 | 201,617 | 0.71% / 1.18% | 3.51% | 7 Dec 05:16 |
+
+- **The checks of each model, as for Gill and Liver:**
+  - `check_handback.sh`: checksums, columns, rows, genome order, ranges, and the Parquet's 57 columns.
+  - Against step 11's scores of the 18,786 random public SNPs in the list, each fold separately: logFC within 1e-5,
+    JSD within 4e-6, p-values within 2.4e-4, r = 1.0. The CPU-scored models match the GPU's too. Against another
+    model's step 11 scores (Gill's) r was 0.26-0.42, so each model's own scores were in its files.
+  - The release rebuilt with `scores/`: only `MODEL_CARD.md` (the code commit and the `scores/` line) and
+    SHA256SUMS changed.
+  - A dry run, the upload (326-330 MB; the server's copy matches SHA256SUMS), the card and the four `scores/` files
+    over HTTPS, and a second dry run that sent nothing.
+- **Stage 1 complete, 05:20 on 7 December.** A final sweep found no mismatch: for all 14 models, the 56 `scores/`
+  files on the server match the releases (size and `.sha256`), each answers over HTTPS with the same size, and each
+  model's SHA256SUMS over HTTPS is Orion's.
+- **The 23 unscored SNPs:** the same 23 in every model. They lie within 1,057 bp of the start of a chromosome, closer
+  than half the model's 2,114 bp input: 2:910-948 (10), 6:620-739 (7) and 15:318-531 (6).
+- **Compute** (sacct, each task from its first start to its last end; pilots and merges not counted):
+  - 321.8 GPU-hours: array 1571647 ran 255 tasks, and 25 were cancelled before they started when their models moved
+    lanes; array 1579264 ran 115.
+  - 46,736 CPU-hours: array 1575196 ran 120 tasks at 32 CPUs.
+  - Per model: 29.8-31.5 GPU-hours on the GPUs, or 12,932-13,772 CPU-hours on the CPU nodes. MidSomitogenesis took
+    15.8 GPU-hours plus 6,567 CPU-hours.
+  - The estimate was 447 GPU-hours, 3.1 days on six GPUs. Stage 1 ran from 05:37 on 3 December to 05:09 on
+    7 December, sharing the GPUs with other users' jobs; the CPU nodes scored three models and part of a fourth.
+
+## READMEs on salmobase (7 December)
+
+G, 7 December: "Write appropriate readmes and add them to data directories on salmobase for this data. Then produce
+me a prompt of what's available now to paste back to the salmo-snp chat to get it to look at the data now, and
+integrate it into the app for the scoring and the track viewing."
+
+- `scripts/salmobase_readmes.py` writes the release's index, `salmobase/AtlanticSalmon/v1/README.md`, and each
+  model's `salmobase/AtlanticSalmon/v1/<Model>/scores/README.md` from the results. Each covers:
+  - the SNP set;
+  - the columns of the TSV and the Parquet;
+  - the model's Trust line from its card;
+  - its P < 0.01 and P < 0.05 shares;
+  - how to read the files, including a DuckDB query of the Parquet over HTTPS;
+  - how they were made.
+
+  It stops unless every model scored the same number of SNPs and the unscored ones are exactly those near a
+  chromosome start.
+- `scripts/08_salmobase_readme.sh` renders each README with pandoc in the AQUA-FAANG README's style and sends it as
+  README.md and README.html. It also sends each model folder's MODEL_CARD.md as its README.html, so the folder's page
+  shows the card. The top README, `salmobase/README.md`, gained a section on the precomputed scores.
+- Sent at 07:52 after a dry run (`<results>/logs/salmobase_readme_20261207_0752.log`): 46 files, whose server copies
+  match the share's. Nothing else was sent, and nothing was deleted.
+  - Every folder's page shows its README over HTTPS.
+  - The README's DuckDB query reads Gill's Parquet straight from salmobase.
+  - The READMEs sit beside the releases, and the releases' SHA256SUMS don't list them.
+- The prompt for the salmo-snp chat, describing the files and what changed since its main:
+  `<results>/public/v1/salmo-snp_prompt_2026-12-07.md`.
+
+## In salmo-snp (7 December)
+
+salmo-snp took the 14 files as one layer, `chrombpnet`: the models side by side, one row per SNP (its DECISIONS #83,
+pull request #54). G then asked this chat to run that release's build on Orion.
+
+- `atlantic_salmon-Ssal_v3.1-2026-12-07`, built from salmo-snp main 8b8f9ff, ran as follows:
+  - environment 1581941;
+  - build 1581943 (12 min 55 s);
+  - release test 1581947, which ends `release test: ok`.
+
+  It was published on salmobase at 21:16. Its changes since 2026-11-26 are only `layer added: chrombpnet (1,581,477
+  rows)` and `layer removed: chrombpnet_gill`. The other 36 files of its SHA256SUMS are byte for byte as in
+  2026-11-26 (the manifest aside), and the pool's tiers are unchanged.
+- The layer was checked against these files (job 1581945, salmo-snp's logs folder):
+  - the 28 inputs it fetched (14 score files, 14 training peak files) match their published sha256;
+  - each model's 1,581,477 rows are in it, with `score`, `effect` and `percentile` identical and `pvalue` within
+    float32;
+  - each model's `in_peak` equals our Parquet's `in_peak` for every SNP.
+- The hand-back to salmo-snp's chat, with the build's lines, is `/mnt/project/ELIXIR/salmo-snp/logs/handback-2026-12-07.md`.
+  That chat names the release in salmo-snp's code and deploys it.
+
+## Left for G
+
+- The per-fold tables under `<results>/public/v1/<model>/chunk_*` (82 GB) and the two pilots' folders can go: the
+  merged files have everything salmo-snp reads, and the Parquet keeps each fold's scores and p-values. Removing them waits for
+  G's word.
+- Stage 2, the release's other 7.7 million SNPs, is G's decision: 2,181 GPU-hours at the estimate's rate, or a share
+  of it on the CPU nodes.

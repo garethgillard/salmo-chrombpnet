@@ -171,7 +171,10 @@ Not part of this work:
   `scripts/08_salmobase_sync.sh`, into `datafiles/datasets/chrombpnet/AtlanticSalmon/<version>/<model>/` (G,
   2026-11-24: "Put it under datasets/ChromBPNet instead" of the proposed datasets/Aqua-Faang/chrombpnet, "or you can
   use lowercase for this"; "Add to the path AtlanticSalmon before a model version").
-  - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task.
+  - Each upload only with G's go-ahead; MODE=dry first. From a login node, as a background task. Stage 1's score
+    files went up without asking, each model's once its checks passed (G, 2026-12-04: "When a tissue is
+    successfully finished you can upload it to salmobase as you go"; `reports/step13_public_snps.md`); other
+    uploads still wait for G's word.
   - rsync -rlt --chmod=D755,F644, never --delete; staged in the salmobase share on Orion; the server's copy checked
     against each release's SHA256SUMS.
 - **Fish A22's testis library is left out of the tests** (G, 2026-11-27: "Rerun the tests without the A22 testis
@@ -226,9 +229,10 @@ Not part of this work:
     can backfill only jobs with a limit:
     - short jobs with a known run time get `--time`, well above their longest run: tests, cross tables, releases,
       scorer files and scorer tests 30 min-1 h (in their `#SBATCH` lines); held-out scoring 6 h (at most 1 h so
-      far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 3 h (56-61 min each;
-      `17_public_array.sbatch`, and set on stage 1's waiting tasks on 4 December: with 6 h none could start, as
-      SLURM's backfill only fits a job into the time before another job's planned start on that node);
+      far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 1:30 on a GPU (54.5-65 min
+      each; `17_public_array.sbatch`), 0:45 for the short last chunks and 30 h on CPU nodes (10.2-17.6 h), as
+      stage 1 ran from 4 December (with 6 h none could start, as SLURM's backfill only fits a job into the time
+      before another job's planned start on that node);
     - long jobs, or any without a known run time, get none: training (`05_train.sbatch`), TF-MoDISco, and
       one-off jobs. A job cut off by its limit breaks the `afterok` chain behind it.
 
@@ -581,6 +585,13 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
 - **Rules:** never tune on the caQTL or allelic-imbalance sets; they are tests. State every choice in the report.
 
 ## What to hand back to salmo-snp
+
+**Status (2026-12-07):** handed back are each release's `scorer/` (the scorer and its references, which
+salmo-snp's Predict fetches) and, in its `scores/`, the model's scores of 1,581,477 SNPs (step 13): the TSV in
+salmo-snp's per-variant format and the Parquet with every fold's scores and p-values. salmo-snp took the 14 as one
+layer, `chrombpnet` (its DECISIONS #83), in release atlantic_salmon-Ssal_v3.1-2026-12-07. Not done: the
+contribution-score tracks (item 7). The list below is the plan of 2026-11-24; salmo-snp's later briefs changed
+parts of it (one score per model, the mean of five folds, p-values).
 
 1. **Score files** in salmo-snp's format (its `snpdata/README.md`, "A per-variant score"):
    - a tab-separated file, gzipped, with the header `chrom pos ref alt score`;
@@ -1103,7 +1114,8 @@ Details and job logs: `reports/step0_setup.md`.
     after the pilot checks out (`<scratchpad>/check_pilot.sh`), `scontrol release 1571647`, at %1 while the DevMap
     nulls run, raised with `scontrol update JobId=1571647 ArrayTaskThrottle=<n>` as they end (all our GPU jobs at
     most six). Merges 1571648-1571661 afterok each model's 35 tasks (`<results>/public/v1/jobs_stage1.tsv`);
-    uploads only when G says: ask before each model's, even once its checks pass (G, 3 December: "Ask me first").
+    uploads only when G says: ask before each model's, even once its checks pass (G, 3 December: "Ask me first";
+    replaced on 4 December, below).
     Pilot done 05:34 on 3 December: 14.64 ms a SNP, 4.9 GB, scores as the gill layer's
     (two SNPs near chromosome starts can't be scored). Array memory lowered to 24 GB and released 05:37 at %1; task 1
     started 05:37. Raised to %2 at 06:44 (null task 36 ended 06:40), %3 at 09:20 (task 37 ended), %4 at 09:26 (task 38), %5 at 09:32 (task 39), %6 at 09:47 (task 40, the last null, ended 09:44); keep it at %6. 14:32: 26 tasks done (58 min each, 8 GB),
@@ -1113,14 +1125,37 @@ Details and job logs: `reports/step0_setup.md`.
     live gill layer on its 216,586 SNPs. Uploaded 18:27-18:28 (G: "Yes, upload Gill"), checked over HTTPS: releases now carry `scores/` (f626949;
     07_release.sbatch copies them in, with a `.sha256` each, and the card lists them), so the layer salmo-snp reads
     has all 1,581,477 SNPs. Each next model: after its merge, `check_handback.sh`, rebuild its release
-    (`scripts/submit.sh scripts/07_release.sbatch <model>`), dry run, ask G, upload, `<scratchpad>/check_https_scores.sh
-    <model>`, second dry run. Both READMEs don't describe `scores/` yet. Liver's files done 09:39 on 4 December
+    (`scripts/submit.sh scripts/07_release.sbatch <model>`), dry run, ask G (until 4 December), upload,
+    `<scratchpad>/check_https_scores.sh <model>`, second dry run. Neither README described `scores/` yet (done
+    7 December). Liver's files done 09:39 on 4 December
     (merge 1571649; 30.7 GPU-h): every check passes, and `<scratchpad>/check_vs_step11.sh liver Liver` matches step
     11's Liver scores of the random public SNPs in the list (18,786). Only one task runs since about 09:10 (other
     users hold the GPUs); end about Tuesday 8 to Thursday 10 December. Liver's release rebuilt (1575065, 09:48) and
     dry run 09:49: only the card, SHA256SUMS and the new `scores/` change. Uploaded 10:43 (G: "Yes upload liver"),
     checked over HTTPS; a second dry run sends nothing. From 10:26 none of our tasks ran (no time limit, so SLURM
     could not backfill them): 3 h set on tasks 72-490 at 10:58 (6 h at 10:50 was not enough), and task 72 started.
+    G, 4 December: "Prioritize managing the jobs efficiently and quickly through the slurm queue. When a tissue is
+    successfully finished you can upload it to salmobase as you go. Report when salmobase has all the results
+    needed for salmo-snp. We will lastly update documentation and reports and push to the repo"; and on the CPU
+    nodes: "Don't flood the server though, be mindful and considerate of other users", "Use what is free though".
+    So:
+    - limits of 1:30 on the GPU tasks and 0:45 on the last chunks (11:31);
+    - the DevMap models on a CPU array at 32 CPUs a task, at most 24 at once (1575196; the scores equal the
+      GPU's);
+    - models moved between the lanes to balance them (`<results>/public/v1/jobs_stage1.tsv`);
+    - each model uploaded as soon as its checks passed.
+    **Stage 1 done 7 December 05:20:**
+    - All 14 models' scores are on salmobase in each release's `scores/`: 1,581,477 SNPs each. The other 23 lie
+      within 1,057 bp of the start of chromosomes 2, 6 and 15.
+    - Each model was checked against step 11's scores and over HTTPS, and a final sweep found no mismatch.
+    - Compute: 321.8 GPU-hours and 46,736 CPU-hours.
+    - READMEs for the release and each `scores/` folder were sent at 07:52 (G: "Write appropriate readmes and add
+      them to data directories on salmobase"; `scripts/salmobase_readmes.py`, `scripts/08_salmobase_readme.sh`).
+    - salmo-snp's release atlantic_salmon-Ssal_v3.1-2026-12-07 carries the 14 as one layer, `chrombpnet`. This
+      chat built and published it on Orion at G's request, 21:16, checked value for value against these files.
+    - The record is the step 13 report and `<results>/public/v1/notes_stage1.md`.
+    Waiting for G: removing the per-fold tables (`<results>/public/v1/<model>/chunk_*`, 82 GB) and the pilots'
+    folders. Stage 2 (the other 7.7 million SNPs) is G's decision.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

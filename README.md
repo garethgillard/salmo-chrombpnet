@@ -11,6 +11,12 @@ three ImmunoMap head kidney treatments, five DevMap stages). The folder's
 [README](https://salmobase.org/datafiles/datasets/chrombpnet/) (source `salmobase/README.md`) introduces them.
 Every release also carries the scorer, `scorer/chrombpnet_predict.py`, with each fold's null for empirical
 p-values, and `benchmark/`, the model's SNP tests.
+Each release's `scores/` holds the model's precomputed effects of 1,581,477 SNPs: those of salmo-snp release
+atlantic_salmon-Ssal_v3.1-2026-11-26 that lie in a training peak of any of the 14 models, each scored by all five
+fold models with p-values (`reports/step13_public_snps.md`). `chrombpnet_<key>.tsv.gz` is in salmo-snp's
+per-variant format, from the mean of five; `chrombpnet_<key>.parquet` adds every fold's scores and p-values; the
+folder's README describes the columns. salmo-snp shows them as its `chrombpnet` layer from release
+atlantic_salmon-Ssal_v3.1-2026-12-07.
 Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
 commercial use needs NMBU's permission.
 
