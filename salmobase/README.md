@@ -7,7 +7,7 @@ title: "Salmobase - ChromBPNet models of Atlantic salmon"
 
 > Deep-learning models that predict chromatin accessibility (ATAC-seq) from DNA sequence in Atlantic salmon, and so
 > how a SNP may change it. 14 models: six adult tissues, three immune treatments of head kidney and five embryo stages,
-> trained on AQUA-FAANG ATAC-seq.
+> trained on AQUA-FAANG ATAC-seq. Each model comes with its predicted effects of 1.58 million SNPs.
 
 **Code, documentation and the SNP scorer: <https://github.com/garethgillard/salmo-chrombpnet>**
 
@@ -24,7 +24,8 @@ All models use the **Ssal_v3.1** genome (chromosomes 1-29).
 ## The models
 
 Release v1 (November-December 2026), one folder each in
-[`AtlanticSalmon/v1/`](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/).
+[`AtlanticSalmon/v1/`](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), whose page lists the
+folders and their score files.
 
 | Model | AQUA-FAANG samples | Training peaks | Accuracy (r) |
 |---|---|---|---|
@@ -49,16 +50,33 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
 
 ## In each model folder
 
-- `MODEL_CARD.md`: **start here**. The data, training, quality of each fold, benchmark, how far to trust the model,
-  how to use it, licence.
+- `MODEL_CARD.md`: **start here**; the folder's page shows it. The data, training, quality of each fold, benchmark,
+  how far to trust the model, how to use it, licence.
 - `folds/fold_<k>/chrombpnet_nobias.h5`: the five bias-free models (Keras), one per chromosome fold. Score a SNP with
   the fold that held its chromosome out. `chrombpnet.h5` is the same model with the Tn5 bias model added back.
 - `scorer/`: ONNX copies of the models, `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed), and each
   fold's null of 1,000,000 dinucleotide-shuffled variants for the p-values.
+- `scores/`: the model's predicted effects of 1,581,477 SNPs (below).
 - `training_peaks.narrowPeak.gz`, `qc.tsv`, `motifs_fold4.txt` (TF-MoDISco motifs), `LICENSE` and `SHA256SUMS`;
   `benchmark/`, the model's SNP tests.
 
-Each folder is 500-650 MB, mostly the Keras models. The scorer needs only about 150 MB of it.
+Each folder is about 950 MB: the Keras models and 330 MB of SNP scores. The scorer needs only about 150 MB of it.
+
+## Precomputed SNP scores
+
+Each model's `scores/` folder has its predicted effects of the same 1,581,477 SNPs: those of
+[salmo-snp](https://github.com/garethgillard/salmo-snp) release `atlantic_salmon-Ssal_v3.1-2026-11-26` that lie inside
+a training peak of at least one of the 14 models. Every SNP was scored by all five fold models, with p-values against
+dinucleotide-shuffled variants. salmo-snp shows them; anyone can download them.
+
+- `chrombpnet_<key>.tsv.gz` (37 MB): chrom, pos, ref, alt and, from the mean of the five fold models, `score`
+  (|logFC|), `effect` (logFC: above zero the alt allele is predicted more accessible), `percentile` (among 100,000
+  random public SNPs), `pvalue` and `jsd_pvalue`.
+- `chrombpnet_<key>.parquet` (about 290 MB): the same SNPs with each fold model's values, those of the fold that held
+  the SNP's chromosome out, and whether the SNP lies in the model's own peaks.
+
+The README of each `scores/` folder describes the columns and gives the model's numbers, for example
+[Gill's](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scores/).
 
 ## Score your own SNPs
 
