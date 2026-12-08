@@ -1170,7 +1170,10 @@ Details and job logs: `reports/step0_setup.md`.
        model), in 351 tasks of up to 10,000 peaks (`scripts/19_contrib_tasks.sh`, `19_contrib_array.sbatch`); then
        one bigWig per model (`20_contrib_merge.sbatch`). Timing array 1582031 (6 tasks, 11:16), then 1582044
        (tasks 7-351, five at a time, 1:30 limit). About 55 minutes per 10,000 peaks (the timing tasks), so about 290
-       GPU-hours: two and a half days at five GPUs.
+       GPU-hours: two and a half days at five GPUs. **Gill done (15:47):** its 25 tasks took 18.9 GPU-hours (0.32 s
+       a peak, so about 283 GPU-hours for all 14); merge 1582724 (5 min 13 s, CHECK=1: ChromBPNet's writer and ours
+       agree at all 18,761,093 positions of one chunk); 212,432 of 212,433 peaks in the bigWig (the one left out runs
+       off the start of chr15). Each other model is merged, without CHECK, as its tasks finish.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict

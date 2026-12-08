@@ -1,0 +1,99 @@
+# Step 14: contribution-score tracks
+
+G (2026-12-08): **"Run the cross-species pilot, but only select conditions. Start with bodymap liver and brain for
+testing. Do in parallel the contribution-score tracks. Then if there's room on the cluster do the LD-expanded gill
+eQTL test too. These 3 tasks are the priority before other work."**
+
+The genome-wide track of hand-back item 7 (AGENTS.md): for each of the 14 models, how much each base of its training
+peaks contributes to the predicted accessibility, as one bigWig per model for salmobase's trackhub and salmo-snp's
+locus browser. A track shows which reference bases matter; it does not show what another allele would do (an allele
+that creates a motif doesn't show).
+
+## What is computed
+
+- **Peaks:** each model's training peaks (`<results>/peaks/<model>.narrowPeak`), every one scored by the bias-free
+  model (`chrombpnet_nobias.h5`, Tn5 bias removed) of the fold that held its chromosome out, so no value comes from a
+  model that was trained on that chromosome.
+- **Scores:** ChromBPNet's own interpret (`chrombpnet.evaluation.interpret.interpret`, the first half of
+  `chrombpnet contribs_bw`) with its defaults: DeepSHAP on the counts head against 20 dinucleotide shuffles of each
+  2,114-bp window centred on the summit. The track value of a base is its contribution times the one-hot reference,
+  summed over the four bases, as ChromBPNet's `importance_hdf5_to_bigwig` does.
+- **Writing:** all of a model's windows together, with ChromBPNet's rule for overlaps (in sorted order, a window ends
+  half-way between its summit and the next overlapping window's summit), as fixed-step entries
+  (`scripts/contrib_merge.py`). Unlike ChromBPNet's writer, the end never moves backwards when three or more windows
+  overlap closely, which would write a position twice. Bases outside the peaks have no value. Chromosomes are named
+  1-29, as in Ensembl and the AQUA-FAANG trackhub.
+
+## Tasks (`scripts/19_contrib_tasks.sh`)
+
+`<results>/tracks/v1/tasks.tsv`: each model's peaks on each fold's test chromosomes, in chunks of up to 10,000
+(`tracks.chunk`), one task per chunk: 351 tasks, 3,187,495 peaks.
+
+| Model | Tasks | Task numbers | Peaks |
+|---|---|---|---|
+| Gill | 25 | 1-25 | 212,433 |
+| Liver | 42 | 26-67 | 392,222 |
+| Brain | 30 | 68-97 | 275,643 |
+| Testis | 29 | 98-126 | 263,642 |
+| Ovary | 47 | 127-173 | 441,527 |
+| Muscle | 65 | 174-238 | 624,196 |
+| HeadKidney_invivo_pbs | 15 | 239-253 | 144,326 |
+| HeadKidney_invivo_polyIC | 18 | 254-271 | 149,491 |
+| HeadKidney_invivo_vibrio | 15 | 272-286 | 130,987 |
+| LateBlastulation | 10 | 287-296 | 91,294 |
+| MidGastrulation | 10 | 297-306 | 87,681 |
+| EarlySomitogenesis | 15 | 307-321 | 124,487 |
+| MidSomitogenesis | 15 | 322-336 | 123,990 |
+| LateSomitogenesis | 15 | 337-351 | 125,576 |
+| All | 351 | | 3,187,495 |
+
+## Jobs
+
+| Job | What | Ran |
+|---|---|---|
+| 1582031 | `19_contrib_array.sbatch`, tasks 1-6 (timing), one GPU each | 11:16-12:11, 20 min 44 s to 54 min 20 s a task |
+| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41 |
+| 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s) |
+
+- **Speed:** a task of 10,000 peaks took 52 min 28 s to 54 min 20 s (RTX 8000s on gn-1 and gn-2). Gill's 25 tasks
+  took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak.
+- **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290), and the 13 models after
+  Gill about 264, some 53 hours at five GPUs.
+- **Storage:** the chunks' scores stay on scratch (`<scratch>/tracks/v1/<model>/`) until the tracks are checked: Gill's
+  25 take 6.2 GB, so all 14 models about 93 GB.
+
+## Gill
+
+`<results>/tracks/v1/Gill/chrombpnet_gill.contrib_counts.bw`, 1,590,853,466 bytes, sha256
+`0f9c17a6ea986336862ca705a4cc1e8eb9e0021551bb97261877276e6008959e` (rechecked after the merge), with
+`.summary.json`.
+
+- **Writer check:** fold 0's first chunk was written both with ChromBPNet's own `write_bigwig` and with ours, and every
+  position compared: 18,761,093 positions, 0 differ.
+- **Peaks:** 212,433 listed, 212,432 interpreted. The one left out, `chr15:300-566` (summit at 534; fold 4,
+  task 22), sits so close to the chromosome start that its 2,114-bp window would begin 523 bp before it, and
+  ChromBPNet's interpret skips such windows.
+- **Coverage:** 395,913,371 bases written (about 1,864 per peak, as overlapping windows are split) on all 29
+  chromosomes, with the sizes of `genome/chrom.sizes`.
+- **Values** (ChromBPNet's quantiles of the written values):
+
+  | Min | 0.1% | 1% | 50% | 99% | 99.9% | 99.99% | Max |
+  |---|---|---|---|---|---|---|---|
+  | -0.435 | -0.0107 | -0.0045 | -0.000015 | 0.0057 | 0.0168 | 0.0383 | 0.162 |
+
+- **Spot check** (pyBigWig in the image): the strongest Gill peak of fold 0's first chunk (chr1:1,171,925-1,172,751,
+  summit 1,172,556) has a value at all 500 bases around its summit, the highest (0.07) and the next four within 35 to
+  107 bp of the summit; a 10-kb stretch between two peaks 139 kb apart has no data.
+
+## Status
+
+| Model | Tasks | bigWig |
+|---|---|---|
+| Gill | done 15:41 | merged 15:47, checked |
+| The other 13 | running in order (Liver's tasks from 15:01) | merged as each model's tasks finish |
+
+## Not done
+
+- **Upload:** the tracks go to salmobase's datafiles only with G's word (the stage 1 approval covered the score files).
+- **Motif sites:** item 7's optional BED of motif sites called from the tracks with the TF-MoDISco motifs is not
+  planned yet.
