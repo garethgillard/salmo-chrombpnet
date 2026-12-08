@@ -92,8 +92,22 @@ that creates a motif doesn't show).
 | Gill | done 15:41 | merged 15:47, checked |
 | The other 13 | running in order (Liver's tasks from 15:01) | merged as each model's tasks finish |
 
+## To salmobase
+
+G (2026-12-08): **"Tell me when the final data that salmo-snp is waiting on is ready, and we can push it to salmobase,
+and collect the rest of the results into reports just for the salmo-chrombpnet repo/project"**; **"Yes just the
+contribution-score tracks are left that could go into salmo-snp"**.
+
+- **Packaging** (commit fe03356): each release gets `tracks/` (the bigWig and its checked `.sha256`) and a line on its
+  card (`07_release.sbatch`, `release_card.py`); `salmobase_readmes.py` writes each `tracks/README.md` (what the values
+  are, how to load the file, how it was made, the licence) and adds a track column and section to the release README.
+- **Tested on Gill** (release job 1582853, 22 s): against the published release only `MODEL_CARD.md` changed (the
+  tracks line, and the commit line), and `tracks/` is new. Its README renders with pandoc.
+- **When all 14 are merged and checked:** rebuild the 14 releases, compare each with the share, dry run
+  (`08_salmobase_sync.sh`), then G's word; upload, check the server's copies against `SHA256SUMS` over HTTPS, then the
+  READMEs (`salmobase_readmes.py`, `08_salmobase_readme.sh`). About 24 GB for the 14 tracks at Gill's size per peak.
+
 ## Not done
 
-- **Upload:** the tracks go to salmobase's datafiles only with G's word (the stage 1 approval covered the score files).
 - **Motif sites:** item 7's optional BED of motif sites called from the tracks with the TF-MoDISco motifs is not
   planned yet.

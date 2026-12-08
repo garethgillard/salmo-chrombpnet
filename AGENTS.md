@@ -1237,7 +1237,9 @@ Details and job logs: `reports/step0_setup.md`.
     of the results into reports just for the salmo-chrombpnet repo/project"; "Yes just the contribution-score tracks
     are left that could go into salmo-snp". So:
     - when all 14 tracks are merged and checked, tell G; with G's word each release gets `tracks/`
-      (`07_release.sbatch`, the card, the salmobase READMEs), dry run first, then the upload and the HTTPS check;
+      (`07_release.sbatch`, the card, the salmobase READMEs), dry run first, then the upload and the HTTPS check.
+      The packaging is ready (fe03356; tested on Gill, release job 1582853: only the card changed, plus `tracks/`;
+      `reports/step14_tracks.md`, "To salmobase");
     - every other result stays in this repository, in its reports (figures included), not on salmobase.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
