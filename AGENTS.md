@@ -585,6 +585,23 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
     - DevMap beyond model QC: its embryo pools have no individual genotypes;
     - the known-loci catalogue beyond a sanity check.
   - **Cost:** about 20-30 GPU-h to score the benchmark SNPs with every model; the rest is CPU.
+  - **Later: training across species** (G, 2026-12-08, after the cross-species pilot: "Later on we should do some
+    testing on if a model trained with both salmon and trout data, preforms better than a single species one. Also,
+    if a trout trained model bets the salmon trained model for trout predictions (i.e. is the salmon data good
+    enough to be better than the trout data). Keep these things in the plan for testing and benchmarking."). Not
+    started; after the tracks and the reports. The pilot's measures are the yardstick (`reports/step15_crossspecies.md`:
+    counts r at trout peaks, the copy pairs, tissue specificity, predicted tracks against observed ones).
+    8. **A trout-trained model against the salmon-trained one, on trout:** trout models of the same tissues (Liver
+       and Brain first, whose trout inputs the pilot made), trained as the salmon models were: five folds of whole
+       trout chromosomes, and the standard bias model if the trout reads pass step 3's Tn5 check (a trout bias model
+       if not). Both models are then scored on the trout model's held-out chromosomes, keeping to trout peaks whose
+       salmon ortholog the salmon fold also held out, so neither model has seen the place. About 40-75 GPU-hours of
+       training a model (step 5).
+    9. **A model trained on both species against single-species ones:** per tissue, one model trained on salmon and
+       trout peaks together, with each ortholog pair held out together (Kelley 2020's homologous splits), against the
+       salmon-only and trout-only models on each species' held-out chromosomes. ChromBPNet trains on one genome, so
+       this needs a two-genome data loader or another published method (the step 15 report's section on human-mouse
+       transfer); its design goes to G first.
 - **Rules:** never tune on the caQTL or allelic-imbalance sets; they are tests. State every choice in the report.
 
 ## What to hand back to salmo-snp
@@ -1192,7 +1209,10 @@ Details and job logs: `reports/step0_setup.md`.
        accuracy; the two salmon copies 0.688 and 0.707; GC baseline 0.53-0.55), the tissue's own model above the
        other's on every pair type. **Not extended** (G, 2026-12-08: "Don't extend the cross-species pilot, let's
        keep it to this level of testing for now, for the last reports."): the other models with trout ATAC, trout SNP
-       scores and whole-genome trout tracks are not planned; the report's "What it means" keeps them for later. The
+       scores and whole-genome trout tracks are not planned; the report's "What it means" keeps them for later, with
+       the trout SNP estimate G asked for (job 1582809; 1582807 failed on a column type): 3,211,127 of the trout
+       release's 18,801,055 public SNPs lie in a trout ATAC peak; 847-895 GPU-hours with all 14 models (5.9-6.2 days
+       on six GPUs), 236-249 with each model on its own tissue's trout peaks. The
        report also compares the transfer with published human-mouse transfer (G: "Discuss in the report how this
        compares with human to mouse transfer of training and prediction"; section "Compared with human-mouse
        transfer", numbers checked in the papers' full texts).
