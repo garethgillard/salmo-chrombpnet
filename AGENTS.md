@@ -232,7 +232,8 @@ Not part of this work:
       far) and agreement scoring 1 h (`06_bench_submit.sh`); public SNP scoring tasks 1:30 on a GPU (54.5-65 min
       each; `17_public_array.sbatch`), 0:45 for the short last chunks and 30 h on CPU nodes (10.2-17.6 h), as
       stage 1 ran from 4 December (with 6 h none could start, as SLURM's backfill only fits a job into the time
-      before another job's planned start on that node);
+      before another job's planned start on that node); contribution-score tasks 1:30 on a GPU (about 55 min for
+      10,000 peaks; given at submission, `19_contrib_array.sbatch`);
     - long jobs, or any without a known run time, get none: training (`05_train.sbatch`), TF-MoDISco, and
       one-off jobs. A job cut off by its limit breaks the `afterok` chain behind it.
 
@@ -550,8 +551,9 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
        fine-mapped SNP is often a marker rather than the causal variant;
      - the repository has no licence: an internal test until the authors (Sandve lab) agree to its use.
   5b. **LD-expanded Synchrosmolt gill eQTLs** (G, 2026-11-26: "Yes, build it"; then, 16:50: "Let's hold off on this
-     test for now. Just record what we can do." **On hold:** the blocks are built, nothing is scored; see "What we
-     can do" in `reports/step6_benchmark.md`). The fine-mapping saw only the
+     test for now. Just record what we can do." The hold was lifted on 2026-12-08: "if there's room on the cluster do
+     the LD-expanded gill eQTL test too"; the built blocks are scored as "What we can do" in
+     `reports/step6_benchmark.md`, item 1, says). The fine-mapping saw only the
      offspring's 366,437 imputed SNPs; in the chr14 hub region the parents carry 900 SNPs where it saw 53, and 62 of
      the 80 SNPs in strong LD with the top SNP were never tested. So a "likely" SNP is usually a marker for a variant
      the eQTL analysis never saw, and ChromBPNet, which scores the base itself, can't recognise it.
@@ -1158,6 +1160,22 @@ Details and job logs: `reports/step0_setup.md`.
     removed on 8 December (G: "Do the clean up now"). The file list and the kept logs are in `<results>/logs/`
     (`cleanup_stage1_20261208.*`, `stage1_scoring_logs_20261208.tar.gz`). Stage 2 (the other 7.7 million SNPs) is
     G's decision.
+  - **Three priorities, before other work (G, 2026-12-08):** "Run the cross-species pilot, but only select
+    conditions. Start with bodymap liver and brain for testing. Do in parallel the contribution-score tracks. Then if
+    there's room on the cluster do the LD-expanded gill eQTL test too. These 3 tasks are the priority before other
+    work." So, run from one chat to keep our GPU jobs at six:
+    1. **Contribution-score tracks** (hand-back item 7; `reports/step14_tracks.md`): every model's training peaks,
+       each scored by the fold that held its chromosome out, with ChromBPNet's interpret (counts head, bias-free
+       model), in 351 tasks of up to 10,000 peaks (`scripts/19_contrib_tasks.sh`, `19_contrib_array.sbatch`); then
+       one bigWig per model (`20_contrib_merge.sbatch`). Timing array 1582031 (6 tasks, 11:16), then 1582044
+       (tasks 7-351, five at a time, 1:30 limit). About 55 minutes per 10,000 peaks (the timing tasks), so about 290
+       GPU-hours: two and a half days at five GPUs.
+    2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
+       trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
+       inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain).
+    3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
+       60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
+       then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

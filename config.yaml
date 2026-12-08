@@ -90,6 +90,20 @@ public:  # every public SNP's effects, precomputed for salmo-snp (G, 2026-12-02:
   pilot: 100000  # SNPs of the timing pilot (one model, one fold), every n-th in-peak SNP
   keys: Gill=gill,Liver=liver,Brain=brain,Testis=testis,Ovary=ovary,Muscle=muscle,HeadKidney_invivo_pbs=head_kidney_pbs,HeadKidney_invivo_polyIC=head_kidney_polyic,HeadKidney_invivo_vibrio=head_kidney_vibrio,LateBlastulation=late_blastulation,MidGastrulation=mid_gastrulation,EarlySomitogenesis=early_somitogenesis,MidSomitogenesis=mid_somitogenesis,LateSomitogenesis=late_somitogenesis  # model=key: the files are scores/chrombpnet_<key>.*, as salmo-snp's models.yaml names its layers (its brief: chrombpnet_brain ... chrombpnet_late_somitogenesis)
 
+tracks:  # contribution-score tracks (AGENTS.md, hand-back item 7; G, 2026-12-08: "Do in parallel the contribution-score tracks"): scripts/19_contrib_tasks.sh, 19_contrib_array.sbatch, 20_contrib_merge.sbatch
+  dir: tracks  # under paths.results: <dir>/<release.version>/<model>/ (regions/, the bigWig and its stats); the chunks' scores under paths.scratch/<dir>/<release.version>/<model>/
+  chunk: 10000  # training peaks a task: about an hour of one fold model at the pilot QC's 3 GPU-h per 30,000 peaks (reports/step4_pilot.md)
+
+crossspecies:  # the cross-species pilot (G, 2026-12-08: "Run the cross-species pilot, but only select conditions. Start with bodymap liver and brain for testing"): the salmon models on rainbow trout ATAC; scripts/21_trout_inputs.sbatch, 22_crossspecies.sbatch
+  dir: crossspecies  # under paths.results: trout/ (genome, bigwigs, peaks), pairs/, predictions/, results
+  tissues: Liver,Brain  # G: BodyMap liver and brain first; each is scored with the salmon model of the same name
+  trout_nfcore: /mnt/project/Aqua-Faang/nfcore/RainbowTrout  # AQUA-FAANG nf-core/atacseq 1.2.1 runs on USDA_OmykA_1.1 (read only); BAMs <this>/BodyMap/ATAC/<tissue>/results/bwa/mergedLibrary/
+  trout_fasta: /mnt/project/Aqua-Faang/nfcore/RainbowTrout/genome/Oncorhynchus_mykiss-GCA_013265735.3-softmasked.fa  # what the trout BAMs were aligned to
+  trout_chroms: ^([0-9]+|Y)$  # USDA_OmykA_1.1's 32 chromosomes, 1-28, 30-32 and Y (Y is the 29th); no unplaced scaffolds, no MT
+  trout_blacklist: /mnt/project/Aqua-Faang/blacklist/RainbowTrout_blacklist.bed  # AQUA-FAANG's trout blacklist (chromosomes named as the FASTA)
+  trout_macs_gsize: 2070645207  # nf-core's --macs_gsize for the trout runs (their pipeline_info)
+  comparison: /mnt/project/Aqua-Faang/manuscript/regulatory_comparison/Final_merged_ATAC_peaks_curated.txt  # AQUA-FAANG's salmon peaks aligned to their trout orthologs and Ss4R homeologs, with each copy's peaks per condition (read only)
+
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)
   eqtl_commit: 0ecaccd14836ac25f35c78e520fda3e5d97e9b5c  # github.com/celiand/eQTL_WGD_salmo (Synchrosmolt gill eQTLs; no licence: internal test)
