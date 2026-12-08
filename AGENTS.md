@@ -1188,10 +1188,12 @@ Details and job logs: `reports/step0_setup.md`.
        Trout peaks' counts r 0.624 (Liver) and 0.615 (Brain) with no fold that saw the salmon ortholog, against 0.659
        and 0.655 on held-out salmon peaks; the open copy of a trout homeolog pair picked at 0.665 and 0.716 (balanced
        accuracy; the two salmon copies 0.688 and 0.707; GC baseline 0.53-0.55), the tissue's own model above the
-       other's on every pair type. Next is G's decision (the report's "What it means"): the pilot for the other
-       models with trout ATAC, then trout SNP scores. The report also compares the transfer with published
-       human-mouse transfer (G: "Discuss in the report how this compares with human to mouse transfer of training and
-       prediction"; section "Compared with human-mouse transfer", numbers checked in the papers' full texts).
+       other's on every pair type. **Not extended** (G, 2026-12-08: "Don't extend the cross-species pilot, let's
+       keep it to this level of testing for now, for the last reports."): the other models with trout ATAC, trout SNP
+       scores and whole-genome trout tracks are not planned; the report's "What it means" keeps them for later. The
+       report also compares the transfer with published human-mouse transfer (G: "Discuss in the report how this
+       compares with human to mouse transfer of training and prediction"; section "Compared with human-mouse
+       transfer", numbers checked in the papers' full texts).
        **Predicted tracks on one region** (G: "Run the check for those 3 tissues, Liver, Brain and Gill, on trout. Do
        for one chromosome region. Run as well for the salmon orthologous region ... Make this a quick test"): fold 1's
        full Liver, Brain and Gill models over salmon chr9:65-75 Mb and its trout ortholog chr31:25-35 Mb

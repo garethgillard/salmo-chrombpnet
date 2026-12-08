@@ -377,7 +377,9 @@ effects in trout.
 - How this compares with human-mouse transfer: above.
 - Limits: the pilot tests openness and sequence differences between whole copies, not single SNPs; a direct test of
   trout SNP effects would need trout allelic-imbalance or caQTL data, not looked for yet. Two tissues only.
-- **Next, G's decision** (the plan was to report before anything bigger):
+- **Not extended.** G (2026-12-08): **"Don't extend the cross-species pilot, let's keep it to this level of testing
+  for now, for the last reports."** The pilot stays at Liver and Brain, with the one-region track check, in the final
+  reports. The next steps it would have led to, none of them planned, are kept here for later:
   1. the same pilot for the other models with trout ATAC on Orion: Testis and Ovary (trout BodyMap gonad), Muscle,
      the five DevMap stages (trout DevMap has all five; the comparison table has their conditions), and the three
      head kidney models (trout ImmunoMap has the same in vivo pbs, polyIC and vibrio groups, six libraries each;
