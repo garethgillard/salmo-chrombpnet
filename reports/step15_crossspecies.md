@@ -292,8 +292,8 @@ What the test says:
 - **Gill's limit is its data, not the species**: the salmon gill data put only 16% of their cut sites in peak bins
   (liver 46%, brain 60%), and the Gill model learned that flatness (11%); in tracks.png salmon's observed gill track
   looks like noise in this window. A predicted trout gill track should be about as good as the salmon Gill model, with
-  the same weakness. The direct test would be the trout gill libraries on Orion (12, nf-core run of 2023, not
-  published), not used here.
+  the same weakness. The trout gill libraries on Orion (12, nf-core run of 2023) can't serve as a direct test: G
+  (2026-12-08): "gill for trout is bad and not useable, don't consider it".
 - **Changes between species are predicted weakly**: the predicted trout-minus-salmon difference at orthologous peaks
   follows the observed one at r 0.29-0.31 (Spearman 0.24-0.25), and the models see the two species' copies as more
   alike (r 0.79, 0.86) than the data do (0.74, 0.82). Most orthologous peaks change little; test 2 is the sharper
@@ -383,28 +383,30 @@ effects in trout.
   1. the same pilot for the other models with trout ATAC on Orion: Testis and Ovary (trout BodyMap gonad), Muscle,
      the five DevMap stages (trout DevMap has all five; the comparison table has their conditions), and the three
      head kidney models (trout ImmunoMap has the same in vivo pbs, polyIC and vibrio groups, six libraries each;
-     test 1 only, as the table has no head kidney columns); about 1.5 GPU-hours and an hour of CPU per model. Trout
-     BodyMap gill ATAC (12 libraries, nf-core run of 2023) is also on Orion but not on salmobase's trackhub, so its
-     QC is unknown here: the Gill model's test 1 only if G says the data can be used;
+     test 1 only, as the table has no head kidney columns); about 1.5 GPU-hours and an hour of CPU per model. Not
+     Gill: trout BodyMap gill ATAC (12 libraries, nf-core run of 2023) is on Orion, but G (2026-12-08): "gill for
+     trout is bad and not useable, don't consider it";
   2. then the salmon models' scores of trout SNPs in trout peaks, for salmo-snp's trout release. Estimate (G,
      2026-12-08: "How long do you think it'll take to score the trout snps within atac peaks, based on the salmon
-     trained model?"; job 1582809, 5 min; its script beside its log in `<results>/logs/`): of the release's 18,801,055
-     public SNPs (rainbow_trout-USDA_OmykA_1.1-2026-11-26), 3,211,127 (17.1%; salmon's stage 1, 17.0%) lie in a peak
-     of at least one of AQUA-FAANG's seven trout ATAC peak sets (nf-core's consensus peaks of BodyMap brain, gill,
-     gonad, liver and muscle, DevMap and ImmunoMap). At stage 1's rate (18.8-19.9 GPU-hours per million SNPs per
-     model, five folds; `reports/step13_public_snps.md`):
+     trained model?"): of the release's 18,801,055 public SNPs (rainbow_trout-USDA_OmykA_1.1-2026-11-26), 3,069,009
+     (16.3%; salmon's stage 1, 17.0%) lie in a peak of at least one of AQUA-FAANG's six usable trout ATAC peak sets
+     (nf-core's consensus peaks of BodyMap brain, gonad, liver and muscle, DevMap and ImmunoMap). Trout gill is left
+     out (G, 2026-12-08: "gill for trout is bad and not useable, don't consider it"): the first count, job 1582809,
+     had its peaks (3,211,127 SNPs with them); job 1583370 counted again without them (1 min 23 s; each set's count
+     the same as before). Both scripts are beside their logs in `<results>/logs/`. At stage 1's rate (18.8-19.9
+     GPU-hours per million SNPs per model, five folds; `reports/step13_public_snps.md`):
 
      | SNPs and models | GPU-hours | On six GPUs |
      |---|---|---|
-     | every in-peak SNP, all 14 models (as salmon's stage 1) | 847-895 | 5.9-6.2 days |
-     | each model on its own tissue's trout peaks | 236-249 | 1.6-1.7 days |
-     | every in-peak SNP, Liver and Brain | 121-128 | 0.8-0.9 days |
+     | every in-peak SNP, all 14 models (as salmon's stage 1) | 810-856 | 5.6-5.9 days |
+     | each model on its own tissue's trout peaks (none for Gill) | 231-244 | 1.6-1.7 days |
+     | every in-peak SNP, Liver and Brain | 116-122 | about 20 hours |
      | Liver and Brain on their own tissue's trout peaks | 35-37 | about 6 hours |
 
-     The CPU nodes can take a share, as in stage 1 (about 8,200-8,700 CPU-hours per million SNPs per model). SNPs per
-     peak set: liver 1,063,974 (our pooled peaks 1,085,036), brain 808,702 (797,692), gonad 833,992, muscle 703,822,
-     gill 262,995, DevMap 777,386, ImmunoMap 1,370,791. The trout gill peaks differ from the others (463,470 peaks
-     covering 42 Mb, about 90 bp each, against 78-154 Mb in the other sets): check them before using them;
+     The Gill model's share of the first row is 58-61 GPU-hours; its trout scores could not be checked against trout
+     data. The CPU nodes can take a share, as in stage 1 (about 8,200-8,700 CPU-hours per million SNPs per model).
+     SNPs per peak set: liver 1,063,974 (our pooled peaks 1,085,036), brain 808,702 (797,692), gonad 833,992, muscle
+     703,822, DevMap 777,386, ImmunoMap 1,370,791. The six sets' union is 905,851 intervals covering 354 Mb;
   3. trout models of their own only where a tissue fails the pilot;
-  4. predicted trout tracks, if wanted (for gill above all): about 5 GPU-hours per model and fold for the whole trout
-     genome. The trout gill libraries would test the gill track directly, if G says they can be used.
+  4. predicted trout tracks, if wanted: about 5 GPU-hours per model and fold for the whole trout genome. A trout gill
+     track would be the Gill model's prediction alone, with no trout gill data to check it against.

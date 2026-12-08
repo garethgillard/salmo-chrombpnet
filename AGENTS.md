@@ -1210,9 +1210,11 @@ Details and job logs: `reports/step0_setup.md`.
        other's on every pair type. **Not extended** (G, 2026-12-08: "Don't extend the cross-species pilot, let's
        keep it to this level of testing for now, for the last reports."): the other models with trout ATAC, trout SNP
        scores and whole-genome trout tracks are not planned; the report's "What it means" keeps them for later, with
-       the trout SNP estimate G asked for (job 1582809; 1582807 failed on a column type): 3,211,127 of the trout
-       release's 18,801,055 public SNPs lie in a trout ATAC peak; 847-895 GPU-hours with all 14 models (5.9-6.2 days
-       on six GPUs), 236-249 with each model on its own tissue's trout peaks. The
+       the trout SNP estimate G asked for, without trout gill (G, 2026-12-08: "gill for trout is bad and not
+       useable, don't consider it"; job 1583370, after 1582809 had counted its peaks too and 1582807 failed on a
+       column type): 3,069,009 of the trout release's 18,801,055 public SNPs lie in one of the six usable trout ATAC
+       peak sets; 810-856 GPU-hours with all 14 models (5.6-5.9 days on six GPUs), 231-244 with each model on its own
+       tissue's trout peaks. Trout gill ATAC is left out of every trout plan. The
        report also compares the transfer with published human-mouse transfer (G: "Discuss in the report how this
        compares with human to mouse transfer of training and prediction"; section "Compared with human-mouse
        transfer", numbers checked in the papers' full texts).
