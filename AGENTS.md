@@ -1192,7 +1192,12 @@ Details and job logs: `reports/step0_setup.md`.
        agree at all 18,761,093 positions of one chunk); 212,432 of 212,433 peaks in the bigWig (the one left out runs
        off the start of chr15). Each other model is merged, without CHECK, as its tasks finish. Six at a time from
        16:11 (the pilot over, the sixth GPU free and no other user's GPU job waiting): about 262 GPU-hours were left,
-       so the last tasks end about midday on Thursday 10 December if six keep running.
+       so the last tasks end about midday on Thursday 10 December if six keep running. **Liver done (21:59):** its
+       42 tasks took 34.9 GPU-hours (0.320 s a peak). Merge 1583497 waited for memory on orion and was moved to the
+       overflow partition with 30 minutes and 20G. It ran 7 min 25 s on cn-36 and peaked at 10.2 GiB. The bigWig
+       has 392,221 of 392,222 peaks (the one left out is at the start of chr15, as Gill's). Merges now ask for 16G
+       (Ovary 24G, Muscle 32G) and `--time=0:30:00`, in orion or overflow. `scripts/contrib_spot_check.py` checks
+       each track.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict

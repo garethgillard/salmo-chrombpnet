@@ -52,13 +52,16 @@ that creates a motif doesn't show).
 | Job | What | Ran |
 |---|---|---|
 | 1582031 | `19_contrib_array.sbatch`, tasks 1-6 (timing), one GPU each | 11:16-12:11, 20 min 44 s to 54 min 20 s a task |
-| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41 |
-| 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s) |
+| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41 |
+| 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s), peak memory 5.8 GiB |
+| 1583497 | `20_contrib_merge.sbatch Liver`, 2 CPUs. Submitted 21:42 with the script's `--mem=96G` and no time limit, it waited: every orion node's memory was nearly all booked (at most 23,324 MB free). At 21:50 it was given `--time=0:30:00` and `--mem=20G` and allowed the overflow partition (open to all accounts); cn-36. The script now asks for 16G and both partitions | 21:52:09-21:59:33 (7 min 25 s), peak memory 10.2 GiB |
 
 - **Speed:** a task of 10,000 peaks took 52 min 28 s to 54 min 20 s (RTX 8000s on gn-1 and gn-2). Gill's 25 tasks
-  took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak.
-- **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290), and the 13 models after
-  Gill about 264, some 53 hours at five GPUs.
+  took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak; Liver's 42 took 34.9 for 392,222 (0.320 s a peak, half on
+  each node).
+- **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290). At 22:02, with Gill,
+  Liver and Brain's first two tasks done, about 228 GPU-hours were left: some 38 hours at six GPUs, so the last tasks
+  end about midday on Thursday 10 December.
 - **Storage:** the chunks' scores stay on scratch (`<scratch>/tracks/v1/<model>/`) until the tracks are checked: Gill's
   25 take 6.2 GB, so all 14 models about 93 GB.
 
@@ -75,22 +78,50 @@ that creates a motif doesn't show).
   ChromBPNet's interpret skips such windows.
 - **Coverage:** 395,913,371 bases written (about 1,864 per peak, as overlapping windows are split) on all 29
   chromosomes, with the sizes of `genome/chrom.sizes`.
-- **Values** (ChromBPNet's quantiles of the written values):
-
-  | Min | 0.1% | 1% | 50% | 99% | 99.9% | 99.99% | Max |
-  |---|---|---|---|---|---|---|---|
-  | -0.435 | -0.0107 | -0.0045 | -0.000015 | 0.0057 | 0.0168 | 0.0383 | 0.162 |
-
+- **Values:** ChromBPNet's quantiles of the written values are in the table under "Merged tracks".
 - **Spot check** (pyBigWig in the image): the strongest Gill peak of fold 0's first chunk (chr1:1,171,925-1,172,751,
   summit 1,172,556) has a value at all 500 bases around its summit, the highest (0.07) and the next four within 35 to
-  107 bp of the summit; a 10-kb stretch between two peaks 139 kb apart has no data.
+  107 bp of the summit; a 10-kb stretch between two peaks 139 kb apart has no data. `scripts/contrib_spot_check.py`
+  now makes this check for every model; rerun on Gill it gives the same peak and values.
+
+## Merged tracks
+
+Each track is checked as it is merged:
+- its `.sha256` is rechecked;
+- the summary's peaks, bases and chromosomes are read;
+- `scripts/contrib_spot_check.py` (pyBigWig in the image) checks three things:
+  - the strongest peak of fold 0's first chunk has a value at all 500 bases around its summit;
+  - the middle 10 kb of the longest gap between neighbouring chr1 peaks has no data;
+  - the header has chromosomes 1-29, with the sizes of `genome/chrom.sizes`.
+
+| Model | Bytes | sha256 (start) | Peaks interpreted | Bases written | Spot check |
+|---|---|---|---|---|---|
+| Gill | 1,590,853,466 | `0f9c17a6ea98` | 212,432 of 212,433 | 395,913,371 (1,864 a peak) | OK |
+| Liver | 2,749,757,561 | `e415ba4a90fb` | 392,221 of 392,222 | 683,133,337 (1,742 a peak) | OK |
+
+Values (ChromBPNet's quantiles of the written values):
+
+| Model | Min | 0.1% | 1% | 50% | 99% | 99.9% | 99.99% | Max |
+|---|---|---|---|---|---|---|---|---|
+| Gill | -0.435 | -0.0107 | -0.0045 | -0.000015 | 0.0057 | 0.0168 | 0.0383 | 0.162 |
+| Liver | -0.722 | -0.0117 | -0.0053 | -0.0000057 | 0.0107 | 0.0384 | 0.0958 | 0.360 |
+
+- **Liver** (`<results>/tracks/v1/Liver/chrombpnet_liver.contrib_counts.bw`, sha256
+  `e415ba4a90fbdd4af501a07f3e47caee4f0f1318bcf6309529523341a9877974`):
+  - The one peak left out, `chr15:323-563` (summit at 411; fold 4, task 61), is at the same spot as Gill's: its
+    window would begin 646 bp before the start of chr15.
+  - Spot check: the strongest peak of fold 0's first chunk is chr1:4,782,806-4,783,211 (summit 4,782,992). Its five
+    highest values (0.094 down to 0.063) lie 31 to 41 bp left of the summit.
+  - The longest chr1 gap (1.34 Mb) has no data in its middle 10 kb.
 
 ## Status
 
 | Model | Tasks | bigWig |
 |---|---|---|
 | Gill | done 15:41 | merged 15:47, checked |
-| The other 13 | running in order (Liver's tasks from 15:01) | merged as each model's tasks finish |
+| Liver | done 21:41 | merged 21:59, checked |
+| Brain | 2 of 30 done at 22:02, 6 running (tasks 70-75) | |
+| The other 11 | waiting, in order (tasks 98-351, six at a time) | merged as each model's tasks finish |
 
 ## To salmobase
 
