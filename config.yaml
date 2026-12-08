@@ -94,7 +94,7 @@ tracks:  # contribution-score tracks (AGENTS.md, hand-back item 7; G, 2026-12-08
   dir: tracks  # under paths.results: <dir>/<release.version>/<model>/ (regions/, the bigWig and its stats); the chunks' scores under paths.scratch/<dir>/<release.version>/<model>/
   chunk: 10000  # training peaks a task: about an hour of one fold model at the pilot QC's 3 GPU-h per 30,000 peaks (reports/step4_pilot.md)
 
-crossspecies:  # the cross-species pilot (G, 2026-12-08: "Run the cross-species pilot, but only select conditions. Start with bodymap liver and brain for testing"): the salmon models on rainbow trout ATAC; scripts/21_trout_inputs.sbatch, 22_crossspecies.sbatch
+crossspecies:  # the cross-species pilot (G, 2026-12-08: "Run the cross-species pilot, but only select conditions. Start with bodymap liver and brain for testing"): the salmon models on rainbow trout ATAC; scripts/21_trout_inputs.sbatch, 22_crossspecies_pairs.sbatch, 23_crossspecies_predict.sbatch, 24_crossspecies_eval.sbatch
   dir: crossspecies  # under paths.results: trout/ (genome, bigwigs, peaks), pairs/, predictions/, results
   tissues: Liver,Brain  # G: BodyMap liver and brain first; each is scored with the salmon model of the same name
   trout_nfcore: /mnt/project/Aqua-Faang/nfcore/RainbowTrout  # AQUA-FAANG nf-core/atacseq 1.2.1 runs on USDA_OmykA_1.1 (read only); BAMs <this>/BodyMap/ATAC/<tissue>/results/bwa/mergedLibrary/
@@ -103,6 +103,9 @@ crossspecies:  # the cross-species pilot (G, 2026-12-08: "Run the cross-species 
   trout_blacklist: /mnt/project/Aqua-Faang/blacklist/RainbowTrout_blacklist.bed  # AQUA-FAANG's trout blacklist (chromosomes named as the FASTA)
   trout_macs_gsize: 2070645207  # nf-core's --macs_gsize for the trout runs (their pipeline_info)
   comparison: /mnt/project/Aqua-Faang/manuscript/regulatory_comparison/Final_merged_ATAC_peaks_curated.txt  # AQUA-FAANG's salmon peaks aligned to their trout orthologs and Ss4R homeologs, with each copy's peaks per condition (read only)
+  peaks: 30000  # test 1: peaks sampled (seed) from the trout peaks and from the model's training peaks, each predicted by all five folds
+  seed: 42
+  bootstrap: 1000  # test 2: bootstrap rounds for the 95% intervals
 
 benchmark:  # the benchmark and QC plan (AGENTS.md, Evaluation; G 2026-11-24: "Decide the next steps")
   dir: benchmark  # under paths.results: the frozen test sets (benchmark v1)

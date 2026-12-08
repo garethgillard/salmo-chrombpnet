@@ -1172,7 +1172,13 @@ Details and job logs: `reports/step0_setup.md`.
        GPU-hours: two and a half days at five GPUs.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
-       inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain).
+       inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
+       how open trout peaks are (counts r, against salmon's own held-out r)? Test 2: in copy pairs from AQUA-FAANG's
+       comparison table where one copy is open in the tissue and the other isn't (salmon and trout orthologs; the two
+       Ss4R copies in each species), does the model predict the open copy higher? Pairs: 22_crossspecies_pairs.sbatch
+       (job 1582047, 36 s: 462,207 windows in pairs discordant in Liver or Brain); predictions on a GPU:
+       23_crossspecies_predict.sbatch (1582056 Liver, 1582057 Brain); results: 24_crossspecies_eval.sbatch
+       (1582058). While they run, the track array runs four at a time (`ArrayTaskThrottle=4`, back to five after).
     3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
        60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
        then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result.
