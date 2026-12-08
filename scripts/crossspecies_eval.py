@@ -123,7 +123,24 @@ def test1(top, model, fold_of, run_dir):
         sub = t[t["class"] == c]
         res[f"trout_{c}"] = heldout_vs_seen(sub, sub["ortholog_fold"].to_numpy())
     res["trout_no_ortholog"] = per_fold(t[t["class"] == "no_ortholog"])
+    # every trout peak by a fold that never saw its salmon ortholog: the ortholog's held-out fold where the table
+    # gives one, else the folds in turn (a peak without an ortholog in the table has nothing to leak)
+    mapped = t["class"].isin(["ortholog_open", "ortholog_closed"]).to_numpy()
+    leakfree = np.where(mapped, t["ortholog_fold"].to_numpy(), np.arange(len(t)) % FOLDS)
+    p, sp = rs(t["obs"], pick(t, leakfree))
+    res["trout_leakfree"] = {"n": int(len(t)), "pearson": p, "spearman": sp}
+    # the same mix of folds, for comparison: the folds in turn for every peak, and the ortholog's next fold (one that
+    # saw it) where the table gives one
+    res["trout_folds_in_turn"] = {"n": int(len(t)), "pearson": rs(t["obs"], pick(t, np.arange(len(t)) % FOLDS))[0]}
+    seen = np.where(mapped, (t["ortholog_fold"].to_numpy() + 1) % FOLDS, np.arange(len(t)) % FOLDS)
+    res["trout_ortholog_seen"] = {"n": int(len(t)), "pearson": rs(t["obs"], pick(t, seen))[0]}
     res["observed_median"] = {"salmon": float(s["obs"].median()), "trout": float(t["obs"].median())}
+    # each class's openness, observed and predicted (the fold above), on the log scale
+    pred = pick(t, leakfree)
+    res["trout_class_levels"] = {c: {"n": int(g.size), "mean_log1p_observed": float(np.log1p(t["obs"].to_numpy()[g]).mean()),
+                                     "mean_predicted": float(pred[g].mean())}
+                                 for c in ("ortholog_open", "ortholog_closed", "no_ortholog")
+                                 for g in [np.flatnonzero((t["class"] == c).to_numpy())]}
     return res, s, t
 
 
@@ -187,18 +204,29 @@ def fmt(x, d=3):
 def markdown(t1, t2, models):
     out = ["## Test 1: counts r on peaks (Pearson; log(1 + observed) against the predicted log count)", "",
            "| model | salmon, held out | salmon, seen | ChromBPNet's test r | trout, any fold (range) | "
-           "trout, ortholog open in salmon: held out / seen | ortholog closed: held out / seen | "
-           "trout, no ortholog in the table |",
-           "|---|---|---|---|---|---|---|---|"]
+           "trout, no fold saw the ortholog (same mix, ortholog seen) | trout, ortholog open in salmon: held out / seen | "
+           "ortholog closed: held out / seen | trout, no ortholog in the table |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for m in models:
         r = t1[m]
         s, ta, o, c, no = r["salmon"], r["trout_all"], r["trout_ortholog_open"], r["trout_ortholog_closed"], \
             r["trout_no_ortholog"]
         out.append(f"| {m} | {fmt(s.get('heldout_pearson'))} (n {s['n']:,}) | {fmt(s.get('seen_pearson'))} | "
                    f"{fmt(s.get('chrombpnet_test_pearson'))} | {fmt(ta['pearson'])} ({fmt(ta['pearson_min'])}-"
-                   f"{fmt(ta['pearson_max'])}; n {ta['n']:,}) | {fmt(o.get('heldout_pearson'))} / "
+                   f"{fmt(ta['pearson_max'])}; n {ta['n']:,}) | {fmt(r['trout_leakfree']['pearson'])} "
+                   f"({fmt(r['trout_ortholog_seen']['pearson'])}) | "
+                   f"{fmt(o.get('heldout_pearson'))} / "
                    f"{fmt(o.get('seen_pearson'))} (n {o['n']:,}) | {fmt(c.get('heldout_pearson'))} / "
                    f"{fmt(c.get('seen_pearson'))} (n {c['n']:,}) | {fmt(no['pearson'])} (n {no['n']:,}) |")
+    out += ["", "Trout peaks by their salmon ortholog: mean log(1 + observed count) and mean predicted log count "
+            "(each peak by a fold that never saw its ortholog):", "",
+            "| model | ortholog open in salmon | ortholog closed in salmon | no ortholog in the table |",
+            "|---|---|---|---|"]
+    for m in models:
+        lv = t1[m]["trout_class_levels"]
+        out.append(f"| {m} | " + " | ".join(
+            f"{fmt(lv[c]['mean_log1p_observed'], 2)} / {fmt(lv[c]['mean_predicted'], 2)} (n {lv[c]['n']:,})"
+            for c in ("ortholog_open", "ortholog_closed", "no_ortholog")) + " |")
     out += ["", "## Test 2: balanced accuracy at picking the open copy (95% bootstrap interval)", ""]
     for tis in models:
         out += [f"### Pairs discordant in {tis}", "",
@@ -278,7 +306,7 @@ def main():
     rows = []
     for m, r in t1.items():
         for part, v in r.items():
-            if isinstance(v, dict) and part != "trout_classes" and part != "observed_median":
+            if isinstance(v, dict) and part not in ("trout_classes", "observed_median", "trout_class_levels"):
                 rows.append({"model": m, "set": part, **v})
     pd.DataFrame(rows).to_csv(os.path.join(out, "test1.tsv"), sep="\t", index=False, float_format="%.4f")
     t2 = test2(top, models, rounds, seed)

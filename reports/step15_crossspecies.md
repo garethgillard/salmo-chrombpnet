@@ -92,8 +92,113 @@ trout inputs, on the GPU the track array left free (it ran four tasks at a time 
 | Job | Part | Outcome |
 |---|---|---|
 | 1582056, 1582057 | both parts, one job per tissue | cancelled by ID before they started, to run test 2 while the trout bigWigs were still being made |
-| 1582082 | Liver, test 2 | started 12:13 on gn-2 (RTX 8000): 271 sequences/s |
-| 1582083 | Brain, test 2 | after the LD scoring job (1582042), on its GPU |
-| 1582084 | Liver, test 1 | after Liver's trout inputs and test 2 |
-| 1582085 | Brain, test 1 | after Brain's trout inputs and test 2 |
-| 1582086 | results (`24_crossspecies_eval.sbatch`) | after all four |
+| 1582082 | Liver, test 2 | completed 13:03 on gn-2 (RTX 8000) in 49 min 53 s: 462,207 windows, 271-322 sequences/s (59 windows hold an N and are left out of test 2) |
+| 1582083 | Brain, test 2 | completed 13:27 on gn-1 in 50 min 10 s, after the LD scoring job (1582042) |
+| 1582084 | Liver, test 1 | completed 13:38 on gn-2 in 34 min 31 s (salmon peaks 17 min, trout peaks 17 min) |
+| 1582085 | Brain, test 1 | completed 14:01 on gn-1 in 34 min 36 s |
+| 1582086 | results (`24_crossspecies_eval.sbatch`) | completed 14:02 in 32 s |
+| 1582425, 1582429 | results again | 32 s each: added the trout r with no fold that saw the ortholog, the same mix with the ortholog seen, and the trout peaks' levels by class |
+
+GPU time: 2 h 49 min over the four prediction jobs. From 13:38 the track array ran five at a time again.
+
+## Results
+
+`<results>/crossspecies/results/`: results.md (all the tables), test1.tsv, test2.tsv, results.json,
+test1_scatter.png, test2_accuracy.png, trout_peaks_<model>.tsv.gz (each sampled trout peak's class and predictions).
+
+### Test 1: how open trout peaks are
+
+Pearson r between log(1 + observed count) and the predicted log count, 30,000 peaks of each species:
+
+| Model | Salmon peaks, held-out fold | Salmon peaks, seen folds | ChromBPNet's own test r | Trout peaks, each single fold | Trout peaks, no fold saw the ortholog |
+|---|---|---|---|---|---|
+| Liver | 0.659 | 0.719 (0.694-0.727) | 0.646 (0.634-0.655) | 0.641 (0.636-0.649) | **0.624** |
+| Brain | 0.655 | 0.721 (0.695-0.732) | 0.652 (0.637-0.666) | 0.644 (0.627-0.663) | **0.615** |
+
+- "Held-out fold": each salmon peak by the fold that held its chromosome out, the fair salmon number; this code gives
+  about ChromBPNet's own test r. "Seen folds": the same peaks by the four folds that trained on them.
+- "No fold saw the ortholog": each trout peak whose salmon ortholog is in the comparison table by the fold that held
+  the ortholog's chromosome out, the others by the five folds in turn. It is the fair trout number. With the same mix
+  of folds but a fold that saw the ortholog, r is 0.641 in both tissues, so memory of the salmon ortholog adds about
+  0.02 (with the folds simply in turn: 0.636 Liver, 0.635 Brain).
+- So **the salmon models rank trout peaks by openness about 95% as well as salmon peaks they never saw**: 0.624
+  against 0.659 in liver, 0.615 against 0.655 in brain.
+
+The leak, by the trout peak's salmon ortholog (r within a group is lower than over all peaks, as each group spans a
+narrower range; compare held out with seen within a group):
+
+| Trout peaks | Liver: n, held-out / seen folds | Brain: n, held-out / seen folds |
+|---|---|---|
+| ortholog open in salmon (a likely training peak) | 5,932: 0.552 / 0.583 | 14,346: 0.588 / 0.632 |
+| ortholog closed in salmon | 6,180: 0.354 / 0.358 | 3,785: 0.449 / 0.454 |
+| no ortholog in the table | 17,839: 0.536 (any fold) | 11,801: 0.583 (any fold) |
+
+Openness by the same groups, mean log(1 + observed count) / mean predicted log count:
+
+| Model | ortholog open in salmon | ortholog closed in salmon | no ortholog in the table |
+|---|---|---|---|
+| Liver | 6.97 / 6.57 | 6.09 / 6.04 | 6.06 / 5.92 |
+| Brain | 6.62 / 6.89 | 6.03 / 6.44 | 6.13 / 6.41 |
+
+- Trout peaks whose salmon ortholog is closed (open in trout only) are weaker than those shared with salmon, and the
+  models predict them weaker too. The Brain model predicts every trout group about 0.3-0.4 higher than observed (a
+  difference in scale between the two datasets, which r ignores), but keeps their order.
+
+### Test 2: does the model pick the open copy?
+
+Balanced accuracy (the mean of the two directions' accuracies; 0.5 is chance), 95% bootstrap interval; each copy
+by the bias-free model of the fold that held its salmon chromosome out:
+
+Pairs discordant in liver:
+
+| Pair type | Pairs (copy 1 / copy 2 open) | Liver model | Brain model | Liver model, copy 1 / copy 2 open | GC | CpG | Median log2 open/closed |
+|---|---|---|---|---|---|---|---|
+| ortholog_A (salmon peak, trout ortholog) | 49,105 (36,689 / 12,416) | 0.613 (0.608-0.617) | 0.542 | 0.644 / 0.581 | 0.492 | 0.502 | 0.16 |
+| ortholog_B (salmon homeolog, trout ortholog) | 23,776 (11,987 / 11,789) | 0.613 (0.607-0.619) | 0.563 | 0.609 / 0.617 | 0.502 | 0.500 | 0.12 |
+| homeolog_salmon (the two salmon copies) | 42,805 (33,592 / 9,213) | 0.688 (0.683-0.693) | 0.603 | 0.751 / 0.625 | 0.518 | 0.524 | 0.49 |
+| homeolog_trout (the two trout copies) | 32,093 (19,324 / 12,769) | 0.665 (0.660-0.670) | 0.600 | 0.726 / 0.603 | 0.528 | 0.525 | 0.39 |
+
+Pairs discordant in brain:
+
+| Pair type | Pairs (copy 1 / copy 2 open) | Brain model | Liver model | Brain model, copy 1 / copy 2 open | GC | CpG | Median log2 open/closed |
+|---|---|---|---|---|---|---|---|
+| ortholog_A | 74,098 (69,512 / 4,586) | 0.633 (0.626-0.641) | 0.557 | 0.626 / 0.641 | 0.508 | 0.520 | 0.16 |
+| ortholog_B | 31,164 (23,985 / 7,179) | 0.635 (0.628-0.641) | 0.581 | 0.601 / 0.668 | 0.512 | 0.520 | 0.15 |
+| homeolog_salmon | 62,271 (54,308 / 7,963) | 0.707 (0.701-0.712) | 0.590 | 0.739 / 0.675 | 0.552 | 0.544 | 0.54 |
+| homeolog_trout | 35,481 (22,259 / 13,222) | 0.716 (0.711-0.722) | 0.620 | 0.770 / 0.663 | 0.551 | 0.546 | 0.58 |
+
+- **Every pair type, both tissues, well above chance and above the GC and CpG baselines** (0.49-0.55).
+- **Trout sequence works about as well as salmon sequence.** In pairs of the two trout copies, which share a nucleus
+  so that only their sequence differs, the models reach 0.665 (Liver) and 0.716 (Brain), against 0.688 and 0.707
+  for the two salmon copies.
+- **The models are tissue-specific.** On every pair type in both tissues the tissue's own model beats the other
+  tissue's (trout copies: 0.665 against 0.600 in liver, 0.716 against 0.620 in brain), so they use tissue-specific
+  sequence, not only general openness.
+- **Between species, accuracy is lower** (0.61-0.64), and above chance in both directions (salmon copy open 0.644,
+  trout copy open 0.581 in liver; 0.626 and 0.641 in brain). There the two copies' labels come from two species'
+  separate experiments and peak calls, so part of a discordance can be measurement rather than sequence; the two
+  copies of a homeolog pair come from the same libraries.
+- **Checks** (all in results.md): without LORe blocks the homeolog pairs score a little higher (salmon copies 0.707,
+  trout copies 0.678 in liver; 0.729 and 0.736 in brain), the ortholog pairs the same. Homeolog pairs whose two
+  copies are scored by one fold model (same_fold) score the same or higher (0.710 and 0.670 in liver, 0.725 and
+  0.727 in brain), so scoring the two copies with different fold models did not decide the result.
+- The predicted differences are modest: a median of 0.12-0.16 log2 between ortholog copies and 0.39-0.58 between
+  homeologs.
+
+## What it means
+
+- **The salmon Liver and Brain models transfer to rainbow trout.** They rank trout peaks by openness about 95% as well
+  as unseen salmon peaks, and in trout copy pairs they pick the open copy about as often as in salmon pairs, with the
+  same tissue specificity.
+- Limits: the pilot tests openness and sequence differences between whole copies, not single SNPs; a direct test of
+  trout SNP effects would need trout allelic-imbalance or caQTL data, not looked for yet. Two tissues only.
+- **Next, G's decision** (the plan was to report before anything bigger):
+  1. the same pilot for the other models with trout ATAC on Orion: Testis and Ovary (trout BodyMap gonad), Muscle,
+     the five DevMap stages (trout DevMap has all five; the comparison table has their conditions), and the three
+     head kidney models (trout ImmunoMap has the same in vivo pbs, polyIC and vibrio groups, six libraries each;
+     test 1 only, as the table has no head kidney columns); about 1.5 GPU-hours and an hour of CPU per model. Trout
+     BodyMap gill ATAC (12 libraries, nf-core run of 2023) is also on Orion but not on salmobase's trackhub, so its
+     QC is unknown here: the Gill model's test 1 only if G says the data can be used;
+  2. then the salmon models' scores of trout SNPs in trout peaks, for salmo-snp's trout release (18.8 million public
+     SNPs; the in-peak set and a GPU estimate first);
+  3. trout models of their own only where a tissue fails the pilot.

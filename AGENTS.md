@@ -1180,8 +1180,13 @@ Details and job logs: `reports/step0_setup.md`.
        (job 1582047, 36 s: 462,207 windows in pairs discordant in Liver or Brain); predictions on a GPU:
        23_crossspecies_predict.sbatch, test 2 first as it needs no trout inputs (1582082 Liver, 1582083 Brain), then
        test 1 (1582084 Liver, 1582085 Brain; 1582056 and 1582057, both parts in one job, were cancelled before they
-       started); results: 24_crossspecies_eval.sbatch (1582086). While they run, the track array runs four at a time
-       (`ArrayTaskThrottle=4`, back to five after).
+       started); results: 24_crossspecies_eval.sbatch (1582086; again 1582425, 1582429). While they ran (2 h 49 min of
+       GPU), the track array ran four at a time (back to five at 13:38). **Result (14:08): the models transfer.**
+       Trout peaks' counts r 0.624 (Liver) and 0.615 (Brain) with no fold that saw the salmon ortholog, against 0.659
+       and 0.655 on held-out salmon peaks; the open copy of a trout homeolog pair picked at 0.665 and 0.716 (balanced
+       accuracy; the two salmon copies 0.688 and 0.707; GC baseline 0.53-0.55), the tissue's own model above the
+       other's on every pair type. Next is G's decision (the report's "What it means"): the pilot for the other
+       models with trout ATAC, then trout SNP scores.
     3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
        60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
        then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result. **Done 12:37:** no
