@@ -1154,8 +1154,10 @@ Details and job logs: `reports/step0_setup.md`.
     - salmo-snp's release atlantic_salmon-Ssal_v3.1-2026-12-07 carries the 14 as one layer, `chrombpnet`. This
       chat built and published it on Orion at G's request, 21:16, checked value for value against these files.
     - The record is the step 13 report and `<results>/public/v1/notes_stage1.md`.
-    Waiting for G: removing the per-fold tables (`<results>/public/v1/<model>/chunk_*`, 82 GB) and the pilots'
-    folders. Stage 2 (the other 7.7 million SNPs) is G's decision.
+    The per-fold tables (`<results>/public/v1/<model>/chunk_*`, 88.1 GB) and the scoring pilots' folders were
+    removed on 8 December (G: "Do the clean up now"). The file list and the kept logs are in `<results>/logs/`
+    (`cleanup_stage1_20261208.*`, `stage1_scoring_logs_20261208.tar.gz`). Stage 2 (the other 7.7 million SNPs) is
+    G's decision.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

@@ -62,9 +62,9 @@ GitHub main yet (8b08240, read 2026-12-02), so the brief as G pasted it is the r
 
 - `scripts/17_public_array.sbatch <task file>`: one task scores one list with one fold model against that fold's null
   (`scripts/11_null.sbatch <model> <fold> sh ...`, as the gill layer was scored), into
-  `<results>/public/v1/<model>/chunk_<c>/fold_<k>.variant_scores.tsv`. Task files: `scripts/17_public_tasks.sh
-  pilot|inpeak` (in-peak: 14 models x 7 chunks x 5 folds, 490 tasks, models in models.tsv order so the DevMap ones,
-  whose nulls end last, come last).
+  `<results>/public/v1/<model>/chunk_<c>/fold_<k>.variant_scores.tsv` (removed on 8 December, once merged). Task
+  files: `scripts/17_public_tasks.sh pilot|inpeak` (in-peak: 14 models x 7 chunks x 5 folds, 490 tasks, models in
+  models.tsv order so the DevMap ones, whose nulls end last, come last).
 - `scripts/18_public_merge.sbatch <model>`: the mean of five per chunk (variant-scorer's
   `variant_summary_across_folds.py`), then `scripts/public_merge.py`: `chrombpnet_<key>.tsv.gz` exactly as the gill
   layer's file is made (score `abs_logfc.mean`, effect `logfc.mean`, percentile against the 100,000 random SNPs' mean
@@ -283,9 +283,9 @@ are in `<results>/public/v1/jobs_stage1.tsv`.
   before another job's planned start on that node, so a limit close to the run time fits more gaps. None was cut
   off. `17_public_array.sbatch` now carries 1:30.
 - **CPU nodes:** the scorer runs unchanged on the orion partition (`-p orion --gres=none -c 32`).
-  - Pilots on 2,000 SNPs (Brain fold 0, `<results>/public/v1/cpu_pilot/`) put a full 250,000-SNP task at about 9 h
-    on 32 CPUs. Its scores equal the GPU's as closely as two GPU runs do: logFC within 9.2e-6, p-values within
-    1.5e-4.
+  - Pilots on 2,000 SNPs (Brain fold 0, `<results>/public/v1/cpu_pilot/`, removed 8 December) put a full
+    250,000-SNP task at about 9 h on 32 CPUs. Its scores equal the GPU's as closely as two GPU runs do: logFC within
+    9.2e-6, p-values within 1.5e-4.
   - At 11:58 the five DevMap models moved to a CPU array: 1575196, 32 CPUs a task, at most 24 at once (768 of the
     partition's 2,304 CPUs).
   - Busy nodes made the full tasks take 10.2-17.6 h (mean 12.8-13.7 h a model). Peak memory was 6 GB, so the array
@@ -395,10 +395,27 @@ pull request #54). G then asked this chat to run that release's build on Orion.
 - The hand-back to salmo-snp's chat, with the build's lines, is `/mnt/project/ELIXIR/salmo-snp/logs/handback-2026-12-07.md`.
   That chat names the release in salmo-snp's code and deploys it.
 
+## Cleanup (8 December)
+
+G, 8 December: "Do the clean up now".
+
+- Removed at 09:57 from login-03 (`<results>/logs/cleanup_stage1_20261208.sh` and its `.log`), with no jobs running
+  and no links inside:
+  - the per-fold tables, `<results>/public/v1/<model>/chunk_1` to `chunk_7` of the 14 models, then the emptied model
+    folders;
+  - the two scoring pilots' folders, `public/v1/pilot/` and `public/v1/cpu_pilot/`.
+
+  That was 1,682 files, 88.1 GB (82 GiB); `cleanup_stage1_20261208.files.tsv` there lists each with its size.
+  `<results>/models/pilot/`, the training pilot, is a different folder and stays.
+- Kept:
+  - the scorer's 593 logs and the CPU pilot's SNP list, in `<results>/logs/stage1_scoring_logs_20261208.tar.gz`
+    (413 kB, 594 files, counted against the list);
+  - the merged files in `public/v1/scores/`, which are also in each release's `scores/` and on salmobase;
+  - the lists and task files. `scores/` and `lists/` were unchanged.
+- The merge (`public_merge.py`) reads the chunk folders, so stage 1 can't be merged again. Its merged files are the
+  record, and the Parquet keeps each fold's scores and p-values.
+
 ## Left for G
 
-- The per-fold tables under `<results>/public/v1/<model>/chunk_*` (82 GB) and the two pilots' folders can go: the
-  merged files have everything salmo-snp reads, and the Parquet keeps each fold's scores and p-values. Removing them waits for
-  G's word.
 - Stage 2, the release's other 7.7 million SNPs, is G's decision: 2,181 GPU-hours at the estimate's rate, or a share
   of it on the CPU nodes.
