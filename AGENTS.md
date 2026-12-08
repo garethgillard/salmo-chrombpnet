@@ -1186,7 +1186,20 @@ Details and job logs: `reports/step0_setup.md`.
        and 0.655 on held-out salmon peaks; the open copy of a trout homeolog pair picked at 0.665 and 0.716 (balanced
        accuracy; the two salmon copies 0.688 and 0.707; GC baseline 0.53-0.55), the tissue's own model above the
        other's on every pair type. Next is G's decision (the report's "What it means"): the pilot for the other
-       models with trout ATAC, then trout SNP scores.
+       models with trout ATAC, then trout SNP scores. The report also compares the transfer with published
+       human-mouse transfer (G: "Discuss in the report how this compares with human to mouse transfer of training and
+       prediction"; section "Compared with human-mouse transfer", numbers checked in the papers' full texts).
+       **Predicted tracks on one region** (G: "Run the check for those 3 tissues, Liver, Brain and Gill, on trout. Do
+       for one chromosome region. Run as well for the salmon orthologous region ... Make this a quick test"): fold 1's
+       full Liver, Brain and Gill models over salmon chr9:65-75 Mb and its trout ortholog chr31:25-35 Mb
+       (`crossspecies.track_*`; `25_crossspecies_tracks.sbatch`, job 1582666, 8 min on one GPU;
+       `26_crossspecies_tracks_eval.sbatch`, job 1582667; again 1582700, 1582714), against the observed liver, brain
+       and gill tracks. **Result (15:33):** at peaks the trout tracks match trout data as well as the salmon tracks
+       match salmon data (r 0.589 against 0.639 liver, 0.553 against 0.547 brain); along the whole track they are
+       flatter than real ATAC and weaker in trout (r 0.487 against 0.569, 0.491 against 0.655); tissue differences
+       carry over (liver-only against brain-only places, AUROC 0.79 trout, 0.82 salmon). Gill, with no trout gill
+       data, behaves like Liver on every indirect check; its tracks are low-contrast in both species because the
+       salmon gill data are (16% of cut sites in peak bins, against 46% liver and 60% brain).
     3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
        60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
        then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result. **Done 12:37:** no

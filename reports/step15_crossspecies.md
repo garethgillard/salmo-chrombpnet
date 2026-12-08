@@ -185,11 +185,196 @@ Pairs discordant in brain:
 - The predicted differences are modest: a median of 0.12-0.16 log2 between ortholog copies and 0.39-0.58 between
   homeologs.
 
+## Predicted tracks on one region
+
+G (2026-12-08), after asking whether the salmon models could give ATAC-like tracks for trout tissues without ATAC:
+**"Run the check for those 3 tissues, Liver, Brain and Gill, on trout. Do for one chromosome region. Run as well for
+the salmon orthologous region. Then check if the tracks produce match the liver and brain tracks for the corresponding
+species, and between species, and then check if gill does well on trout where we don't have gill data for that
+species. Make this a quick test, with some reporting on the main result and some figures showing the tracks and how
+well the are matching or not matching."**
+
+Design (`scripts/crossspecies_tracks.py`; settings `crossspecies.track_*` in config.yaml):
+
+- **Region:** salmon chr9:65,000,000-75,000,000 (10 Mb) and its trout ortholog chr31:25,000,000-35,000,000. Chosen from
+  AQUA-FAANG's aligned peaks as a stretch that maps one-to-one onto a single trout chromosome: of its 1,520 salmon
+  peaks, 1,399 have their trout ortholog (Omyk_A), all on chr31 between 25.20 and 34.90 Mb in reverse order, none
+  elsewhere (the other 121 have no trout ortholog in the table). No LORe region.
+- **Models:** the Liver, Brain and Gill models of fold 1, which held out salmon chr9 and chr5, its Ss4R homeolog: they
+  saw neither salmon copy of the region, and none of the trout region's salmon orthologs. The full models (with Tn5
+  bias), as the observed tracks have it.
+- **Tracks:** every 1-kb output window of each region predicted from its 2,114-bp input; per-base prediction = the
+  predicted profile times the predicted count, both strands averaged; base-resolution bigWigs.
+- **Matching:** in 1-kb bins over the whole region (peaks and everything between them; bins with an N in the input or
+  on the blacklist left out): Pearson r of log(1 + count), predicted against observed, and how well the predicted
+  track ranks the bins holding an observed peak summit (AUROC, average precision); at the observed peaks (summit
+  +-500 bp, ChromBPNet's counts r); and between species at the aligned blocks (1 kb around the salmon peak and around
+  its trout ortholog). The observed tracks of the other tissues are a reference: how alike two real tissues are.
+- **Gill:** no trout gill data is used. The Gill model is judged as Liver and Brain are where trout data exists: by
+  its predictions against salmon gill in salmon, its trout predictions against salmon gill at the orthologous blocks
+  (Liver and Brain show how that relates to the trout truth), and whether its trout track follows salmon gill more
+  than salmon liver or brain.
+
+| Job | Step | Outcome |
+|---|---|---|
+| 1582666 | predictions (`25_crossspecies_tracks.sbatch`) | completed 15:27 on gn-2 in 8 min 06 s: six 10-Mb tracks, 73-86 s each |
+| 1582667 | matching and figures (`26_crossspecies_tracks_eval.sbatch`) | completed in 27 s |
+| 1582700, 1582714 | the same again | 26 s each: bins with no read in any observed track left out (unmappable), tissue specificity and its figure added |
+
+At this job's speed the whole trout genome would take about 5 GPU-hours per model and fold.
+
+### Results
+
+`<results>/crossspecies/tracks/`: the six predicted bigWigs (`<species>.<model>.bw`), results.md (every table),
+tracks.png, match.png, specificity.png, scatter.png. Left out: salmon 353 blacklisted bins and 76 with no read
+(9,571 of 10,000 kept); trout 3 with an N, 967 blacklisted and 203 with no read (8,830 kept); 1,324 of the 1,399
+aligned blocks kept.
+
+Predicted against observed, same tissue (Pearson r of log counts; AUROC of the bins holding an observed peak summit):
+
+| | Liver, salmon | Liver, trout | Brain, salmon | Brain, trout | Gill, salmon | Gill, trout |
+|---|---|---|---|---|---|---|
+| observed peaks (summit +-500 bp) | 0.639 (2,054) | 0.589 (1,500) | 0.547 (1,481) | 0.553 (1,265) | 0.656 (974) | no data |
+| aligned blocks (1 kb) | 0.552 | 0.539 | 0.674 | 0.657 | 0.575 | no data |
+| along the track (1-kb bins) | 0.569 | 0.487 | 0.655 | 0.491 | 0.571 | no data |
+| finding the peak bins (AUROC) | 0.731 | 0.750 | 0.873 | 0.851 | 0.716 | no data |
+| share of the track in its tissue's peak bins: observed / predicted | 0.46 / 0.28 | 0.42 / 0.23 | 0.60 / 0.35 | 0.45 / 0.31 | 0.16 / 0.11 | - / - |
+
+Tissue specificity: places with a peak summit of one tissue and not the other, told apart by the two models'
+predicted difference (AUROC; 0.5 = no tissue signal). At the aligned blocks the labels come from the salmon peaks.
+
+| | Liver only vs Brain only | Liver only vs Gill only | Brain only vs Gill only |
+|---|---|---|---|
+| along the salmon track | 0.822 (1,183 / 718 bins) | 0.630 (1,354 / 365) | 0.864 (1,106 / 582) |
+| along the trout track | 0.787 (801 / 620) | no trout gill data | no trout gill data |
+| salmon peaks, salmon predictions | 0.851 (244 / 383 blocks) | 0.737 (508 / 51) | 0.866 (671 / 75) |
+| their trout orthologs, trout predictions | 0.820 | 0.641 | 0.824 |
+| their trout orthologs, trout's observed data | 0.875 | no trout gill data | no trout gill data |
+
+Between species, at the aligned blocks (r of log counts over 1,324 salmon peaks and their trout orthologs):
+
+| | Liver | Brain | Gill |
+|---|---|---|---|
+| observed salmon ~ observed trout | 0.741 | 0.817 | no trout data |
+| predicted salmon ~ observed salmon | 0.552 | 0.674 | 0.575 |
+| predicted trout ~ observed trout | 0.539 | 0.657 | no trout data |
+| predicted trout ~ observed salmon, same tissue | 0.476 | 0.625 | 0.485 |
+| predicted trout ~ observed salmon, the other two tissues | 0.345, 0.293 | 0.243, 0.215 | 0.342, 0.353 |
+| predicted salmon ~ predicted trout | 0.794 | 0.864 | 0.729 |
+| trout minus salmon, predicted ~ observed (Spearman) | 0.285 (0.237) | 0.305 (0.254) | no trout data |
+
+What the test says:
+
+- **At peaks, the trout tracks match trout data as well as the salmon tracks match salmon data**: r 0.589 against
+  0.639 (liver) and 0.553 against 0.547 (brain) at the observed peaks, 0.539 against 0.552 and 0.657 against 0.674
+  at the orthologous peaks. This is the pilot's result again, now on whole tracks.
+- **Along the whole track, trout falls behind**: r 0.487 against 0.569 (liver), 0.491 against 0.655 (brain), while
+  finding the peaks is about as good (AUROC 0.750 against 0.731, 0.851 against 0.873). The loss is between peaks:
+  some predicted peaks the trout data don't show (the Brain model's cluster near trout chr31 29.0 Mb in tracks.png),
+  and trout's own tracks carry relatively more background (42-45% of their cut sites in peak bins, against 46-60% in
+  salmon), which no sequence model predicts.
+- **Predicted tracks are flatter than real ones** (Liver and Brain: 23-35% of their signal in the peak bins, against
+  42-60%), and two
+  real tissues agree with each other more along the track (r 0.72-0.87) than a predicted track agrees with its own
+  tissue (0.49-0.66): real tracks share open promoters and technical background (mappability, GC), which the model
+  doesn't reproduce. So a predicted track shows where the regulatory sites are and how open, not the whole ATAC
+  landscape.
+- **Tissue specificity carries over to trout**: liver-only and brain-only places are told apart at 0.79 along the
+  trout track (0.82 salmon); at orthologs, the trout predictions separate salmon's liver-only from brain-only peaks
+  at 0.82, close to trout's own data (0.88).
+- **Gill on trout, with no trout gill data: it behaves like Liver on every check.** In salmon the Gill model does as
+  well as Liver (r 0.656 at peaks, 0.571 along the track, AUROC 0.716; Liver 0.639, 0.569, 0.731). Its trout
+  predictions at orthologous peaks match salmon gill at r 0.485, where Liver's match salmon liver at 0.476 and trout's
+  own liver data at 0.539; and they follow salmon gill more than salmon liver or brain (0.485 against 0.342 and
+  0.353). Gill-only and brain-only orthologs are told apart in trout at 0.82 (salmon 0.87); gill-only and liver-only
+  at 0.64 (0.74), the weakest pair in both species (gill and liver share most open sites here: their real tracks
+  correlate 0.87).
+- **Gill's limit is its data, not the species**: the salmon gill data put only 16% of their cut sites in peak bins
+  (liver 46%, brain 60%), and the Gill model learned that flatness (11%); in tracks.png salmon's observed gill track
+  looks like noise in this window. A predicted trout gill track should be about as good as the salmon Gill model, with
+  the same weakness. The direct test would be the trout gill libraries on Orion (12, nf-core run of 2023, not
+  published), not used here.
+- **Changes between species are predicted weakly**: the predicted trout-minus-salmon difference at orthologous peaks
+  follows the observed one at r 0.29-0.31 (Spearman 0.24-0.25), and the models see the two species' copies as more
+  alike (r 0.79, 0.86) than the data do (0.74, 0.82). Most orthologous peaks change little; test 2 is the sharper
+  test of the clear changes.
+- One region (10 Mb, one fold) and a quick test: the numbers carry the region's own variation (the pilot's
+  genome-wide trout r at peaks was 0.624 liver and 0.615 brain).
+
+## Compared with human-mouse transfer
+
+G (2026-12-08): "Discuss in the report how this compares with human to mouse transfer of training and prediction."
+
+Human and mouse are where cross-species transfer of sequence models has mostly been measured. Their lineages have
+evolved apart for about 90 million years (Kelley 2020); Salmo and Oncorhynchus for about 21 million (Lien et al. 2016,
+[doi:10.1038/nature17164](https://doi.org/10.1038/nature17164)), both genera after the salmonid genome duplication
+(Ss4R, at least 80-100 million years ago; Lien et al. 2016; Macqueen & Johnston 2014,
+[doi:10.1098/rspb.2013.2881](https://doi.org/10.1098/rspb.2013.2881)). So salmon to trout is a much shorter step, and
+the two genomes carry the same duplicated copies. The numbers below are from the papers' full texts (PubMed Central,
+found through PubMed).
+
+**Prediction: a model trained in one species, scored in the other.**
+
+| Study | Model and data | Within species | Across species |
+|---|---|---|---|
+| Kelley 2020, [doi:10.1371/journal.pcbi.1008050](https://doi.org/10.1371/journal.pcbi.1008050) | Basenji; CAGE at held-out human TSSs, matched tissues | human outputs: r 0.75 | mouse outputs: r 0.73 |
+| Chen, Fish & Capra 2018, [doi:10.1371/journal.pcbi.1006484](https://doi.org/10.1371/journal.pcbi.1006484) | 5-mer SVM; liver enhancers of six mammals | auROC 0.821 human, 0.841 mouse | human to mouse 0.811 (96.4% of mouse's own), mouse to human 0.768 (93.5%); all species pairs 96.0% on average; CNNs 79-97% |
+| Cochran et al. 2022, [doi:10.1101/gr.275394.121](https://doi.org/10.1101/gr.275394.121) | liver TF ChIP-seq (CTCF, CEBPA, HNF4A, RXRA), auPRC | | a gap in both directions, wider from mouse to human; profile models "predict the peak location nearly as well as within-species models" |
+| Maillard et al. 2026, [doi:10.1093/g3journal/jkag230](https://doi.org/10.1093/g3journal/jkag230) | DeepSEA, Enformer (human and mouse) on pig, cattle, chicken, sea bass | | H3K4me3 AUPRC 0.663 (chicken) to 0.765 (pig), 0.238 in the fish |
+| **This pilot** | ChromBPNet; ATAC counts r at peaks | salmon held-out r 0.659 Liver, 0.655 Brain | trout r 0.624, 0.615 (about 95%) |
+
+- The salmon models keep about 95% of their r on trout, the same order as human-mouse classifiers keep of their auROC
+  (93.5-96.4% in Chen et al.) and Basenji of its CAGE r (0.73 of 0.75). The metrics differ (r of counts against auROC
+  of a yes/no call), so this is a comparison of size, not a ranking. The PubMed search found no study that scored a
+  ChromBPNet- or BPNet-type count model across species by counts r; Cochran et al.'s profile models are the nearest.
+- Where human-mouse transfer fails, it is largely on sequence one species has and the other lacks: 89% of the human
+  false positives made only by the mouse-trained TF models overlap an Alu element (a primate repeat), against 21% of
+  unbound sites (Cochran et al.). Two things here are different. The salmon-trout step is about four times shorter.
+  And both species' ATAC comes from one consortium's sampling design and the same pipeline (AQUA-FAANG BodyMap,
+  nf-core/atacseq 1.2.1), whereas Cochran et al. saw "apparent nonbiological differences in experimental protocol or quality" between their
+  human and mouse data shape the cross-species profiles. Whether trout-specific repeats make false peaks is not
+  tested by test 1 (peaks only); the predicted tracks below look at whole stretches of sequence.
+
+**Divergence between orthologs (test 2's analogue).** Kaplow et al. 2022
+([doi:10.1186/s12864-022-08450-7](https://doi.org/10.1186/s12864-022-08450-7)) predicted which brain and liver open
+chromatin regions stay open in other mammals from mouse-trained models: accurate, but "for clades and species not used
+in training ... not as good as performance on the full test set". Minnoye et al. 2020
+([doi:10.1101/gr.260844.120](https://doi.org/10.1101/gr.260844.120)) took orthologous melanoma enhancers open in only
+one species: the predicted difference between species ranked the accessibility difference with Spearman 0.43. Here
+the models pick the open copy of an ortholog pair 61-64% of the time and of a homeolog pair 67-72%, the same in salmon
+and trout; over all the orthologous peaks of the predicted-track region (below), most of which change little, the
+predicted difference follows the observed one at Spearman 0.24-0.25. All three find what changed between species to be harder to predict than how open regions are, and
+predictable all the same. (The tests differ: theirs unpaired AUROC or a rank correlation, ours a paired call.)
+
+**Training on both species.** Kelley 2020 trained one model on human and mouse together: test-set correlation rose for
+55% of human and 96% of mouse DNase, ATAC and ChIP datasets, and the mouse outputs, run on human sequence, matched
+human CAGE nearly as well as the human outputs (above). It split the two genomes so that "homologous regions from
+different genomes did not cross splits", the leakage control that test 1 makes by fold (the salmon ortholog's
+chromosome held out); without it, the trout r here was about 0.02 higher. Kaplow et al. 2022 found a model trained on
+several species better than a mouse-only one on a clade neither had seen. Cochran et al.'s domain adaptation cut the
+Alu false positives in 46 of 53 further datasets, but its gain was "modest in comparison to the full cross-species
+gap". For salmon and trout this means: the salmon-only models already transfer, so a model trained on salmon and trout
+ATAC together is a way to improve both later, not a precondition for scoring trout. ChromBPNet trains on one genome
+per model, so joint training would need the two genomes and their tracks merged into one input set, with orthologous
+regions kept on the same side of each split.
+
+**Variant effects across species.** Kelley 2020 scored human variants with mouse-trained single-cell ATAC models, and
+the predicted effects matched GTEx eQTL statistics in the expected tissues ("Mouse cell type accessibility predictions
+show a strong and specific statistical relationship with human eQTLs"). Scoring trout SNPs with the salmon models
+(next step 2) is the same use over a shorter distance. Neither the pilot nor the region test checks single-SNP
+effects in trout.
+
 ## What it means
 
 - **The salmon Liver and Brain models transfer to rainbow trout.** They rank trout peaks by openness about 95% as well
   as unseen salmon peaks, and in trout copy pairs they pick the open copy about as often as in salmon pairs, with the
   same tissue specificity.
+- **Predicted trout tracks work at the regulatory sites** (one 10-Mb region): at peaks they match trout's data as well
+  as salmon's predicted tracks match salmon's, and they keep the tissue differences. Along the whole track they are
+  flatter than real ATAC and weaker in trout than in salmon, so they mark where and how open the sites are rather
+  than replace ATAC. The Gill model behaves like Liver on every indirect check; its tracks are low-contrast in both
+  species because the salmon gill data are.
+- How this compares with human-mouse transfer: above.
 - Limits: the pilot tests openness and sequence differences between whole copies, not single SNPs; a direct test of
   trout SNP effects would need trout allelic-imbalance or caQTL data, not looked for yet. Two tissues only.
 - **Next, G's decision** (the plan was to report before anything bigger):
@@ -201,4 +386,6 @@ Pairs discordant in brain:
      QC is unknown here: the Gill model's test 1 only if G says the data can be used;
   2. then the salmon models' scores of trout SNPs in trout peaks, for salmo-snp's trout release (18.8 million public
      SNPs; the in-peak set and a GPU estimate first);
-  3. trout models of their own only where a tissue fails the pilot.
+  3. trout models of their own only where a tissue fails the pilot;
+  4. predicted trout tracks, if wanted (for gill above all): about 5 GPU-hours per model and fold for the whole trout
+     genome. The trout gill libraries would test the gill track directly, if G says they can be used.
