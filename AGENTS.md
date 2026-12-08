@@ -1243,6 +1243,11 @@ Details and job logs: `reports/step0_setup.md`.
       The packaging is ready (fe03356; tested on Gill, release job 1582853: only the card changed, plus `tracks/`;
       `reports/step14_tracks.md`, "To salmobase");
     - every other result stays in this repository, in its reports (figures included), not on salmobase.
+      **Done 8 December, about 20:10:** `reports/results.md` sums up every step's results with figures
+      (`reports/figures/`): fig1-fig4 from the benchmark tables by `scripts/results_figures.py`
+      (`27_results_figures.sbatch`, job 1583382; the numbers they show in `<results>/report/figures.tsv`), and three of
+      step 15's trout figures. It ends with an index of the step reports; the README links it. Its tracks section
+      waits for the last tracks.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

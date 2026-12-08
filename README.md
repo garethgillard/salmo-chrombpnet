@@ -3,7 +3,8 @@
 ChromBPNet models of chromatin accessibility in Atlantic salmon (Ssal_v3.1), one per tissue, trained on the
 AQUA-FAANG ATAC-seq at NMBU. They predict how a SNP changes accessibility, for
 [salmo-snp](https://github.com/garethgillard/salmo-snp). `AGENTS.md` holds the project's plan, decisions and status;
-`reports/` holds the details of each step.
+`reports/` holds the details of each step, and [`reports/results.md`](reports/results.md) sums up the results, with
+figures.
 
 Released models (with QC, benchmark and model card): `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/` on
 [salmobase](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), all 14 (six BodyMap tissues,
