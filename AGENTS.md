@@ -1173,7 +1173,9 @@ Details and job logs: `reports/step0_setup.md`.
        GPU-hours: two and a half days at five GPUs. **Gill done (15:47):** its 25 tasks took 18.9 GPU-hours (0.32 s
        a peak, so about 283 GPU-hours for all 14); merge 1582724 (5 min 13 s, CHECK=1: ChromBPNet's writer and ours
        agree at all 18,761,093 positions of one chunk); 212,432 of 212,433 peaks in the bigWig (the one left out runs
-       off the start of chr15). Each other model is merged, without CHECK, as its tasks finish.
+       off the start of chr15). Each other model is merged, without CHECK, as its tasks finish. Six at a time from
+       16:11 (the pilot over, the sixth GPU free and no other user's GPU job waiting): about 262 GPU-hours were left,
+       so the last tasks end about midday on Thursday 10 December if six keep running.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
@@ -1210,6 +1212,13 @@ Details and job logs: `reports/step0_setup.md`.
        then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result. **Done 12:37:** no
        gain; every block statistic at chance (Gill's block largest |logFC| AUC 0.504, 0.480-0.530), the fine-mapped
        SNP alone 0.524 as in the current test (`reports/step6_benchmark.md`).
+  - **The last data for salmo-snp, then the reports** (G, 2026-12-08, after the pilot was not extended): "Tell me
+    when the final data that salmo-snp is waiting on is ready, and we can push it to salmobase, and collect the rest
+    of the results into reports just for the salmo-chrombpnet repo/project"; "Yes just the contribution-score tracks
+    are left that could go into salmo-snp". So:
+    - when all 14 tracks are merged and checked, tell G; with G's word each release gets `tracks/`
+      (`07_release.sbatch`, the card, the salmobase READMEs), dry run first, then the upload and the HTTPS check;
+    - every other result stays in this repository, in its reports (figures included), not on salmobase.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
