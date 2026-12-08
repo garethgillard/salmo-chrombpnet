@@ -16,6 +16,8 @@
 #     SNPs; 09_scorer_bundle.sbatch), when the model has them;
 #   - scores/: the model's scores of the public SNPs (chrombpnet_<key>.tsv.gz and .parquet, 18_public_merge.sbatch),
 #     each with its .sha256 (salmo-snp reads the layer there), when the model has them;
+#   - tracks/: the model's contribution-score track (chrombpnet_<key>.contrib_counts.bw and its .sha256,
+#     20_contrib_merge.sbatch), when it has one;
 #   - MODEL_CARD.md (scripts/release_card.py) and SHA256SUMS.
 # Nothing leaves Orion here: publishing (salmobase, Zenodo) waits for G's go-ahead.
 # Submit: scripts/submit.sh [--dependency=afterok:<bench and TF-MoDISco jobs>,afterany:<scorer job>] scripts/07_release.sbatch <model>
@@ -64,6 +66,12 @@ if [ -n "$key" ] && [ -s "$pub/chrombpnet_$key.SHA256SUMS" ]; then
     cp "$pub/$f" "$rel.part/scores/"
     (cd "$rel.part/scores" && sha256sum "$f" > "$f.sha256")
   done
+fi
+trk=$RESULTS/$(cfg tracks.dir)/$version/$model
+if [ -n "$key" ] && [ -s "$trk/chrombpnet_$key.contrib_counts.bw.sha256" ]; then
+  (cd "$trk" && sha256sum -c --quiet "chrombpnet_$key.contrib_counts.bw.sha256") || { echo "$trk: chrombpnet_$key.contrib_counts.bw fails its checksum" >&2; exit 1; }
+  mkdir -p "$rel.part/tracks"
+  cp "$trk/chrombpnet_$key.contrib_counts.bw" "$trk/chrombpnet_$key.contrib_counts.bw.sha256" "$rel.part/tracks/"
 fi
 in_image python "$REPO/scripts/model_qc_table.py" "$src/fold_$(cfg train.motif_fold)/qc" 2>&1 | sed "s|$RESULTS/models/$run/||" \
   > "$rel.part/motifs_fold4.txt" || true

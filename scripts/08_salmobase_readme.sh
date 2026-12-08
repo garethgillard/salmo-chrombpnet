@@ -4,8 +4,10 @@
 # G, 2026-12-07: "Write appropriate readmes and add them to data directories on salmobase for this data".
 # The repository's salmobase/ folder mirrors the server's datafiles/datasets/chrombpnet/:
 #   - salmobase/README.md: the project and the data (written by hand);
-#   - salmobase/AtlanticSalmon/<version>/README.md, the release, and .../<model>/scores/README.md, a model's SNP scores
-#     (scripts/salmobase_readmes.py writes them from the results: rerun it first when the scores change).
+#   - salmobase/AtlanticSalmon/<version>/README.md, the release, .../<model>/scores/README.md, a model's SNP scores,
+#     and .../<model>/tracks/README.md, its contribution-score track (scripts/salmobase_readmes.py writes them from the
+#     results: rerun it first when the scores or tracks change). A tracks/ README goes up after its release upload has
+#     put tracks/ on the server; until then a dry run leaves it out.
 # Each goes to the same folder on the server as README.md with its README.html, rendered by pandoc in the AQUA-FAANG
 # README's style (the share's datasets/Aqua-Faang/readme.css, embedded): the web server shows a folder's README.html
 # under its file list. Each model folder also gets a README.html of its MODEL_CARD.md
@@ -34,7 +36,11 @@ files=()
 # salmobase/**/README.md, each with its HTML, into the same folder
 while IFS= read -r src; do
   sub=$(dirname "${src#salmobase/}")
-  [ -d "$share/$dir/$sub" ] || { echo "no $share/$dir/$sub for $src: its folder is not published" >&2; exit 1; }
+  if [ ! -d "$share/$dir/$sub" ]; then
+    # a folder that goes up with the next release upload (as tracks/ did): left out of a dry run, an error in a real one
+    if [ "$mode" = dry ]; then echo "left out of this dry run, its folder is not published yet: $sub" >&2; continue; fi
+    echo "no $share/$dir/$sub for $src: its folder is not published" >&2; exit 1
+  fi
   mkdir -p "$out/$sub"
   cp "$src" "$out/$sub/README.md"
   pandoc "$src" -s --embed-resources -c "$css" -o "$out/$sub/README.html"

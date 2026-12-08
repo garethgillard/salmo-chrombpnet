@@ -75,6 +75,26 @@ scores_lines = [
     f"`jsd_pvalue`, against each fold's null, combined over the five) and `{scores_pq[0]}` (also each fold's values, "
     "the held-out fold's, and whether the SNP lies in this model's peaks or within 500 bp of a summit), each with a "
     "`.sha256`."] if scores else []
+# tracks/: the model's contribution-score track (07_release.sbatch copies it from 20_contrib_merge.sbatch's output,
+# <results>/<tracks.dir: tracks>/<version>/<model>/, beside its summary), when it has one
+tracks_dir = os.path.join(rel, "tracks")
+tracks = sorted(f for f in os.listdir(tracks_dir) if f.endswith(".bw")) if os.path.isdir(tracks_dir) else []
+if len(tracks) > 1:
+    sys.exit(f"{tracks_dir}: expected one bigWig, found {tracks}")
+tracks_lines = []
+if tracks:
+    summ = os.path.join(res, "tracks", version, model, tracks[0] + ".summary.json")
+    s = json.load(open(summ)) if os.path.isfile(summ) else {}
+    left = s.get("peaks_listed", 0) - s.get("peaks_interpreted", 0)
+    peaks = (f"; {s['peaks_interpreted']:,} of the {s['peaks_listed']:,} training peaks"
+             + (f", the other {left:,} too close to a chromosome end" if left > 1 else
+                ", the other one too close to a chromosome end" if left == 1 else "") if s else "")
+    tracks_lines = [
+        f"- `tracks/`: `{tracks[0]}`, how much each base of this model's training peaks contributes to its predicted "
+        "accessibility, as a bigWig with its `.sha256` (DeepSHAP on the counts head of the bias-free model, as "
+        "ChromBPNet's `contribs_bw`; 2,114 bp around each summit, each peak scored by the fold model that held its "
+        f"chromosome out; chromosomes 1-29{peaks}). It shows which reference bases matter, not what another allele "
+        "would do."]
 trust_file = os.path.join(repo, "cards", "trust", f"{model}.md")
 if not os.path.isfile(trust_file):
     sys.exit(f"no {trust_file}: write the model's trust section first (reports/step12_card_trust.md)")
@@ -188,7 +208,7 @@ lines += [f"- Training peaks: {n_peaks:,} (MACS2 intervals on chromosomes 1-29, 
            + (" Also each fold's null of 1,000,000 dinucleotide-shuffled variants (`null.npz`, for p-values)"
               + (" and the same random SNPs' mean of five folds (`background_mean.npz`, for the percentiles of "
                  "`--folds all`)" if has_bg_mean else "") + "." if has_null else "")]
-          if has_scorer else []) + scores_lines + [
+          if has_scorer else []) + scores_lines + tracks_lines + [
           "", "## Quality on held-out chromosomes", "",
           "| Fold | Test chromosomes | Epochs (best) | Counts r in test peaks | Profile median JSD | Bias model alone: "
           "counts r | Tn5 bias | Ss4R LORe, homeolog in training | Ss4R AORe, homeolog in training | Ss4R, no homeologous block |",
