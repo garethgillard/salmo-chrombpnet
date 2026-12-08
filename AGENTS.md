@@ -552,8 +552,9 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
      - the repository has no licence: an internal test until the authors (Sandve lab) agree to its use.
   5b. **LD-expanded Synchrosmolt gill eQTLs** (G, 2026-11-26: "Yes, build it"; then, 16:50: "Let's hold off on this
      test for now. Just record what we can do." The hold was lifted on 2026-12-08: "if there's room on the cluster do
-     the LD-expanded gill eQTL test too"; the built blocks are scored as "What we can do" in
-     `reports/step6_benchmark.md`, item 1, says). The fine-mapping saw only the
+     the LD-expanded gill eQTL test too"; run that day as "What we can do" in `reports/step6_benchmark.md`, item 1,
+     says (jobs 1582042, 1582043): no gain, every block statistic at chance with Gill and Liver, the fine-mapped SNP
+     alone 0.524 as before; internal). The fine-mapping saw only the
      offspring's 366,437 imputed SNPs; in the chr14 hub region the parents carry 900 SNPs where it saw 53, and 62 of
      the 80 SNPs in strong LD with the top SNP were never tested. So a "likely" SNP is usually a marker for a variant
      the eQTL analysis never saw, and ChromBPNet, which scores the base itself, can't recognise it.
@@ -1183,7 +1184,9 @@ Details and job logs: `reports/step0_setup.md`.
        (`ArrayTaskThrottle=4`, back to five after).
     3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
        60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
-       then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result.
+       then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result. **Done 12:37:** no
+       gain; every block statistic at chance (Gill's block largest |logFC| AUC 0.504, 0.480-0.530), the fine-mapped
+       SNP alone 0.524 as in the current test (`reports/step6_benchmark.md`).
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

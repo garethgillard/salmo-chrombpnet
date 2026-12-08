@@ -283,7 +283,7 @@ folds, qc, summary), `scorer/` (11 files, from job 1547333), LICENSE, MODEL_CARD
     suggestion for large transfers) is untested here: the script only runs on login nodes, and SSH to the salmobase
     servers from that node has not been checked.
 
-## The LD-expanded gill eQTL test (G, 2026-11-26: "Yes, build it"; on hold since 16:50)
+## The LD-expanded gill eQTL test (G, 2026-11-26: "Yes, build it"; on hold from 16:50; run 2026-12-08)
 
 Why: the Synchrosmolt cis fine-mapping (github.com/celiand/eQTL_WGD_salmo at 0ecaccd, the source of the current
 eQTL test) saw only the 366,437 SNPs imputed in the offspring, about one per 8 kb. In G's chr14 hub file the parents
@@ -344,6 +344,43 @@ The blocks (`<results>/benchmark/eqtl_ld/sets/`: blocks.tsv, members.tsv, candid
    Ask also which allele the eQTL slopes refer to, for a direction test.
 4. Whatever the design, eQTLs stay a secondary test of an accessibility model; the direct test is allelic imbalance
    in ATAC reads (gill's libraries were too weak for it).
+
+**The run (2026-12-08; G lifted the hold: "if there's room on the cluster do the LD-expanded gill eQTL test too").**
+Item 1 above, as built on 2026-11-26 (no set rebuilt). Internal, like every Synchrosmolt result.
+
+| Job | Script | Outcome |
+|---|---|---|
+| 1582042 | `10_predict.sbatch eqtl_ld/sets/candidates.tsv eqtl_ld/scores Gill,Liver --no-plots` (GPU, gn-1, after the tracks' timing array) | completed 12:36 in 25 min 53 s: 120,238 scores (60,119 SNPs, two models), none failed; each SNP by its held-out fold (scorer 1.2.0, Keras on the GPU) |
+| 1582043 | `06_eqtl_ld_test.sbatch Gill,Liver` | completed 12:37 in 10 s: `<results>/benchmark/eqtl_ld/test/eqtl_ld.tsv` |
+
+1,193 likely blocks in 632 genes against 4,795 size-matched control blocks, every member SNP scored (123,024 block
+memberships). AUC of the likely block against its controls, 95% intervals from 1,000 resamples of genes:
+
+| Statistic | Gill | Liver (wrong tissue) |
+|---|---|---|
+| the fine-mapped SNP alone, \|logFC\| (the current test, on these genes) | 0.524 (0.504-0.546) | 0.506 (0.485-0.528) |
+| the block's largest \|logFC\| | 0.504 (0.480-0.530) | 0.495 (0.467-0.521) |
+| the largest \|logFC\| among its SNPs in training peaks (0 if none) | 0.489 (0.472-0.506) | 0.483 (0.463-0.503) |
+| the largest \|logFC\| x JSD x active-allele quantile | 0.488 (0.461-0.513) | 0.488 (0.464-0.515) |
+| the largest \|logFC\|, size-adjusted (-(1 - q^n)) | 0.514 (0.489-0.539) | 0.513 (0.486-0.537) |
+| openness, no allele: a SNP in a training peak | 0.487 (0.473-0.501) | 0.480 (0.466-0.494) |
+| a SNP in a training peak with \|logFC\| in the random SNPs' top 1% | 0.497 (0.494-0.500) | 0.498 (0.493-0.503) |
+
+| Share of blocks | Gill, likely | Gill, control | Liver, likely | Liver, control |
+|---|---|---|---|---|
+| with a SNP in a training peak | 27.5% | 31.1% | 43.8% | 50.1% |
+| with a strong effect in a peak (top 1%) | 0.3% | 1.0% | 1.9% | 2.5% |
+| likely blocks whose largest-\|logFC\| SNP was in the offspring panel | 52.5% | | 53.6% | |
+
+- **The LD expansion adds nothing.** Every block statistic is at chance with both models. Gill's fine-mapped SNP alone
+  gives 0.524 on these 632 genes, the same as the current test on all 765 (0.524, 0.514-0.535), and Liver less
+  (0.506).
+- **Likely blocks are a little less often in a peak than their controls** (Gill 27.5% against 31.1%). The controls
+  are slightly larger (a median of 11 SNPs against 9), which gives them more chances; the size-adjusted statistic,
+  meant to remove that, is at chance too (0.514).
+- So the parents' LD partners did not bring causal variants within the model's reach in a way this design can see:
+  a block's largest \|logFC\| is mostly set by its non-causal SNPs. Item 3 (fine-mapping on offspring genotypes
+  imputed to the parents' SNPs) remains the test worth having; nothing more is planned here.
 
 
 ## Testis, the third model through the tests (2026-11-27 00:00)
