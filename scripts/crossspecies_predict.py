@@ -4,7 +4,7 @@ reports/step15_crossspecies.md).
 Usage (the image's Python, on a GPU):
   python crossspecies_predict.py <model> <release dir> <folds.tsv> <salmon FASTA> <salmon chrom.sizes>
          <salmon peaks> <salmon bigWig> <trout FASTA> <trout chrom.sizes> <trout peaks> <trout bigWig>
-         <pairs dir> <peaks per species> <seed> <out dir>
+         <pairs dir> <peaks per species> <seed> <out dir> [<parts: test1,test2 (default) or one of them>]
 
 The model's five fold models from the release (<release dir>/<model>/folds/fold_<k>/), loaded as ChromBPNet loads
 them. Every prediction is the predicted total count of the 1,000-bp output window, both strands averaged (as
@@ -22,7 +22,8 @@ Test 2, copy pairs (scripts/crossspecies_pairs.py): every window of a pair disco
 fraction and CpG count of the central 1,000 bp and the N count of the whole window, for the baselines and filters.
   -> windows.tsv.gz: window pred gc cpg n
 
-Also run.json: the model files with their sha256, counts, timings, host and GPU.
+Also run.<part>.json: the model files with their sha256, counts, timings, host and GPU. Test 2 needs no trout inputs
+but the genome, so it can run before them.
 """
 import hashlib
 import json
@@ -160,6 +161,9 @@ def test2(windows_path, fastas, nobias, out):
 def main():
     (model, release, folds_path, s_fa, s_sizes, s_peaks, s_bw, t_fa, t_sizes, t_peaks, t_bw, pairs, n, seed,
      out) = sys.argv[1:16]
+    parts = sys.argv[16].split(",") if len(sys.argv) > 16 else ["test1", "test2"]
+    if set(parts) - {"test1", "test2"}:
+        raise SystemExit(f"unknown parts {parts}: test1, test2 or both")
     n, seed = int(n), int(seed)
     os.makedirs(out, exist_ok=True)
     import tensorflow as tf
@@ -168,25 +172,28 @@ def main():
         tf.config.experimental.set_memory_growth(g, True)
     log(f"{model}: {socket.gethostname()}, GPUs {[g.name for g in gpus]}")
     n_folds = len(pd.read_csv(folds_path, sep="\t"))
+    kinds = (["chrombpnet"] if "test1" in parts else []) + (["chrombpnet_nobias"] if "test2" in parts else [])
     files = {kind: [os.path.join(release, model, "folds", f"fold_{k}", f"{kind}.h5") for k in range(n_folds)]
-             for kind in ("chrombpnet", "chrombpnet_nobias")}
-    full = [load_net(p) for p in files["chrombpnet"]]
-    nobias = [load_net(p) for p in files["chrombpnet_nobias"]]
-    log(f"loaded {len(full)} full and {len(nobias)} bias-free fold models")
-    run = {"model": model, "host": socket.gethostname(), "gpus": [g.name for g in gpus], "started": time.strftime("%F %T"),
-           "files": {os.path.relpath(p, release): sha256(p) for ps in files.values() for p in ps},
-           "peaks_per_species": n, "seed": seed}
-    t0 = time.time()
-    run["test1_salmon"] = test1("salmon", s_fa, s_sizes, s_peaks, s_bw, n, seed, full, out)
-    run["test1_trout"] = test1("trout", t_fa, t_sizes, t_peaks, t_bw, n, seed, full, out)
-    run["test1_seconds"] = round(time.time() - t0)
-    t0 = time.time()
-    run["test2"] = test2(os.path.join(pairs, "windows.tsv.gz"), {"salmon": s_fa, "trout": t_fa}, nobias, out)
-    run["test2_seconds"] = round(time.time() - t0)
-    run["finished"] = time.strftime("%F %T")
-    with open(os.path.join(out, "run.json"), "w") as f:
-        json.dump(run, f, indent=1)
-    log(json.dumps({k: v for k, v in run.items() if k != "files"}))
+             for kind in kinds}
+    nets = {kind: [load_net(p) for p in ps] for kind, ps in files.items()}
+    log(f"loaded {', '.join(f'{len(v)} {k}' for k, v in nets.items())} fold models")
+    for part in parts:
+        run = {"model": model, "part": part, "host": socket.gethostname(), "gpus": [g.name for g in gpus],
+               "started": time.strftime("%F %T"), "peaks_per_species": n, "seed": seed}
+        t0 = time.time()
+        if part == "test1":
+            run["files"] = {os.path.relpath(p, release): sha256(p) for p in files["chrombpnet"]}
+            run["salmon"] = test1("salmon", s_fa, s_sizes, s_peaks, s_bw, n, seed, nets["chrombpnet"], out)
+            run["trout"] = test1("trout", t_fa, t_sizes, t_peaks, t_bw, n, seed, nets["chrombpnet"], out)
+        else:
+            run["files"] = {os.path.relpath(p, release): sha256(p) for p in files["chrombpnet_nobias"]}
+            run["windows"] = test2(os.path.join(pairs, "windows.tsv.gz"), {"salmon": s_fa, "trout": t_fa},
+                                   nets["chrombpnet_nobias"], out)
+        run["seconds"] = round(time.time() - t0)
+        run["finished"] = time.strftime("%F %T")
+        with open(os.path.join(out, f"run.{part}.json"), "w") as f:
+            json.dump(run, f, indent=1)
+        log(json.dumps({k: v for k, v in run.items() if k != "files"}))
 
 
 if __name__ == "__main__":

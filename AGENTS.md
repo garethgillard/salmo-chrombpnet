@@ -1177,8 +1177,10 @@ Details and job logs: `reports/step0_setup.md`.
        comparison table where one copy is open in the tissue and the other isn't (salmon and trout orthologs; the two
        Ss4R copies in each species), does the model predict the open copy higher? Pairs: 22_crossspecies_pairs.sbatch
        (job 1582047, 36 s: 462,207 windows in pairs discordant in Liver or Brain); predictions on a GPU:
-       23_crossspecies_predict.sbatch (1582056 Liver, 1582057 Brain); results: 24_crossspecies_eval.sbatch
-       (1582058). While they run, the track array runs four at a time (`ArrayTaskThrottle=4`, back to five after).
+       23_crossspecies_predict.sbatch, test 2 first as it needs no trout inputs (1582082 Liver, 1582083 Brain), then
+       test 1 (1582084 Liver, 1582085 Brain; 1582056 and 1582057, both parts in one job, were cancelled before they
+       started); results: 24_crossspecies_eval.sbatch (1582086). While they run, the track array runs four at a time
+       (`ArrayTaskThrottle=4`, back to five after).
     3. **LD-expanded gill eQTL test** (Evaluation 5b; on hold since 2026-11-26, now lifted): the built blocks'
        60,119 SNPs scored with Gill and Liver (`10_predict.sbatch`, job 1582042, on a GPU after the timing array),
        then `06_eqtl_ld_test.sbatch` (job 1582043). Internal, like every Synchrosmolt result.
