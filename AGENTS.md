@@ -1209,8 +1209,10 @@ Details and job logs: `reports/step0_setup.md`.
        GPU-hours; merge 1583882 (6 min 22 s on cn-37, 7.2 GiB); 263,641 of 263,642 peaks (the one left out at the
        start of chr15, as Gill's and Liver's), checks OK. **Ovary done (12:17):** 47 tasks, 39.3 GPU-hours; merge
        1584257 (`--mem=24G`, 8 min 19 s on cn-37, 11.5 GiB); 441,526 of 441,527 peaks (the one left out again at
-       the start of chr15), checks OK. Muscle next (merge with `--mem=32G --time=0:45:00`), then the head kidney and
-       DevMap models.
+       the start of chr15), checks OK. **Muscle done (21:50):** 65 tasks, 56.1 GPU-hours; merge 1586876
+       (`--mem=32G`, 11 min 30 s on cn-37, 15.2 GiB); 624,195 of 624,196 peaks (the one left out again at the
+       start of chr15), checks OK. The head kidney and DevMap models next (the 16G default, `--time=0:30:00`); the
+       last tasks end about midday on Thursday 10 December.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
