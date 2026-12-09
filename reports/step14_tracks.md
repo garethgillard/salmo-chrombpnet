@@ -52,14 +52,16 @@ that creates a motif doesn't show).
 | Job | What | Ran |
 |---|---|---|
 | 1582031 | `19_contrib_array.sbatch`, tasks 1-6 (timing), one GPU each | 11:16-12:11, 20 min 44 s to 54 min 20 s a task |
-| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December) |
+| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December), Testis's 05:39 |
 | 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s), peak memory 5.8 GiB |
 | 1583497 | `20_contrib_merge.sbatch Liver`, 2 CPUs. Submitted 21:42 with the script's `--mem=96G` and no time limit, it waited: every orion node's memory was nearly all booked (at most 23,324 MB free). At 21:50 it was given `--time=0:30:00` and `--mem=20G` and allowed the overflow partition (open to all accounts); cn-36. The script now asks for 16G and both partitions | 21:52:09-21:59:33 (7 min 25 s), peak memory 10.2 GiB |
 | 1583809 | `20_contrib_merge.sbatch Brain`, 2 CPUs, 16G, `--time=0:30:00`; started at once in overflow, cn-36 | 01:28:47-01:34:15 on 9 December (5 min 29 s), peak memory 7.6 GiB |
+| 1583882 | `20_contrib_merge.sbatch Testis`, the same settings; started at once in orion, cn-37 | 05:39:29-05:45:50 (6 min 22 s), peak memory 7.2 GiB |
 
 - **Speed:** a task of 10,000 peaks took 52 min 28 s to 54 min 20 s (RTX 8000s on gn-1 and gn-2). Gill's 25 tasks
   took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak; Liver's 42 took 34.9 for 392,222 (0.320 s a peak, half on
-  each node); Brain's 30 took 24.5 for 275,643 (0.320 s a peak).
+  each node); Brain's 30 took 24.5 for 275,643 (0.320 s a peak); Testis's 29 took 23.5 for 263,642 (0.321 s a
+  peak).
 - **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290). At 22:02, with Gill,
   Liver and Brain's first two tasks done, about 228 GPU-hours were left: some 38 hours at six GPUs, so the last tasks
   end about midday on Thursday 10 December.
@@ -100,6 +102,7 @@ Each track is checked as it is merged:
 | Gill | 1,590,853,466 | `0f9c17a6ea98` | 212,432 of 212,433 | 395,913,371 (1,864 a peak) | OK |
 | Liver | 2,749,757,561 | `e415ba4a90fb` | 392,221 of 392,222 | 683,133,337 (1,742 a peak) | OK |
 | Brain | 2,094,764,683 | `c6988e9681ba` | 275,643 of 275,643 | 516,729,079 (1,875 a peak) | OK |
+| Testis | 1,974,007,205 | `255454e9a388` | 263,641 of 263,642 | 489,965,805 (1,858 a peak) | OK |
 
 Values (ChromBPNet's quantiles of the written values):
 
@@ -108,6 +111,7 @@ Values (ChromBPNet's quantiles of the written values):
 | Gill | -0.435 | -0.0107 | -0.0045 | -0.000015 | 0.0057 | 0.0168 | 0.0383 | 0.162 |
 | Liver | -0.722 | -0.0117 | -0.0053 | -0.0000057 | 0.0107 | 0.0384 | 0.0958 | 0.360 |
 | Brain | -0.582 | -0.0147 | -0.0070 | 0.000031 | 0.0172 | 0.0552 | 0.139 | 0.426 |
+| Testis | -0.523 | -0.0100 | -0.0047 | -0.000010 | 0.0094 | 0.0289 | 0.0637 | 0.261 |
 
 - **Liver** (`<results>/tracks/v1/Liver/chrombpnet_liver.contrib_counts.bw`, sha256
   `e415ba4a90fbdd4af501a07f3e47caee4f0f1318bcf6309529523341a9877974`):
@@ -123,6 +127,13 @@ Values (ChromBPNet's quantiles of the written values):
     highest value (0.165) is 101 bp right of the summit, and the next four (0.126 down to 0.111) 25 to 35 bp left of
     it.
   - The longest chr1 gap (1.33 Mb) has no data in its middle 10 kb.
+- **Testis** (`<results>/tracks/v1/Testis/chrombpnet_testis.contrib_counts.bw`, sha256
+  `255454e9a3882025d1f8d503cef69ebdeb0d90f3377320d873e7325b569089d0`):
+  - The one peak left out, `chr15:315-561` (summit at 536; fold 4, task 122), is again at the start of chr15: its
+    window would begin 521 bp before it.
+  - Spot check: the strongest peak of fold 0's first chunk is chr1:47,294,781-47,295,484 (summit 47,295,235). Its
+    five highest values (0.079 down to 0.057) lie 108 to 112 bp left and 63 to 100 bp right of the summit.
+  - The longest chr1 gap (1.71 Mb) has no data in its middle 10 kb.
 
 ## Status
 
@@ -131,8 +142,9 @@ Values (ChromBPNet's quantiles of the written values):
 | Gill | done 15:41 | merged 15:47, checked |
 | Liver | done 21:41 | merged 21:59, checked |
 | Brain | done 01:28 (9 December) | merged 01:34, checked |
-| Testis | 6 of 29 running at 01:28 (tasks 98-103) | |
-| The other 10 | waiting, in order (tasks 127-351, six at a time) | merged as each model's tasks finish |
+| Testis | done 05:39 | merged 05:46, checked |
+| Ovary | 6 of 47 running at 05:39 (tasks 127-132) | |
+| The other 9 | waiting, in order (tasks 174-351, six at a time) | merged as each model's tasks finish |
 
 ## To salmobase
 

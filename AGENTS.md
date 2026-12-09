@@ -1198,7 +1198,9 @@ Details and job logs: `reports/step0_setup.md`.
        has 392,221 of 392,222 peaks (the one left out is at the start of chr15, as Gill's). Merges now ask for 16G
        (Ovary 24G, Muscle 32G) and `--time=0:30:00`, in orion or overflow. `scripts/contrib_spot_check.py` checks
        each track. **Brain done (01:34, 9 December):** 30 tasks, 24.5 GPU-hours; merge 1583809 (5 min 29 s on
-       cn-36, 7.6 GiB); all 275,643 peaks in the bigWig, checks OK. Testis next.
+       cn-36, 7.6 GiB); all 275,643 peaks in the bigWig, checks OK. **Testis done (05:46):** 29 tasks, 23.5
+       GPU-hours; merge 1583882 (6 min 22 s on cn-37, 7.2 GiB); 263,641 of 263,642 peaks (the one left out at the
+       start of chr15, as Gill's and Liver's), checks OK. Ovary next (merge with `--mem=24G`).
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
