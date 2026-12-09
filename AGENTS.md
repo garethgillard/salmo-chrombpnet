@@ -602,6 +602,13 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
        salmon-only and trout-only models on each species' held-out chromosomes. ChromBPNet trains on one genome, so
        this needs a two-genome data loader or another published method (the step 15 report's section on human-mouse
        transfer); its design goes to G first.
+  - **On hold: the tracks at the benchmark SNPs** (proposed 2026-12-09 when G asked whether the tracks could
+    replace the scored SNPs; G: "don't run tests yet, focus on finishing the tracks"). The tracks can't replace the
+    scores: they hold only the reference base's contribution, only in each model's peaks, and so can't show what the
+    other allele does or catch a SNP that makes a new motif. The test would read each model's track at the
+    allelic-imbalance sites and the caQTL leads and controls. It would ask whether a SNP on a high-contribution base
+    adds anything beyond predicted openness, which beat |logFC| in the caQTL test, and beyond |logFC| itself. Any use
+    would be an extra column next to the scores. CPU only. Not started until G asks.
 - **Rules:** never tune on the caQTL or allelic-imbalance sets; they are tests. State every choice in the report.
 
 ## What to hand back to salmo-snp
@@ -1200,7 +1207,10 @@ Details and job logs: `reports/step0_setup.md`.
        each track. **Brain done (01:34, 9 December):** 30 tasks, 24.5 GPU-hours; merge 1583809 (5 min 29 s on
        cn-36, 7.6 GiB); all 275,643 peaks in the bigWig, checks OK. **Testis done (05:46):** 29 tasks, 23.5
        GPU-hours; merge 1583882 (6 min 22 s on cn-37, 7.2 GiB); 263,641 of 263,642 peaks (the one left out at the
-       start of chr15, as Gill's and Liver's), checks OK. Ovary next (merge with `--mem=24G`).
+       start of chr15, as Gill's and Liver's), checks OK. **Ovary done (12:17):** 47 tasks, 39.3 GPU-hours; merge
+       1584257 (`--mem=24G`, 8 min 19 s on cn-37, 11.5 GiB); 441,526 of 441,527 peaks (the one left out again at
+       the start of chr15), checks OK. Muscle next (merge with `--mem=32G --time=0:45:00`), then the head kidney and
+       DevMap models.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
