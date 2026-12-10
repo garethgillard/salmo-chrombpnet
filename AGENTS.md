@@ -759,7 +759,8 @@ Details and job logs: `reports/step0_setup.md`.
 - **Container:** `kundajelab/chrombpnet@sha256:6f41e0f5…` (`latest` on 2026-11-21) as a SIF in
   `<results>/containers/`: ChromBPNet 1.0.1, TensorFlow 2.8.0 (CUDA 11.2, cuDNN 8.1), samtools 1.23.1,
   bedtools 2.31.1, MEME 4.11.2; no MACS2. Run it only through `in_image` from `scripts/lib.sh`: it adds `--cleanenv`,
-  `PYTHONNOUSERSITE=1` and `--nv` in GPU jobs. G's `~/.local/lib/python3.9` has numpy, pandas, pyfaidx, pyBigWig and more
+  `PYTHONNOUSERSITE=1` and `--nv` in GPU jobs, and `--no-mount /mnt/archiveprojects` (Orion's `apptainer.conf`
+  binds it; on 2026-12-10 it went stale and every container start failed, on login and compute nodes alike). G's `~/.local/lib/python3.9` has numpy, pandas, pyfaidx, pyBigWig and more
   that would otherwise load inside the image, whose Python is 3.9 (tested: a bare `apptainer exec` loads them).
 - **Modules:** `SAMtools/1.18-GCC-12.3.0` (`use_module samtools`); BEDTools up to 2.30.0; Apptainer 1.5.4 is a
   system program.
@@ -1221,10 +1222,13 @@ Details and job logs: `reports/step0_setup.md`.
        **LateBlastulation done (09:26):** 10 tasks, 8.2 GPU-hours; merge 1589809 (1 min 55 s on cn-37, 1.4 GiB);
        all 91,294 peaks in the bigWig, checks OK; its lowest value (-0.103) is near zero too. **MidGastrulation
        done (11:57):** 10 tasks, 7.9 GPU-hours; merge 1589870 (1 min 56 s on cn-37, 1.4 GiB); all 87,681 peaks,
-       checks OK. The other three DevMap models next (the 16G default, `--time=0:30:00`). From 00:56 another
-       user's job (no time limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only gn-2's three GPUs
-       ran the array (still so at 11:57): the last 45 tasks (about 33 GPU-hours) end about 23:00 on Thursday,
-       sooner if GPUs free up.
+       checks OK. **EarlySomitogenesis done (15:40):** 15 tasks, 11.2 GPU-hours; all 124,487 peaks, checks OK. Its
+       merge failed twice at container start (1590137 on cn-37, 1590138 on cn-31: `/mnt/archiveprojects` "stale
+       file handle"); `in_image` now skips that mount, and 1590139 ran (2 min 39 s on cn-37, 3.6 GiB).
+       MidSomitogenesis and LateSomitogenesis next (the 16G default, `--time=0:30:00`). From 00:56 another user's
+       job (no time limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only gn-2's three GPUs ran the
+       array (still so at 15:40): the last 30 tasks (about 21 GPU-hours) end about 23:00 on Thursday, sooner if
+       GPUs free up.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict

@@ -42,11 +42,14 @@ use_module() {
 # --cleanenv and PYTHONNOUSERSITE=1 keep the host's conda and ~/.local Python packages (numpy, pandas,
 # pyfaidx and more for Python 3.9 in G's home) out of the container.
 # Variables for the container: put NAME=value entries in the array IMAGE_ENV before the call.
+# --no-mount /mnt/archiveprojects: Orion's apptainer.conf binds it, nothing here reads it, and on 10 December 2026
+# it went stale ("stale file handle") and every container start failed on the login node and on compute nodes.
 in_image() {
   local gpu=() extra=() v
   if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then gpu=(--nv --env "CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"); fi
   for v in "${IMAGE_ENV[@]:-}"; do if [ -n "$v" ]; then extra+=(--env "$v"); fi; done
-  apptainer exec --cleanenv "${gpu[@]}" "${extra[@]}" --env PYTHONNOUSERSITE=1 --env "TMPDIR=$TMPDIR" "$SIF" "$@"
+  apptainer exec --cleanenv --no-mount /mnt/archiveprojects "${gpu[@]}" "${extra[@]}" --env PYTHONNOUSERSITE=1 \
+    --env "TMPDIR=$TMPDIR" "$SIF" "$@"
 }
 
 # training_peaks <MACS2 narrowPeak with chromosomes named 1-29> <output>: ChromBPNet training peaks.
