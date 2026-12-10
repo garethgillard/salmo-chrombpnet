@@ -1225,10 +1225,11 @@ Details and job logs: `reports/step0_setup.md`.
        checks OK. **EarlySomitogenesis done (15:40):** 15 tasks, 11.2 GPU-hours; all 124,487 peaks, checks OK. Its
        merge failed twice at container start (1590137 on cn-37, 1590138 on cn-31: `/mnt/archiveprojects` "stale
        file handle"); `in_image` now skips that mount, and 1590139 ran (2 min 39 s on cn-37, 3.6 GiB).
-       MidSomitogenesis and LateSomitogenesis next (the 16G default, `--time=0:30:00`). From 00:56 another user's
-       job (no time limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only gn-2's three GPUs ran the
-       array (still so at 15:40): the last 30 tasks (about 21 GPU-hours) end about 23:00 on Thursday, sooner if
-       GPUs free up.
+       **MidSomitogenesis done (19:18):** 15 tasks, 11.1 GPU-hours; merge 1590231 (3 min 9 s on cn-37, 3.6 GiB);
+       all 123,990 peaks, checks OK. LateSomitogenesis next (the 16G default, `--time=0:30:00`). From 00:56
+       another user's job (no time limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only gn-2's three
+       GPUs ran the array (still so at 19:18): the last 15 tasks (about 11 GPU-hours) end about 23:00 on Thursday,
+       sooner if GPUs free up.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict

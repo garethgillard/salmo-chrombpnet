@@ -52,7 +52,7 @@ that creates a motif doesn't show).
 | Job | What | Ran |
 |---|---|---|
 | 1582031 | `19_contrib_array.sbatch`, tasks 1-6 (timing), one GPU each | 11:16-12:11, 20 min 44 s to 54 min 20 s a task |
-| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December), Testis's 05:38, Ovary's 12:06, Muscle's 21:37, HeadKidney_invivo_pbs's 23:42, HeadKidney_invivo_polyIC's 02:32 (10 December), HeadKidney_invivo_vibrio's 06:28, LateBlastulation's 09:22, MidGastrulation's 11:54, EarlySomitogenesis's 15:31 |
+| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December), Testis's 05:38, Ovary's 12:06, Muscle's 21:37, HeadKidney_invivo_pbs's 23:42, HeadKidney_invivo_polyIC's 02:32 (10 December), HeadKidney_invivo_vibrio's 06:28, LateBlastulation's 09:22, MidGastrulation's 11:54, EarlySomitogenesis's 15:31, MidSomitogenesis's 19:12 |
 | 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s), peak memory 5.8 GiB |
 | 1583497 | `20_contrib_merge.sbatch Liver`, 2 CPUs. Submitted 21:42 with the script's `--mem=96G` and no time limit, it waited: every orion node's memory was nearly all booked (at most 23,324 MB free). At 21:50 it was given `--time=0:30:00` and `--mem=20G` and allowed the overflow partition (open to all accounts); cn-36. The script now asks for 16G and both partitions | 21:52:09-21:59:33 (7 min 25 s), peak memory 10.2 GiB |
 | 1583809 | `20_contrib_merge.sbatch Brain`, 2 CPUs, 16G, `--time=0:30:00`; started at once in overflow, cn-36 | 01:28:47-01:34:15 on 9 December (5 min 29 s), peak memory 7.6 GiB |
@@ -66,6 +66,7 @@ that creates a motif doesn't show).
 | 1589870 | `20_contrib_merge.sbatch MidGastrulation`, the same settings; started at once in orion, cn-37 | 11:54:47-11:56:43 (1 min 56 s), peak memory 1.4 GiB (sampled every 30 s) |
 | 1590137, 1590138 | `20_contrib_merge.sbatch EarlySomitogenesis`: failed at once, on cn-37 and then on cn-31 (`--exclude=cn-37`). The container could not start: `/mnt/archiveprojects`, which Orion's `apptainer.conf` binds into every container, gave "stale file handle", on the login node too. `in_image` (`scripts/lib.sh`) now skips that mount (`--no-mount /mnt/archiveprojects`); nothing here reads it | 15:34:16-15:34:17 and 15:35:00-15:35:03 |
 | 1590139 | the same merge with the fix; orion, cn-37 | 15:37:33-15:40:12 (2 min 39 s), peak memory 3.6 GiB |
+| 1590231 | `20_contrib_merge.sbatch MidSomitogenesis`, 16G, `--time=0:30:00`; started at once in orion, cn-37 | 19:15:09-19:18:18 (3 min 9 s), peak memory 3.6 GiB |
 
 - **Speed:** a task of 10,000 peaks took 52 min 28 s to 54 min 20 s (RTX 8000s on gn-1 and gn-2). Gill's 25 tasks
   took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak; Liver's 42 took 34.9 for 392,222 (0.320 s a peak, half on
@@ -75,7 +76,8 @@ that creates a motif doesn't show).
   HeadKidney_invivo_polyIC's 18 took 13.4 for 149,491 (0.322 s a peak); HeadKidney_invivo_vibrio's 15 took 11.7
   for 130,987 (0.323 s a peak, all on gn-2); LateBlastulation's 10 took 8.2 for 91,294 (0.323 s a peak, all on
   gn-2); MidGastrulation's 10 took 7.9 for 87,681 (0.323 s a peak, all on gn-2); EarlySomitogenesis's 15 took 11.2
-  for 124,487 (0.323 s a peak, all on gn-2).
+  for 124,487 (0.323 s a peak, all on gn-2); MidSomitogenesis's 15 took 11.1 for 123,990 (0.323 s a peak, all on
+  gn-2).
 - **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290). At 22:02, with Gill,
   Liver and Brain's first two tasks done, about 228 GPU-hours were left: some 38 hours at six GPUs, so the last tasks
   end about midday on Thursday 10 December. At 21:50 on 9 December, with Muscle done, the other 8 models' 113 tasks
@@ -89,7 +91,8 @@ that creates a motif doesn't show).
   about 23:00 unless more GPUs free up. At 09:26 still only gn-2 was free; the last four models' 55 tasks (297-351)
   had about 40 GPU-hours to run: still about 23:00. At 11:57 the same; the last three models' 45 tasks (307-351) had
   about 33 GPU-hours to run. At 15:40 the same; the last two models' 30 tasks (322-351) had about 21 GPU-hours to
-  run: still about 23:00.
+  run: still about 23:00. At 19:18 the same; LateSomitogenesis's 15 tasks (337-351; three running, started 18:59 to
+  19:12) had about 11 GPU-hours to run: still about 23:00.
 - **Storage:** the chunks' scores stay on scratch (`<scratch>/tracks/v1/<model>/`) until the tracks are checked: Gill's
   25 take 6.2 GB, so all 14 models about 93 GB.
 
@@ -136,6 +139,7 @@ Each track is checked as it is merged:
 | LateBlastulation | 750,331,248 | `85caedfbd40e` | 91,294 of 91,294 | 184,412,425 (2,020 a peak) | OK |
 | MidGastrulation | 734,146,715 | `546fb0552ec5` | 87,681 of 87,681 | 180,065,957 (2,054 a peak) | OK |
 | EarlySomitogenesis | 997,004,993 | `e00969a0ce6d` | 124,487 of 124,487 | 244,975,638 (1,968 a peak) | OK |
+| MidSomitogenesis | 996,113,101 | `7800d8382761` | 123,990 of 123,990 | 244,749,096 (1,974 a peak) | OK |
 
 Values (ChromBPNet's quantiles of the written values):
 
@@ -153,6 +157,7 @@ Values (ChromBPNet's quantiles of the written values):
 | LateBlastulation | -0.103 | -0.0093 | -0.0052 | -0.000036 | 0.0135 | 0.0341 | 0.0638 | 0.179 |
 | MidGastrulation | -0.118 | -0.0104 | -0.0054 | -0.000011 | 0.0147 | 0.0380 | 0.0714 | 0.217 |
 | EarlySomitogenesis | -0.218 | -0.0099 | -0.0052 | -0.0000077 | 0.0132 | 0.0346 | 0.0673 | 0.198 |
+| MidSomitogenesis | -0.188 | -0.0124 | -0.0064 | 0 | 0.0152 | 0.0396 | 0.0798 | 0.226 |
 
 - **Liver** (`<results>/tracks/v1/Liver/chrombpnet_liver.contrib_counts.bw`, sha256
   `e415ba4a90fbdd4af501a07f3e47caee4f0f1318bcf6309529523341a9877974`):
@@ -242,6 +247,15 @@ Values (ChromBPNet's quantiles of the written values):
   - The longest chr1 gap (2.17 Mb) has no data in its middle 10 kb.
   - Its lowest value (-0.218) lies between the first six models' (-0.44 to -0.72) and those of the head kidney and
     the other DevMap models so far (-0.075 to -0.156).
+- **MidSomitogenesis** (`<results>/tracks/v1/MidSomitogenesis/chrombpnet_mid_somitogenesis.contrib_counts.bw`,
+  sha256 `7800d8382761dfd0f6ea81b18cc7cda4526ea51f43bc62632b14d2f5eb7ae7d1`):
+  - Every peak was interpreted.
+  - Spot check: the strongest peak of fold 0's first chunk is chr1:171,796,131-171,796,801 (summit 171,796,257). Its
+    five highest values (0.066 down to 0.049) all lie left of the summit: three 29 to 31 bp from it, two 78 to 79 bp.
+  - The longest chr1 gap (1.03 Mb) has no data in its middle 10 kb.
+  - Its lowest value (-0.188), like EarlySomitogenesis's, lies between the first six models' (-0.44 to -0.72) and the
+    head kidney and earlier DevMap models' (-0.075 to -0.156).
+  - Its median is exactly 0 (the other models' are within 0.00004 of it).
 
 ## Status
 
@@ -259,7 +273,8 @@ Values (ChromBPNet's quantiles of the written values):
 | LateBlastulation | done 09:22 | merged 09:26, checked |
 | MidGastrulation | done 11:54 | merged 11:57, checked |
 | EarlySomitogenesis | done 15:31 | merged 15:40 (third try, see Jobs), checked |
-| MidSomitogenesis, LateSomitogenesis | at 15:33 MidSomitogenesis's tasks 322-324 running (all on gn-2), 325-351 waiting, in order, for free GPUs | merged as each model's tasks finish |
+| MidSomitogenesis | done 19:12 | merged 19:18, checked |
+| LateSomitogenesis | at 19:18 tasks 337-339 running (all on gn-2), 340-351 waiting, in order, for free GPUs | merged when its tasks finish |
 
 ## To salmobase
 
