@@ -1215,10 +1215,12 @@ Details and job logs: `reports/step0_setup.md`.
        (3 min 1 s on cn-37, 2.1 GiB); 144,325 of 144,326 peaks (the one left out again at the start of chr15),
        checks OK. **HeadKidney_invivo_polyIC done (02:36, 10 December):** 18 tasks, 13.4 GPU-hours; merge 1588153
        (3 min 9 s on cn-37, 4.3 GiB); 149,490 of 149,491 peaks (the one left out again at the start of chr15),
-       checks OK. HeadKidney_invivo_vibrio and the five DevMap models next (the 16G default, `--time=0:30:00`).
-       From 00:56 another user's job (no time limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only
-       gn-2's three GPUs ran the array: the last 80 tasks (about 61 GPU-hours) end between about 13:00 and 23:00
-       on Thursday, depending on when GPUs free up.
+       checks OK. **HeadKidney_invivo_vibrio done (06:33):** 15 tasks, 11.7 GPU-hours; merge 1589144 (2 min 45 s
+       on cn-37, 3.8 GiB); 130,986 of 130,987 peaks (the one left out again at the start of chr15), checks OK. All
+       three head kidney tracks have lowest values much nearer zero (-0.075 to -0.156) than the six before them.
+       The five DevMap models next (the 16G default, `--time=0:30:00`). From 00:56 another user's job (no time
+       limit) held all of gn-1's CPUs and gn-0 and gn-3 were full, so only gn-2's three GPUs ran the array (still
+       so at 06:33): the last 65 tasks (about 49 GPU-hours) end about 23:00 on Thursday, sooner if GPUs free up.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
        inputs: `scripts/21_trout_inputs.sbatch` (jobs 1582040 Liver, 1582041 Brain). Test 1: do the models predict
