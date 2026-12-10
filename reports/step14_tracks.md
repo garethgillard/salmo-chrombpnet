@@ -52,7 +52,7 @@ that creates a motif doesn't show).
 | Job | What | Ran |
 |---|---|---|
 | 1582031 | `19_contrib_array.sbatch`, tasks 1-6 (timing), one GPU each | 11:16-12:11, 20 min 44 s to 54 min 20 s a task |
-| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December), Testis's 05:38, Ovary's 12:06, Muscle's 21:37, HeadKidney_invivo_pbs's 23:42 |
+| 1582044 | the same, tasks 7-351, five at a time (four while the cross-species pilot had GPU jobs, back to five at 13:38, six from 16:11), 1 h 30 min limit a task | from 12:10; Gill's last task ended 15:41, Liver's 21:41, Brain's 01:28 (9 December), Testis's 05:38, Ovary's 12:06, Muscle's 21:37, HeadKidney_invivo_pbs's 23:42, HeadKidney_invivo_polyIC's 02:32 (10 December) |
 | 1582724 | `20_contrib_merge.sbatch Gill` with CHECK=1, 2 CPUs, cn-37 | 15:42:17-15:47:29 (5 min 13 s), peak memory 5.8 GiB |
 | 1583497 | `20_contrib_merge.sbatch Liver`, 2 CPUs. Submitted 21:42 with the script's `--mem=96G` and no time limit, it waited: every orion node's memory was nearly all booked (at most 23,324 MB free). At 21:50 it was given `--time=0:30:00` and `--mem=20G` and allowed the overflow partition (open to all accounts); cn-36. The script now asks for 16G and both partitions | 21:52:09-21:59:33 (7 min 25 s), peak memory 10.2 GiB |
 | 1583809 | `20_contrib_merge.sbatch Brain`, 2 CPUs, 16G, `--time=0:30:00`; started at once in overflow, cn-36 | 01:28:47-01:34:15 on 9 December (5 min 29 s), peak memory 7.6 GiB |
@@ -60,17 +60,23 @@ that creates a motif doesn't show).
 | 1584257 | `20_contrib_merge.sbatch Ovary` with `--mem=24G` and `--time=0:45:00`; started at once in orion, cn-37 | 12:08:37-12:16:55 (8 min 19 s), peak memory 11.5 GiB |
 | 1586876 | `20_contrib_merge.sbatch Muscle` with `--mem=32G` and `--time=0:45:00`; started at once in orion, cn-37 | 21:38:17-21:49:47 (11 min 30 s), peak memory 15.2 GiB |
 | 1587432 | `20_contrib_merge.sbatch HeadKidney_invivo_pbs`, 16G, `--time=0:30:00`; started at once in orion, cn-37 | 23:44:28-23:47:29 (3 min 1 s), peak memory 2.1 GiB (sampled every 30 s, so a job this short may have peaked higher) |
+| 1588153 | `20_contrib_merge.sbatch HeadKidney_invivo_polyIC`, the same settings; started at once in orion, cn-37 | 02:33:06-02:36:15 on 10 December (3 min 9 s), peak memory 4.3 GiB |
 
 - **Speed:** a task of 10,000 peaks took 52 min 28 s to 54 min 20 s (RTX 8000s on gn-1 and gn-2). Gill's 25 tasks
   took 18.9 GPU-hours for 212,433 peaks, 0.32 s a peak; Liver's 42 took 34.9 for 392,222 (0.320 s a peak, half on
   each node); Brain's 30 took 24.5 for 275,643 (0.320 s a peak); Testis's 29 took 23.5 for 263,642 (0.321 s a
   peak); Ovary's 47 took 39.3 for 441,527 (0.321 s a peak); Muscle's 65 took 56.1 for 624,196 (0.324 s a peak,
-  34 tasks on gn-1 and 31 on gn-2); HeadKidney_invivo_pbs's 15 took 12.8 for 144,326 (0.320 s a peak).
+  34 tasks on gn-1 and 31 on gn-2); HeadKidney_invivo_pbs's 15 took 12.8 for 144,326 (0.320 s a peak);
+  HeadKidney_invivo_polyIC's 18 took 13.4 for 149,491 (0.322 s a peak).
 - **The rest:** at that rate all 351 tasks take about 283 GPU-hours (the plan said about 290). At 22:02, with Gill,
   Liver and Brain's first two tasks done, about 228 GPU-hours were left: some 38 hours at six GPUs, so the last tasks
   end about midday on Thursday 10 December. At 21:50 on 9 December, with Muscle done, the other 8 models' 113 tasks
   (239-351) held 977,832 peaks: about 88 GPU-hours at Muscle's rate, some 4 of them already run, so about 14 hours
-  at six GPUs: still about midday on Thursday.
+  at six GPUs: still about midday on Thursday. But from 00:56 on 10 December another user's job (no time limit) held
+  all 32 CPUs of gn-1, and the GPU partition's other two nodes (gn-0, gn-3) were full too, so only gn-2's three GPUs
+  were left for the array; the waiting tasks wait on "Resources". At 02:37 the last 80 tasks (272-351) held 684,015
+  peaks, about 61 GPU-hours: some 10 hours on six GPUs, 20 on three, so the last tasks end between about 13:00 and
+  23:00 on Thursday, depending on when GPUs free up.
 - **Storage:** the chunks' scores stay on scratch (`<scratch>/tracks/v1/<model>/`) until the tracks are checked: Gill's
   25 take 6.2 GB, so all 14 models about 93 GB.
 
@@ -112,6 +118,7 @@ Each track is checked as it is merged:
 | Ovary | 3,083,087,898 | `f29d366cc349` | 441,526 of 441,527 | 767,826,546 (1,739 a peak) | OK |
 | Muscle | 3,976,597,543 | `09e8cc436a1a` | 624,195 of 624,196 | 995,617,100 (1,595 a peak) | OK |
 | HeadKidney_invivo_pbs | 1,152,354,473 | `b70134fbde62` | 144,325 of 144,326 | 284,568,347 (1,972 a peak) | OK |
+| HeadKidney_invivo_polyIC | 1,178,002,694 | `09d0ea4ed097` | 149,490 of 149,491 | 290,884,452 (1,946 a peak) | OK |
 
 Values (ChromBPNet's quantiles of the written values):
 
@@ -124,6 +131,7 @@ Values (ChromBPNet's quantiles of the written values):
 | Ovary | -0.468 | -0.0115 | -0.0056 | -0.0000040 | 0.0086 | 0.0273 | 0.0659 | 0.250 |
 | Muscle | -0.648 | -0.0104 | -0.0054 | -0.0000072 | 0.0068 | 0.0183 | 0.0473 | 0.251 |
 | HeadKidney_invivo_pbs | -0.0749 | -0.0109 | -0.0054 | -0.0000064 | 0.0116 | 0.0396 | 0.0842 | 0.332 |
+| HeadKidney_invivo_polyIC | -0.156 | -0.0105 | -0.0053 | -0.0000087 | 0.0118 | 0.0406 | 0.0854 | 0.369 |
 
 - **Liver** (`<results>/tracks/v1/Liver/chrombpnet_liver.contrib_counts.bw`, sha256
   `e415ba4a90fbdd4af501a07f3e47caee4f0f1318bcf6309529523341a9877974`):
@@ -171,6 +179,15 @@ Values (ChromBPNet's quantiles of the written values):
   - The longest chr1 gap (2.17 Mb) has no data in its middle 10 kb.
   - Its lowest value (-0.075) is much nearer zero than the other models' (-0.44 to -0.72), while its 0.1% and 1%
     quantiles are like theirs.
+- **HeadKidney_invivo_polyIC** (`<results>/tracks/v1/HeadKidney_invivo_polyIC/chrombpnet_head_kidney_polyic.contrib_counts.bw`,
+  sha256 `09d0ea4ed097bb3f7e00af200d4867cbdbb61cf5103c91ebf0b19108f0c83080`):
+  - The one peak left out, `chr15:309-556` (summit at 404; fold 4, task 269), is again at the start of chr15: its
+    window would begin 653 bp before it.
+  - Spot check: the strongest peak of fold 0's first chunk is chr1:151,143,786-151,144,480, with the same summit
+    (151,144,086) as PBS's. Its five highest values (0.071 down to 0.051) all lie right of the summit, 27 to 91 bp
+    from it.
+  - The longest chr1 gap (1.34 Mb) has no data in its middle 10 kb.
+  - Its lowest value (-0.156) is, like PBS's, much nearer zero than those of the six models before them.
 
 ## Status
 
@@ -183,7 +200,8 @@ Values (ChromBPNet's quantiles of the written values):
 | Ovary | done 12:06 | merged 12:17, checked |
 | Muscle | done 21:37 | merged 21:50, checked |
 | HeadKidney_invivo_pbs | done 23:42 | merged 23:47, checked |
-| The other 7 | at 23:43 HeadKidney_invivo_polyIC's tasks 254-260 started (257, a chunk of 737 peaks, done), 261-351 waiting, in order, six at a time | merged as each model's tasks finish |
+| HeadKidney_invivo_polyIC | done 02:32 (10 December) | merged 02:36, checked |
+| The other 6 | at 02:37 HeadKidney_invivo_vibrio's tasks 272-274 running (all on gn-2), 275-351 waiting, in order, for free GPUs | merged as each model's tasks finish |
 
 ## To salmobase
 
