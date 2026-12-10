@@ -1229,8 +1229,10 @@ Details and job logs: `reports/step0_setup.md`.
        all 123,990 peaks, checks OK. **LateSomitogenesis done (22:50):** 15 tasks, 11.2 GPU-hours (gn-1 freed up
        at 21:52 and ran the last three); merge 1590244 (2 min 40 s on cn-37, 3.6 GiB); 125,575 of 125,576 peaks
        (the one left out at the start of chr6, for the same reason), checks OK. **All 14 tracks merged and checked
-       (22:52 on 10 December):** 351 tasks, 284.8 GPU-hours, 23.3 GB of bigWigs. Next: rebuild the 14 releases with
-       `tracks/`, compare each with the share, dry run, then tell G; upload only on G's word. The chunks' scores
+       (22:52 on 10 December):** 351 tasks, 284.8 GPU-hours, 23.3 GB of bigWigs. Releases rebuilt (jobs
+       1590245-1590258): each differs from the share's copy only by `tracks/` and the card's tracks and commit lines.
+       Dry run OK (22:58; the server had 592 GB free). **Waiting for G's word to upload** (`MODE=run
+       scripts/08_salmobase_sync.sh`, then the HTTPS check, then the READMEs). The chunks' scores
        (93 GB on scratch, with the four-base scores that motif calling would need) stay until G decides.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout

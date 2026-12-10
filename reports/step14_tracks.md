@@ -99,8 +99,7 @@ that creates a motif doesn't show).
 - **Storage:** the chunks' scores stay on scratch (`<scratch>/tracks/v1/<model>/`) until the tracks are checked: Gill's
   25 take 6.2 GB, so all 14 models about 93 GB (`du -sh` at 22:52 on 10 December: 93G). They hold more than the
   tracks: the scores of all four bases at each position (`shap/seq` in each `.counts_scores.h5`, ChromBPNet's
-  "hypothetical" scores), which motif calling
-  with the TF-MoDISco motifs would need (see Not done).
+  "hypothetical" scores), which motif calling with the TF-MoDISco motifs would need (see Not done).
 
 ## Gill
 
@@ -310,6 +309,24 @@ contribution-score tracks are left that could go into salmo-snp"**.
   READMEs (`salmobase_readmes.py`, `08_salmobase_readme.sh`). The 14 tracks take 23.3 GB (the estimate at Gill's size
   per peak was about 24 GB).
 - **All 14 merged and checked at 22:52 on 10 December.**
+- **Releases rebuilt** (jobs 1590245-1590258, `07_release.sbatch`, 22:54-22:55 on cn-37, 38 s to 1 min 8 s each;
+  the cards name commit 0fb2131). Each was compared with the share's copy, what salmobase has
+  (`release.salmobase_share`: `/mnt/project/ELIXIR/salmobase/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/`),
+  file by file through `SHA256SUMS`. Every one differs only as Gill's test did:
+  - `tracks/` is new: the bigWig and its `.sha256`, the same `.sha256` as in `<results>/tracks/v1/<model>/`;
+  - `MODEL_CARD.md` has the new tracks line and the new commit;
+  - every other file is unchanged. The releases now take 1.7 GB (the DevMap models) to 4.7 GB (Muscle).
+- **READMEs tested** in scratch (`salmobase_readmes.py`): 14 `tracks/README.md` (peaks and size of each track); the
+  v1 README gains a track column and a section on the tracks; the 14 `scores/README.md` are unchanged. They go into the
+  repo's `salmobase/` and onto the server after the upload.
+- **Dry run** (`MODE=dry scripts/08_salmobase_sync.sh` with the 14 models, login-03, ended 22:58; log
+  `<results>/logs/salmobase_dry_tracks_20261210.log`): every release passes its own `SHA256SUMS`; for each model
+  rsync would create `tracks/` and its two files and delete nothing. It lists all of each release's files (37.4 GB in
+  all), as the rebuild gave every file a new time; rsync's delta transfer sends only the changes of the unchanged
+  ones, so the new data is the tracks' 23.3 GB. The server's `/data` had 592 GB free (10 TB, 95% used).
+- **Ready for G's word** (22:58 on 10 December). Then: `MODE=run scripts/08_salmobase_sync.sh` with the 14 models
+  (login node, background, rerun if the login node stops it), each server copy checked against `SHA256SUMS` over
+  HTTPS, then the READMEs.
 
 ## Not done
 
