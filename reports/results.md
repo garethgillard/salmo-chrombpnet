@@ -42,7 +42,7 @@ and counts, to `<results>/report/figures.tsv`. The trout figures are step 15's. 
     predicted accessibility.
 
   The scores are salmo-snp's `chrombpnet` layer from release atlantic_salmon-Ssal_v3.1-2026-12-07. The tracks went to
-  salmobase on 11 December, in each release's `tracks/`; salmo-snp has yet to show them (section 7).
+  salmobase on 11 December, in each release's `tracks/`; salmo-snp is preparing a build with them (section 7).
 - **Rainbow trout.** The salmon Liver and Brain models predict trout accessibility about 95% as well as salmon's: counts
   r 0.62 on trout peaks against 0.66 on held-out salmon peaks (section 8).
 - **Compute:** 1,926 GPU-hours, and 43,820 CPU-hours for the public SNP scores that ran on CPU nodes (section 9).
@@ -306,7 +306,7 @@ allele would do.
   and about -0.2 in the three somitogenesis stages.
 - **On salmobase** (11 December): each release's `tracks/` holds the bigWig, its checksum and a README on reading and
   loading it. The rest of each release is unchanged except its card, which gains a line on the track and names the
-  new code commit. The tracks are not yet in salmobase's trackhub or in salmo-snp's locus browser.
+  new code commit. salmo-snp is preparing a build with them; salmobase's trackhub gets them only if G asks.
 
 ## 8. Rainbow trout (`reports/step15_crossspecies.md`)
 
@@ -370,9 +370,9 @@ GPU-hours on Orion's RTX 8000 GPUs, from SLURM's accounting of this project's jo
 ## 10. Not done, or left for later
 
 - **Tracks:**
-  - They are not yet in salmobase's trackhub, nor in salmo-snp's locus browser (salmo-snp's work).
+  - They are not in salmobase's trackhub: only if G asks.
   - Motif sites called from them with the TF-MoDISco motifs, as a BED track, are not planned. The four-base scores that
-    would need (93 GB) are kept on Orion's scratch until G decides.
+    would need (93 GB) are kept on Orion's scratch for now (G, 11 December).
   - Reading the tracks at the benchmark SNPs, beside the scores, is on hold (G, 9 December: "don't run tests yet").
 - **Stage 2 of the public SNPs** (7.7 million SNPs outside every training peak): G's decision.
 - **Trout SNP scores** with the salmon models: estimated, not started (G's decision). Trout gill ATAC is left out of

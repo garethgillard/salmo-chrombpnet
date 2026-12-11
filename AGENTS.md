@@ -166,6 +166,11 @@ Not part of this work:
   copyright NMBU, with salmo-snp's Required Notice (`LICENSE_MODELS`, a copy of salmo-snp's LICENSE, goes into every
   release folder as LICENSE). Free for noncommercial use; commercial use (e.g. breeding companies) needs NMBU's
   permission, as for salmo-snp. The model cards say so.
+- **Licence of the repository** (G, 2026-12-11: "Go with the polyform noncommericial like the salmo-snp repo"): the
+  code is under PolyForm Noncommercial 1.0.0, copyright NMBU (`LICENSE`, the same text as `LICENSE_MODELS` and
+  salmo-snp's LICENSE). Contributions come under `CLA.md`, salmo-snp's agreement for this project, accepted by a
+  comment on the first pull request; there is no automated check like salmo-snp's `cla.yml`. `CONTRIBUTING.md` says
+  how to contribute, and the README's Licence section sums it up.
 - **Serving the data products** (G, 2026-11-24: "the data produce we'll serve by uploading to the salmobase server
   datafiles location"): models, score tables and tracks go to the salmobase server's datafiles, by
   `scripts/08_salmobase_sync.sh`, into `datafiles/datasets/chrombpnet/AtlanticSalmon/<version>/<model>/` (G,
@@ -245,8 +250,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
    same licence as salmo-snp: PolyForm Noncommercial 1.0.0, copyright NMBU, with CLA.md. ChromBPNet and variant-scorer
    are MIT licensed, so they can be used.
    - The models' licence is answered (G, 2026-11-24): PolyForm Noncommercial 1.0.0, NMBU, as salmo-snp (Decided).
-     The scorer script goes into the releases under the same licence (G, 2026-11-25; Decided). Still open: the
-     repository's own visibility and licence when it goes public (recommended: the same).
+     The scorer script goes into the releases under the same licence (G, 2026-11-25; Decided). The repository is
+     public, and its code is under the same licence, with salmo-snp's CLA (G, 2026-12-11; Decided).
 2. **Bias models.** Answered (G, 2026-11-21): one per lab and protocol; see Decided.
 3. **Gill.** Answered (G, 2026-11-23, "Start the pilot" on this recommendation): train the 2026 gill libraries,
    flag them as weaker data, and drop a gill model that fails QC.
@@ -274,7 +279,8 @@ Each has a recommendation. Ask G before acting on any of them, and record the an
 
    G decides which layers go into a release.
 6. **Weights.** The scores are shown but don't count towards tiers until G sets a weight from the benchmark
-   (salmo-snp DECISIONS #33).
+   (salmo-snp DECISIONS #33). G, 2026-12-11: salmo-snp decides ("That's for salmo-snp to decide, and I think we do
+   score for it now").
 7. **Pilot fold.** Answered (G, 2026-11-21): fold 4; see Decided.
 8. **SLURM account.** Answered (G, 2026-11-21): `biovit_elixir`; see Decided.
 9. **Parquet reader.** Answered (G, 2026-11-21): DuckDB for now, plus a step for the raw SNP counts; see Decided.
@@ -618,7 +624,8 @@ salmo-snp's Predict fetches) and, in its `scores/`, the model's scores of 1,581,
 salmo-snp's per-variant format and the Parquet with every fold's scores and p-values. salmo-snp took the 14 as one
 layer, `chrombpnet` (its DECISIONS #83), in release atlantic_salmon-Ssal_v3.1-2026-12-07. The contribution-score
 tracks (item 7) followed on 2026-12-11, in each release's `tracks/` (`chrombpnet_<key>.contrib_counts.bw`, step 14);
-salmo-snp doesn't show them yet. Item 7's optional motif-site BED is not made. The list below is the plan of 2026-11-24; salmo-snp's later briefs changed
+salmo-snp is preparing a build with them (G, 2026-12-11). Item 7's optional motif-site BED is not made, and
+salmobase's trackhub gets them only if G asks. The list below is the plan of 2026-11-24; salmo-snp's later briefs changed
 parts of it (one score per model, the mean of five folds, p-values).
 
 1. **Score files** in salmo-snp's format (its `snpdata/README.md`, "A per-variant score"):
@@ -1301,10 +1308,10 @@ Details and job logs: `reports/step0_setup.md`.
     - benchmark items 8 and 9 (trout-trained against salmon-trained; a joint salmon and trout model);
     - the tracks at the benchmark SNPs ("On hold" above);
     - motif sites called from the tracks, as a BED track: the chunks' four-base scores it would need stay in
-      `<scratch>/tracks/v1/` (93 GB) until G decides whether to keep or remove them;
-    - the tracks in salmobase's trackhub.
+      `<scratch>/tracks/v1/` (93 GB; G, 2026-12-11: "Keep them for now").
 
-    Showing the tracks in salmo-snp's locus browser is the salmo-snp chat's work.
+    Not wanted unless G asks: the tracks in salmobase's trackhub (G, 2026-12-11: "Don't worry about the track hub
+    unless I ask for it"). salmo-snp knows of the tracks and is preparing a build with them (G, 2026-12-11).
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts

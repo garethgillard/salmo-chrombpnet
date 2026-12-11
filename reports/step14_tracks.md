@@ -354,9 +354,11 @@ contribution-score tracks are left that could go into salmo-snp"**.
 ## Not done
 
 - **Motif sites:** item 7's optional BED of motif sites called from the tracks with the TF-MoDISco motifs is not
-  planned yet. It would need the chunks' four-base scores (`shap/seq`), kept in `<scratch>/tracks/v1/` (93 GB) until G
-  decides.
-- **Trackhub and locus browser:** the tracks are not in salmobase's trackhub (a `trackDb` entry for each bigWig) or in
-  salmo-snp's locus browser; showing them in salmo-snp is the salmo-snp chat's work.
+  planned yet. It would need the chunks' four-base scores (`shap/seq`), kept in `<scratch>/tracks/v1/` (93 GB; G,
+  2026-12-11: "Keep them for now").
+- **Trackhub:** the tracks are not in salmobase's trackhub (a `trackDb` entry for each bigWig); G, 2026-12-11: "Don't
+  worry about the track hub unless I ask for it". salmo-snp knows of them and is preparing a build with them; a web
+  browser can read them from salmobase directly (byte ranges and cross-site requests are allowed, as for the
+  AQUA-FAANG bigWigs; checked on 11 December by reading Liver's track over HTTPS).
 - **The tracks at the benchmark SNPs** (AGENTS.md, "On hold"): not started; G, 2026-12-09: "don't run tests yet, focus
   on finishing the tracks".

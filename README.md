@@ -21,8 +21,8 @@ atlantic_salmon-Ssal_v3.1-2026-12-07.
 Each release's `tracks/` holds the model's contribution-score track, `chrombpnet_<key>.contrib_counts.bw`: how much
 each base of its training peaks contributes to the predicted accessibility, as a bigWig for genome browsers
 (`reports/step14_tracks.md`); the folder's README says how to read and load it.
-Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
-commercial use needs NMBU's permission.
+Licence of the code, the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU; commercial use needs NMBU's
+permission (see [Licence](#licence)).
 
 ## Score your own SNPs
 
@@ -150,3 +150,14 @@ rows = score_variants(genome, gill, [("1", 133815, "T", "C", "my_snp")], progres
 `scripts/09_scorer_bundle.sbatch` builds these files for each model; `07_release.sbatch` adds them to the release.
 The null files come from `scripts/11_null_array.sbatch`, `12_null_summary.sbatch` and `13_null_scorer.sbatch`;
 `14_null_publish.sh` adds them to the scorer files (`reports/step11_significance.md`).
+
+## Licence
+
+Copyright Norwegian University of Life Sciences (NMBU); author and maintainer Gareth Gillard.
+[PolyForm Noncommercial 1.0.0](LICENSE) covers the code in this repository and the released models, scorer, scores and
+tracks (`LICENSE_MODELS`, the same text, goes into every release folder as its LICENSE). They are free for research,
+teaching and other noncommercial use, including by universities, public research institutes and government bodies.
+Commercial use (for example by breeding companies) needs NMBU's permission; contact Gareth Gillard. The training data
+are AQUA-FAANG's (ENA, open data); ChromBPNet and variant-scorer, which the project uses, are under the MIT licence.
+Contributions are welcome by pull request: see [CONTRIBUTING.md](CONTRIBUTING.md); contributors accept the
+[Contributor License Agreement](CLA.md), which keeps their copyright and gives NMBU a licence to their work.
