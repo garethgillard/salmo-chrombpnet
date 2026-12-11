@@ -202,6 +202,8 @@ def tracks_readme(m, version, t, bw, rel):
     near_end = (f"; the other {left:,} lie too close to a chromosome end for the model's {INPUT:,}-bp input" if left > 1
                 else f"; the other one lies too close to a chromosome end for the model's {INPUT:,}-bp input"
                 if left == 1 else "")
+    covers = (f"all {t['peaks_listed']:,} peaks" if left == 0
+              else f"{t['peaks_interpreted']:,} of the {t['peaks_listed']:,} peaks{near_end}")
     url = f"{SITE}/AtlanticSalmon/{version}/{m}/tracks/{bw.name}"
 
     def g(x):
@@ -234,9 +236,9 @@ it before using the track.
   the same sequence.
 - Bases that matter come in short runs: a transcription factor motif the model uses shows as a run of high values.
   The model folder's `motifs_fold4.txt` lists the motifs TF-MoDISco found in the model.
-- It covers the model's training peaks, {INPUT:,} bp around each summit: {t['peaks_interpreted']:,} of the
-  {t['peaks_listed']:,} peaks{near_end}. Elsewhere it has no value. Where two peaks' windows overlap, each base takes
-  the value from the nearer summit's window, as ChromBPNet's own bigWig writer does.
+- It covers the model's training peaks, {INPUT:,} bp around each summit: {covers}.
+  Elsewhere it has no value. Where two peaks' windows overlap, each base takes the value from the nearer summit's
+  window, as ChromBPNet's own bigWig writer does.
 - It shows which bases of the reference genome matter, not what another allele would do: an allele that creates a
   motif doesn't show. Each SNP's predicted effect is in `scores/`, in the [model folder](../).
 - The values are small:

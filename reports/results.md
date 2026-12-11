@@ -1,6 +1,6 @@
 # Results
 
-What salmo-chrombpnet found, as of 8 December 2026. It covers the 14 ChromBPNet models of Atlantic salmon chromatin
+What salmo-chrombpnet found, as of 11 December 2026. It covers the 14 ChromBPNet models of Atlantic salmon chromatin
 accessibility, how well they predict accessibility and SNP effects, what went to salmo-snp, and the rainbow trout pilot.
 Each section names the step report that holds the details (jobs, files, settings). `AGENTS.md` holds the plan and the
 decisions.
@@ -37,13 +37,15 @@ and counts, to `<results>/report/figures.tsv`. The trout figures are step 15's. 
   0.52 with every model. These eQTL results are internal.
 - **Handed to salmo-snp:**
   - every model's scorer and its shuffled nulls for p-values;
-  - every model's effects, with p-values, on the 1,581,477 public SNPs that lie in a training peak of any model.
+  - every model's effects, with p-values, on the 1,581,477 public SNPs that lie in a training peak of any model;
+  - every model's contribution-score track: a bigWig of how much each base of its training peaks contributes to the
+    predicted accessibility.
 
-  These are salmo-snp's `chrombpnet` layer from release atlantic_salmon-Ssal_v3.1-2026-12-07. The last item, the
-  contribution-score tracks, is running and should be done about midday on Thursday 10 December (section 7).
+  The scores are salmo-snp's `chrombpnet` layer from release atlantic_salmon-Ssal_v3.1-2026-12-07. The tracks went to
+  salmobase on 11 December, in each release's `tracks/`; salmo-snp has yet to show them (section 7).
 - **Rainbow trout.** The salmon Liver and Brain models predict trout accessibility about 95% as well as salmon's: counts
   r 0.62 on trout peaks against 0.66 on held-out salmon peaks (section 8).
-- **Compute so far:** 1,687 GPU-hours, and 43,820 CPU-hours for the public SNP scores that ran on CPU nodes (section 9).
+- **Compute:** 1,926 GPU-hours, and 43,820 CPU-hours for the public SNP scores that ran on CPU nodes (section 9).
 
 ## 1. The models (steps 1-5; `reports/step5_tissue_models.md`)
 
@@ -285,13 +287,26 @@ scored by the fold that held its chromosome out (DeepSHAP, 20 dinucleotide shuff
 salmobase's trackhub and salmo-snp's locus browser. A track shows which reference bases matter, not what another
 allele would do.
 
-**Status at 19:43 on 8 December:**
+- **All 14 done** (10 December, 22:50): 351 tasks of up to 10,000 peaks, 285 GPU-hours (0.32 s a peak). Other jobs
+  left this project only three GPUs for most of 10 December, so the last tasks ended about 11 hours later than first
+  planned.
+- **Peaks:** the tracks hold 3,187,486 of the 14 models' 3,187,495 training peaks. Each of the other 9 lies too close
+  to a chromosome start for its 2,114-bp window: one each in Gill, Liver, Testis, Ovary, Muscle and the three head
+  kidney models, all at the start of chr15, and one in LateSomitogenesis at the start of chr6.
+- **Size:** 23.3 GB of bigWigs, from 0.73 GB (MidGastrulation) to 3.98 GB (Muscle).
+- **Checks** on each track:
+  - its checksum;
+  - its peaks, bases and chromosomes (1-29, with the genome's sizes);
+  - the strongest peak of fold 0's first chunk has a value at all 500 bases around its summit;
+  - the middle of the longest gap between chr1 peaks has none.
 
-- Gill's track is merged and checked: 212,432 of 212,433 peaks; the other one is too close to a chromosome end.
-- 52 of 351 tasks are done, running six at a time.
-- The rest should finish about midday on Thursday 10 December, after about 283 GPU-hours in all.
-- The packaging for salmobase is ready and was tested on Gill. Each release gets `tracks/` with a line on its card and
-  a README. The upload waits for G.
+  On Gill's first chunk our bigWig writer matched ChromBPNet's own at all 18.8 million positions.
+- **Values** are small: in every model 98% of them lie between -0.008 and 0.018. The lowest values differ by group:
+  -0.44 to -0.72 in the six BodyMap models, -0.07 to -0.16 in the head kidney models and the first two embryo stages,
+  and about -0.2 in the three somitogenesis stages.
+- **On salmobase** (11 December): each release's `tracks/` holds the bigWig, its checksum and a README on reading and
+  loading it. The rest of each release is unchanged except its card, which gains a line on the track and names the
+  new code commit. The tracks are not yet in salmobase's trackhub or in salmo-snp's locus browser.
 
 ## 8. Rainbow trout (`reports/step15_crossspecies.md`)
 
@@ -338,8 +353,7 @@ here. AQUA-FAANG's trout gill ATAC is not usable (G, 8 December).
 
 ## 9. Compute
 
-GPU-hours on Orion's RTX 8000 GPUs, from SLURM's accounting of this project's jobs, 21 November to the evening of 8
-December:
+GPU-hours on Orion's RTX 8000 GPUs, from SLURM's accounting of this project's jobs, 21 November to 10 December:
 
 | Step | GPU-hours | Notes |
 |---|---|---|
@@ -349,13 +363,17 @@ December:
 | 6, benchmark scoring | 46 | |
 | 11, nulls for p-values | 358 | 70 fold models × 1,000,000 shuffled variants |
 | 13, the public SNPs | 322 | plus 43,820 CPU-hours on the CPU nodes, mostly for three DevMap models and part of a fourth |
-| 14, contribution-score tracks | 46 so far | about 283 when done |
+| 14, contribution-score tracks | 285 | 351 tasks, 0.32 s a peak |
 | 15, the trout pilot | 3 | |
-| All | 1,687 | |
+| All | 1,926 | |
 
 ## 10. Not done, or left for later
 
-- **Tracks:** the other 13 models are running. Motif sites called from the tracks, as a BED track, are not planned.
+- **Tracks:**
+  - They are not yet in salmobase's trackhub, nor in salmo-snp's locus browser (salmo-snp's work).
+  - Motif sites called from them with the TF-MoDISco motifs, as a BED track, are not planned. The four-base scores that
+    would need (93 GB) are kept on Orion's scratch until G decides.
+  - Reading the tracks at the benchmark SNPs, beside the scores, is on hold (G, 9 December: "don't run tests yet").
 - **Stage 2 of the public SNPs** (7.7 million SNPs outside every training peak): G's decision.
 - **Trout SNP scores** with the salmon models: estimated, not started (G's decision). Trout gill ATAC is left out of
   every trout plan.
@@ -386,6 +404,6 @@ There are no reports numbered 8-10. Their work is logged in the step 6 report (t
 | `step11_significance.md` | The shuffled nulls and p-values |
 | `step12_card_trust.md` | The model cards' trust and warnings sections |
 | `step13_public_snps.md` | Every public SNP in a peak, scored for salmo-snp |
-| `step14_tracks.md` | The contribution-score tracks (running) |
+| `step14_tracks.md` | The contribution-score tracks: tasks, checks, values and the upload |
 | `step15_crossspecies.md` | The salmon models on rainbow trout |
 | `results.md` | This summary |

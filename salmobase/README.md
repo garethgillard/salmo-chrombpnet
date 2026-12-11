@@ -7,7 +7,8 @@ title: "Salmobase - ChromBPNet models of Atlantic salmon"
 
 > Deep-learning models that predict chromatin accessibility (ATAC-seq) from DNA sequence in Atlantic salmon, and so
 > how a SNP may change it. 14 models: six adult tissues, three immune treatments of head kidney and five embryo stages,
-> trained on AQUA-FAANG ATAC-seq. Each model comes with its predicted effects of 1.58 million SNPs.
+> trained on AQUA-FAANG ATAC-seq. Each model comes with its predicted effects of 1.58 million SNPs and a
+> genome-browser track of how much each base of its peaks contributes to the prediction.
 
 **Code, documentation and the SNP scorer: <https://github.com/garethgillard/salmo-chrombpnet>**
 
@@ -25,7 +26,7 @@ All models use the **Ssal_v3.1** genome (chromosomes 1-29).
 
 Release v1 (November-December 2026), one folder each in
 [`AtlanticSalmon/v1/`](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/), whose page lists the
-folders and their score files.
+folders, their score files and their tracks.
 
 | Model | AQUA-FAANG samples | Training peaks | Accuracy (r) |
 |---|---|---|---|
@@ -57,10 +58,12 @@ samples are described in the [AQUA-FAANG README](https://salmobase.org/datafiles
 - `scorer/`: ONNX copies of the models, `chrombpnet_predict.py`, the SNP scorer (no TensorFlow needed), and each
   fold's null of 1,000,000 dinucleotide-shuffled variants for the p-values.
 - `scores/`: the model's predicted effects of 1,581,477 SNPs (below).
+- `tracks/`: the model's contribution-score track, a bigWig for genome browsers (below).
 - `training_peaks.narrowPeak.gz`, `qc.tsv`, `motifs_fold4.txt` (TF-MoDISco motifs), `LICENSE` and `SHA256SUMS`;
   `benchmark/`, the model's SNP tests.
 
-Each folder is about 950 MB: the Keras models and 330 MB of SNP scores. The scorer needs only about 150 MB of it.
+Each folder takes 1.7-4.7 GB: the Keras models, 330 MB of SNP scores and the track (0.7-4.0 GB, larger for models
+with more peaks). The scorer needs only about 150 MB of it.
 
 ## Precomputed SNP scores
 
@@ -77,6 +80,20 @@ dinucleotide-shuffled variants. salmo-snp shows them; anyone can download them.
 
 The README of each `scores/` folder describes the columns and gives the model's numbers, for example
 [Gill's](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Gill/scores/).
+
+## Contribution-score tracks
+
+Each model's `tracks/` folder has `chrombpnet_<key>.contrib_counts.bw`: how much each base of the model's training
+peaks contributes to its predicted accessibility (ChromBPNet's DeepSHAP scores of the counts head, each peak scored by
+the fold model that never saw its chromosome). Above zero a base raises the predicted accessibility, below zero it
+lowers it; a transcription factor motif the model uses shows as a short run of high values. A track covers 2,114 bp
+around each training peak summit, on chromosomes 1-29, and has no values elsewhere.
+
+A track shows which bases of the reference genome matter, not what another allele would do: for a SNP's effect, use
+`scores/`. Load a track in IGV from its URL, for example
+`https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Liver/tracks/chrombpnet_liver.contrib_counts.bw`.
+The README of each `tracks/` folder describes its track, for example
+[Liver's](https://salmobase.org/datafiles/datasets/chrombpnet/AtlanticSalmon/v1/Liver/tracks/).
 
 ## Score your own SNPs
 

@@ -18,6 +18,9 @@ fold models with p-values (`reports/step13_public_snps.md`). `chrombpnet_<key>.t
 per-variant format, from the mean of five; `chrombpnet_<key>.parquet` adds every fold's scores and p-values; the
 folder's README describes the columns. salmo-snp shows them as its `chrombpnet` layer from release
 atlantic_salmon-Ssal_v3.1-2026-12-07.
+Each release's `tracks/` holds the model's contribution-score track, `chrombpnet_<key>.contrib_counts.bw`: how much
+each base of its training peaks contributes to the predicted accessibility, as a bigWig for genome browsers
+(`reports/step14_tracks.md`); the folder's README says how to read and load it.
 Licence of the models and the scorer: PolyForm Noncommercial 1.0.0, NMBU (each release's LICENSE; G, 2026-11-25);
 commercial use needs NMBU's permission.
 

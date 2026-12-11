@@ -276,6 +276,8 @@ Values (ChromBPNet's quantiles of the written values):
 
 ## Status
 
+All 14 tracks are merged, checked and, since 14:09 on 11 December, on salmobase (see To salmobase).
+
 | Model | Tasks | bigWig |
 |---|---|---|
 | Gill | done 15:41 | merged 15:47, checked |
@@ -324,11 +326,37 @@ contribution-score tracks are left that could go into salmo-snp"**.
   rsync would create `tracks/` and its two files and delete nothing. It lists all of each release's files (37.4 GB in
   all), as the rebuild gave every file a new time; rsync's delta transfer sends only the changes of the unchanged
   ones, so the new data is the tracks' 23.3 GB. The server's `/data` had 592 GB free (10 TB, 95% used).
-- **Ready for G's word** (22:58 on 10 December). Then: `MODE=run scripts/08_salmobase_sync.sh` with the 14 models
-  (login node, background, rerun if the login node stops it), each server copy checked against `SHA256SUMS` over
-  HTTPS, then the READMEs.
+- **Ready for G's word** (22:58 on 10 December). G, 2026-12-11: **"Push data to salmobase and make the documentation
+  and git up to date. This will be all the work for now."**
+- **Uploaded** (`MODE=run scripts/08_salmobase_sync.sh` with the 14 models, login-03, 13:35-14:09 on 11 December; log
+  `<results>/logs/salmobase_sync_tracks_20261211_1335.log`): each release was staged in the share and sent to the
+  server's `datafiles/datasets/chrombpnet/AtlanticSalmon/v1/<model>/`. 23.3 GB went in all, at 20 to 48 MB/s, and no
+  rsync was stopped. Every server copy matches its `SHA256SUMS` (checked on the server by the script).
+- **Over HTTPS** (14:20; `<results>/logs/https_check_tracks_20261211.sh` and its `.log`), for all 14 models:
+  - the bigWig, its `.sha256`, `MODEL_CARD.md` and `SHA256SUMS` answer HTTP 200 with the local size;
+  - `SHA256SUMS`, the card and the `.sha256` are the local ones, byte for byte;
+  - MidGastrulation's whole bigWig, downloaded, has the right sha256.
+
+  No problems.
+- **Second dry run** (log `<results>/logs/salmobase_dry2_tracks_20261211.log`): nothing to send for any model. The
+  server's `/data` then had 571 GB free.
+- **READMEs** (14:22; `salmobase_readmes.py`, then `08_salmobase_readme.sh`, dry run first; log
+  `<results>/logs/salmobase_readme_20261211.log`): 74 files sent, and the server's copies match the share's.
+  - 28 are new: each model's `tracks/README.md` and its `.html`.
+  - 18 are updated: the top README (now with a section on the tracks), the v1 index (with a track column) and each
+    model folder's card page.
+  - The 28 `scores/` pages are unchanged but for their time.
+
+  Over HTTPS every `tracks/` page shows its README, every model page lists `tracks/`, and the v1 page lists the 14
+  bigWigs. The generator now says "all N peaks" when a track left none out.
+- **Done: all 14 tracks on salmobase** (11 December, 14:22).
 
 ## Not done
 
 - **Motif sites:** item 7's optional BED of motif sites called from the tracks with the TF-MoDISco motifs is not
-  planned yet.
+  planned yet. It would need the chunks' four-base scores (`shap/seq`), kept in `<scratch>/tracks/v1/` (93 GB) until G
+  decides.
+- **Trackhub and locus browser:** the tracks are not in salmobase's trackhub (a `trackDb` entry for each bigWig) or in
+  salmo-snp's locus browser; showing them in salmo-snp is the salmo-snp chat's work.
+- **The tracks at the benchmark SNPs** (AGENTS.md, "On hold"): not started; G, 2026-12-09: "don't run tests yet, focus
+  on finishing the tracks".

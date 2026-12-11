@@ -613,11 +613,12 @@ Work in steps. Report to G after steps 1, 4 and 6, and don't start the full run 
 
 ## What to hand back to salmo-snp
 
-**Status (2026-12-07):** handed back are each release's `scorer/` (the scorer and its references, which
+**Status (2026-12-11):** handed back are each release's `scorer/` (the scorer and its references, which
 salmo-snp's Predict fetches) and, in its `scores/`, the model's scores of 1,581,477 SNPs (step 13): the TSV in
 salmo-snp's per-variant format and the Parquet with every fold's scores and p-values. salmo-snp took the 14 as one
-layer, `chrombpnet` (its DECISIONS #83), in release atlantic_salmon-Ssal_v3.1-2026-12-07. Not done: the
-contribution-score tracks (item 7). The list below is the plan of 2026-11-24; salmo-snp's later briefs changed
+layer, `chrombpnet` (its DECISIONS #83), in release atlantic_salmon-Ssal_v3.1-2026-12-07. The contribution-score
+tracks (item 7) followed on 2026-12-11, in each release's `tracks/` (`chrombpnet_<key>.contrib_counts.bw`, step 14);
+salmo-snp doesn't show them yet. Item 7's optional motif-site BED is not made. The list below is the plan of 2026-11-24; salmo-snp's later briefs changed
 parts of it (one score per model, the mean of five folds, p-values).
 
 1. **Score files** in salmo-snp's format (its `snpdata/README.md`, "A per-variant score"):
@@ -1231,8 +1232,11 @@ Details and job logs: `reports/step0_setup.md`.
        (the one left out at the start of chr6, for the same reason), checks OK. **All 14 tracks merged and checked
        (22:52 on 10 December):** 351 tasks, 284.8 GPU-hours, 23.3 GB of bigWigs. Releases rebuilt (jobs
        1590245-1590258): each differs from the share's copy only by `tracks/` and the card's tracks and commit lines.
-       Dry run OK (22:58; the server had 592 GB free). **Waiting for G's word to upload** (`MODE=run
-       scripts/08_salmobase_sync.sh`, then the HTTPS check, then the READMEs). The chunks' scores
+       Dry run OK (22:58; the server had 592 GB free). **On salmobase** (G, 2026-12-11: "Push data to
+       salmobase and make the documentation and git up to date"): uploaded 13:35-14:09 on 11 December, 23.3 GB;
+       every server copy matches its `SHA256SUMS`; over HTTPS the sizes, cards, checksum files and one whole bigWig
+       check out; a second dry run had nothing to send. READMEs sent 14:22 (74 files, 28 of them the new `tracks/`
+       pages). Details: `reports/step14_tracks.md`, "To salmobase". The chunks' scores
        (93 GB on scratch, with the four-base scores that motif calling would need) stay until G decides.
     2. **Cross-species pilot, Liver and Brain** (`reports/step15_crossspecies.md`): the salmon models on rainbow
        trout ATAC (AQUA-FAANG's trout BodyMap, all 12 libraries of each tissue, as on salmobase's trackhub). Trout
@@ -1287,8 +1291,20 @@ Details and job logs: `reports/step0_setup.md`.
       **Done 8 December, about 20:10:** `reports/results.md` sums up every step's results with figures
       (`reports/figures/`): fig1-fig4 from the benchmark tables by `scripts/results_figures.py`
       (`27_results_figures.sbatch`, job 1583382; the numbers they show in `<results>/report/figures.tsv`), and three of
-      step 15's trout figures. It ends with an index of the step reports; the README links it. Its tracks section
-      waits for the last tracks.
+      step 15's trout figures. It ends with an index of the step reports; the README links it. **Tracks done 11
+      December:** on salmobase with their READMEs; `reports/results.md` section 7 and the compute table have their
+      final numbers.
+  - **Work paused (G, 2026-12-11: "This will be all the work for now"):** everything asked for is done and pushed.
+    Open, each waiting for G:
+    - stage 2 of the public SNPs (the other 7.7 million);
+    - trout SNP scores with the salmon models;
+    - benchmark items 8 and 9 (trout-trained against salmon-trained; a joint salmon and trout model);
+    - the tracks at the benchmark SNPs ("On hold" above);
+    - motif sites called from the tracks, as a BED track: the chunks' four-base scores it would need stay in
+      `<scratch>/tracks/v1/` (93 GB) until G decides whether to keep or remove them;
+    - the tracks in salmobase's trackhub.
+
+    Showing the tracks in salmo-snp's locus browser is the salmo-snp chat's work.
   - **gn-1 and gn-2 kept free (G, 2026-11-25 about 21:15: "Make room"), lifted 2026-11-26 04:10:** another user's
     job needed two whole GPU nodes (6 GPUs); our jobs' unlimited run times kept SLURM from planning a start for it.
     From 21:17 our queued GPU jobs excluded gn-1 and gn-2, and Brain fold 3 was requeued after 68 min (it now starts
